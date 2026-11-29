@@ -18,6 +18,7 @@ the checkout:
     DATA/language-analysis/source/<grc|hbo|arc>/jev.md   --jev: source-language rules (bsb-add-books)
     DATA/language-analysis/<iso>/jev.md            --jev: the language's target rules, if bsb-add-books published a module for it
     DATA/language-analysis/<iso>/split/words.parquet   --split: the language's published word split (bcv-split), for align-text --split
+    DATA/glottolog/v5.4/{languages,values}.csv, lineage.tsv   --split: Glottolog 5.4 (CC BY 4.0), the family align-text --split detect uses
     DATA/inputs.json                               what was fetched: source, sha256, licence, when
 
 A file already present with the right sha256 is not fetched again. A pinned file whose download has another sha256 is refused (the
@@ -71,11 +72,11 @@ def hf_url(repo: str, revision: str, path: str) -> str:
     return f"https://huggingface.co/datasets/{repo}/resolve/{revision}/{path}"
 
 
-def wanted(lst: dict, isos: list[str], jev: bool) -> list[dict]:
+def wanted(lst: dict, isos: list[str], jev: bool, split: bool = False) -> list[dict]:
     """[{name, url, dest, sha256?, bytes?, licence, optional}] — pure, the tests call it."""
     out = []
     for f in lst["files"]:
-        if f.get("group") == "jev" and not jev:
+        if f.get("group") == "jev" and not jev or f.get("group") == "split" and not split:
             continue
         url = f["url"] if "url" in f else hf_url(f["repo"], f["revision"], f["path"])
         out.append({"name": f["name"], "url": url, "dest": f["dest"], "sha256": f.get("sha256"), "bytes": f.get("bytes"),
@@ -287,10 +288,18 @@ def fetch(data: Path, isos: list[str], jev: bool, lst: dict | None = None, log=s
     data.mkdir(parents=True, exist_ok=True)
     rec_fp = data / RECORD
     record = json.loads(rec_fp.read_text(encoding="utf-8")) if rec_fp.exists() else {"files": {}, "isos": []}
-    for w in wanted(lst, isos, jev):
+    for w in wanted(lst, isos, jev, split):
         _get(w, data, record, log)
     if lst.get("parts_spine"):
         build_parts_spine(data, lst, record, log)
+    if split and (data / "glottolog/v5.4/values.csv").exists():    # the classification align-text --split detect reads
+        from lexeme_aligner.split_gen import build_lineage
+        g = data / "glottolog" / "v5.4"
+        if not (g / "lineage.tsv").exists():
+            print(f"[fetch-inputs] build   glottolog/v5.4/lineage.tsv ({build_lineage(g / 'languages.csv', g / 'values.csv', g / 'lineage.tsv')} languages)",
+                  file=log)
+        record["files"]["glottolog/v5.4/lineage.tsv"] = {"built_from": ["glottolog/v5.4/languages.csv", "glottolog/v5.4/values.csv"],
+                                                          "sha256": sha256(g / "lineage.tsv"), "licence": "CC BY 4.0 (Glottolog 5.4)"}
     if (jev or split) and lst.get("target_modules") and isos:
         tm = lst["target_modules"]
         _get({"name": "language_analysis_manifest", "url": hf_url(tm["repo"], tm["revision"], "manifest.json"),
@@ -328,7 +337,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--jev", action="store_true", help="also what LLM (Jev) checking needs: clause layouts, source modules, the "
                     "language's target module when bsb-add-books has published one")
     ap.add_argument("--split", action="store_true", help="also the language's published word split (language-analysis), for "
-                    "align-text --split (alignment by word parts)")
+                    "align-text --split auto, and the Glottolog 5.4 classification, for align-text --split detect (alignment by word parts)")
     args = ap.parse_args(argv)
     data = (args.data or default_data()).expanduser().resolve()
     if data == REPO or data.is_relative_to(REPO) and not data.is_relative_to(REPO / "pipeline" / "work"):

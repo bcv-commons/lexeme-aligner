@@ -196,3 +196,10 @@ def test_the_shipped_parts_spine_pin_names_its_inputs():
     dests = {f["dest"] for f in lst["files"]}
     assert {f"{ps['word_parts']}/greek/parts.tsv", f"{ps['word_parts']}/hebrew/parts.tsv"} <= dests
     assert ps["from_spine"] in {f["name"] for f in lst["files"]} and len(ps["content"]["sha256"]) == 64
+
+
+def test_glottolog_only_with_split():
+    lst = fi.load_list()
+    names = lambda ws: {w["name"] for w in ws}
+    assert "glottolog_values" not in names(fi.wanted(lst, [], jev=False))
+    assert {"glottolog_languages", "glottolog_values"} <= names(fi.wanted(lst, [], jev=False, split=True))

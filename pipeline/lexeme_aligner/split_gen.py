@@ -317,19 +317,44 @@ def own_candidates(vocab, top: int = 150, max_len: int = 4) -> dict[str, list[st
 FAMILIES = REPO / "config/split_families"
 
 
-LINEAGE = REPO / "pipeline/vendor/glottolog/v5.4/lineage.tsv"
+LINEAGE = REPO / "pipeline/vendor/glottolog/v5.4/lineage.tsv"      # $ALIGNER_GLOTTOLOG_LINEAGE overrides (fetch-inputs --split builds one)
+
+
+def lineage_path() -> Path:
+    import os
+    return Path(os.environ.get("ALIGNER_GLOTTOLOG_LINEAGE") or LINEAGE)
+
+
+def build_lineage(languages_csv: Path, values_csv: Path, dest: Path) -> int:
+    """lineage.tsv (iso, glottocode, level, family, lineage = values.csv parameter 'classification') from Glottolog CLDF; rows written."""
+    import csv
+    langs = {r["Glottocode"]: r for r in csv.DictReader(open(languages_csv, encoding="utf-8"))}
+    lin = {r["Language_ID"]: r["Value"] for r in csv.DictReader(open(values_csv, encoding="utf-8")) if r["Parameter_ID"] == "classification"}
+    rows = sorted((r["ISO639P3code"], g, r["Level"], r["Family_ID"], lin.get(g, "")) for g, r in langs.items() if r["ISO639P3code"])
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(dest.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write("iso\tglottocode\tlevel\tfamily\tlineage\n")
+        for x in rows:
+            fh.write("\t".join(x) + "\n")
+    tmp.replace(dest)
+    return len(rows)
 
 
 def lineage_of(iso: str) -> list[str]:
-    """The language's Glottolog classification, family first (pipeline/vendor/glottolog/v5.4/lineage.tsv), else just its family
-    from the Grambank-shipped Glottolog table; [] when unknown."""
+    """The language's Glottolog classification, family first (lineage.tsv: lineage_path()), else just its family from the
+    Grambank-shipped Glottolog table; [] when unknown."""
     import csv
-    if LINEAGE.exists():
-        for r in csv.DictReader(open(LINEAGE, encoding="utf-8"), delimiter="\t"):
+    lp = lineage_path()
+    if lp.exists():
+        for r in csv.DictReader(open(lp, encoding="utf-8"), delimiter="\t"):
             if r["iso"] == iso:
                 return [x for x in r["lineage"].split("/") if x] or ([r["family"]] if r["family"] else [])
-    fam = next((r["Family_ID"] for r in csv.DictReader(open(REPO / "pipeline/vendor/grambank/glottolog_languages.csv", encoding="utf-8"))
-                if r["ISO639P3code"] == iso), None)
+        return []
+    gb = REPO / "pipeline/vendor/grambank/glottolog_languages.csv"
+    if not gb.exists():
+        return []
+    fam = next((r["Family_ID"] for r in csv.DictReader(open(gb, encoding="utf-8")) if r["ISO639P3code"] == iso), None)
     return [fam] if fam else []
 
 

@@ -361,7 +361,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("cmd", choices=["view", "priors", "fold"])
     for f in ("--usj", "--split", "--view", "--view-out", "--out", "--lex-root"):
         ap.add_argument(f, type=Path)
-    ap.add_argument("--tag"); ap.add_argument("--iso"); ap.add_argument("--methods", default="eflomal,gloss,spanext,gapfill,residual")
+    ap.add_argument("--tag"); ap.add_argument("--iso"); ap.add_argument("--methods", default="eflomal,gloss,spanext,gapfill,residual,fnrule")
     ap.add_argument("--min-p-split", type=float, default=0.9)
     a = ap.parse_args(argv)
     if a.cmd == "view":

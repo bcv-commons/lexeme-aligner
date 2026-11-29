@@ -5,7 +5,7 @@ hebrew-nt-analysis words.parquet) pinned per edition in config/target_parts.json
 (2026-10: heb_scg clearly; Zinza a little; Kuni barely), so this check measures it on the edition's own text, no gold needed:
 
   run    align-text twice on the same text, whole words (OUT/words) and by parts (OUT/parts, --split), N runs each (eflomal is
-         random). Both arms: whole source words (--no-source-parts: align-text cannot yet combine source parts with a split) and no
+         random). Both arms: whole source words (--no-source-parts), or source parts with --source-parts (the split arm is then part to part), and no
          pooled priors (--split turns the pool off, so the words arm does too: a fair pair, see the 2026-10-26 Wr lesson).
   score  per arm, averaged over runs, on the final links as compact resolves them (every method):
            content_stable   share of ALL source content tokens linked to the same target tokens in every run of the arm
@@ -73,18 +73,21 @@ def _subset(usj: Path, books: list[str], dest: Path) -> Path:
     return dest
 
 
-def run_arm(usj: Path, iso: str, edition: str, out: Path, runs: int, split: Path | None = None, data: Path | None = None) -> None:
-    """One arm: align-text on `usj` into `out` (whole words, or by parts with `split`), `runs` runs, whole source words, no pool."""
+def run_arm(usj: Path, iso: str, edition: str, out: Path, runs: int, split: Path | None = None, data: Path | None = None,
+            source_parts: bool = False) -> None:
+    """One arm: align-text on `usj` into `out` (whole words, or by parts with `split`), `runs` runs, no pool; whole source words, or
+    source parts with `source_parts` (then the split arm is part to part)."""
     cmd = [sys.executable, "-m", "lexeme_aligner", "align-text", "--usj", str(usj), "--iso", iso, "--edition", edition,
-           "--no-source-parts", "--no-pool", "--runs", str(runs), "--force", *(["--data", str(data)] if data else []),
+           *([] if source_parts else ["--no-source-parts"]), "--no-pool", "--runs", str(runs), "--force", *(["--data", str(data)] if data else []),
            "--out", str(out), *(["--split", str(Path(split).resolve())] if split else [])]
     print(f"[split-check] {out.name}: {' '.join(cmd)}", file=sys.stderr, flush=True)
     if subprocess.run(cmd, cwd=REPO, env=os.environ.copy()).returncode != 0:
         raise SystemExit(f"target_split_check: align-text ({out.name}) failed; see {out / 'run.log'}")
 
 
-def write_meta(out: Path, edition: str, iso: str, usj: Path, split: Path, books, runs: int) -> None:
-    meta = {"edition": edition, "iso": iso, "usj": str(Path(usj).resolve()), "split": str(Path(split).resolve()), "books": books, "runs": runs}
+def write_meta(out: Path, edition: str, iso: str, usj: Path, split: Path, books, runs: int, source_parts: bool = False) -> None:
+    meta = {"edition": edition, "iso": iso, "usj": str(Path(usj).resolve()), "split": str(Path(split).resolve()), "books": books, "runs": runs,
+            "source_parts": source_parts}
     (out / "split-check-run.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
 
 
@@ -95,8 +98,8 @@ def run(args) -> int:
     if args.books:
         usj = _subset(usj, [b.strip().upper() for b in args.books.split(",") if b.strip()], out / "text")
     for arm, split in (("words", None), ("parts", args.split)):
-        run_arm(usj, args.iso, args.edition, out / arm, args.runs, split, args.data)
-    write_meta(out, args.edition, args.iso, args.usj, args.split, args.books, args.runs)
+        run_arm(usj, args.iso, args.edition, out / arm, args.runs, split, args.data, args.source_parts)
+    write_meta(out, args.edition, args.iso, args.usj, args.split, args.books, args.runs, args.source_parts)
     return score(argparse.Namespace(out=out))
 
 
@@ -161,7 +164,9 @@ def measure(edition: str, usj: Path, run_dirs: list[Path], affixes: set | None =
 
 
 def _run_dirs(arm_dir: Path) -> list[Path]:
-    return [arm_dir] + sorted((arm_dir / "runs").glob("run*")) if (arm_dir / "runs").is_dir() else [arm_dir]
+    """the arm's run folders; on source parts each run's word view (OUT/words: parts_fold), which is read on the word spine"""
+    ds = [arm_dir] + sorted((arm_dir / "runs").glob("run*")) if (arm_dir / "runs").is_dir() else [arm_dir]
+    return [d / "words" if (d / "words").is_dir() else d for d in ds]
 
 
 def score(args) -> int:
@@ -214,6 +219,7 @@ def main(argv=None) -> int:
     r.add_argument("--runs", type=int, default=2)
     r.add_argument("--books", default=None, help="only these books (comma-separated), e.g. a sample")
     r.add_argument("--data", type=Path, default=None, help="align-text's data folder (default: its own)")
+    r.add_argument("--source-parts", action="store_true", help="both arms on source parts (the split arm is then part to part)")
     s = sub.add_parser("score")
     s.add_argument("--out", type=Path, required=True)
     a = sub.add_parser("apply")

@@ -45,3 +45,34 @@ def test_write_entry_and_the_chain_reads_it(tmp_path, monkeypatch):
     SD.write_entry("ab_x", "abc", res | {"verdict": "words"}, split, info)
     assert json.loads(cfg.read_text(encoding="utf-8"))["ab_x"]["chain"] is False
     assert TP.for_edition("ab_x", config=cfg) is None       # chain false: the chain keeps whole words
+
+
+def test_build_lineage(tmp_path):
+    (tmp_path / "languages.csv").write_text("ID,Name,Macroarea,Latitude,Longitude,Glottocode,ISO639P3code,Level,Countries,Family_ID,"
+                                            "Language_ID,Closest_ISO369P3code,First_Year_Of_Documentation,Last_Year_Of_Documentation,"
+                                            "Is_Isolate\nzinz1238,Zinza,,,,zinz1238,zin,language,,atla1278,,,,,\n"
+                                            "narr1281,Narrow Bantu,,,,narr1281,,family,,atla1278,,,,,\n", encoding="utf-8")
+    (tmp_path / "values.csv").write_text("ID,Language_ID,Parameter_ID,Value,Code_ID,Comment,Source,codeReference\n"
+                                         "zinz1238-classification,zinz1238,classification,atla1278/narr1281,,,,\n", encoding="utf-8")
+    assert SG.build_lineage(tmp_path / "languages.csv", tmp_path / "values.csv", tmp_path / "lin.tsv") == 1
+    import os
+    os.environ["ALIGNER_GLOTTOLOG_LINEAGE"] = str(tmp_path / "lin.tsv")
+    try:
+        assert SG.lineage_of("zin") == ["atla1278", "narr1281"] and SG.family_of("zin") == "bantu" and SG.lineage_of("xyz") == []
+    finally:
+        del os.environ["ALIGNER_GLOTTOLOG_LINEAGE"]
+
+
+def test_recheck_reruns_split_verdicts_made_on_other_source_units(tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch, {"ab_x": {"source": SD.SOURCE, "split_check": {"verdict": "split"}},
+                                   "ab_y": {"source": SD.SOURCE, "split_check": {"verdict": "words"}},
+                                   "ab_z": {"source": SD.SOURCE, "split_check": {"verdict": "split", "source_parts": True}}})
+    monkeypatch.setattr(SG, "family_of", lambda iso: "bantu")
+    monkeypatch.setattr(SD, "USJ_CACHE", tmp_path)
+    for t in ("ab_x", "ab_y", "ab_z"):
+        (tmp_path / f"usj-{t}").mkdir()
+        (tmp_path / f"usj-{t}" / "41-MRK.json").write_text("{}")
+    assert SD.decide_skip("ab_x", "swh", False, False, {"split"}, True) is None
+    assert "already checked" in SD.decide_skip("ab_y", "swh", False, False, {"split"}, True)
+    assert "already checked" in SD.decide_skip("ab_z", "swh", False, False, {"split"}, True)
+    assert "already checked" in SD.decide_skip("ab_x", "swh", False, False, None, True)

@@ -546,6 +546,26 @@
    "path": "data/clauses-ZEP.parquet",
    "sha256": "daec141318148b411148d47297f8d1645ebc198bc948ca5b24c7203af350f9a4",
    "licence": "CC BY-SA 4.0 (bcv-commons/hebrew-clause-layout v0.37, from MACULA Hebrew)"
+  },
+  {
+   "name": "glottolog_languages",
+   "dest": "glottolog/v5.4/languages.csv",
+   "url": "https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/languages.csv",
+   "sha256": "ecadbfd440f3d0c28182f676b7e49c6e38fd3d40774c7ae3d90bf28ca137fe90",
+   "bytes": 2486351,
+   "licence": "CC BY 4.0 (Glottolog 5.4: Hammarström, Forkel, Haspelmath, Bank; glottolog/glottolog-cldf v5.4)",
+   "group": "split",
+   "_note": "fetched with --split: split_gen.build_lineage -> glottolog/v5.4/lineage.tsv, the classification align-text --split detect picks a family template by"
+  },
+  {
+   "name": "glottolog_values",
+   "dest": "glottolog/v5.4/values.csv",
+   "url": "https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.4/cldf/values.csv",
+   "sha256": "f7f39813ed2ff80f71172a1f962b7ac19fb5306ac8aea55af168ad1219e330d7",
+   "bytes": 23387449,
+   "licence": "CC BY 4.0 (Glottolog 5.4: Hammarström, Forkel, Haspelmath, Bank; glottolog/glottolog-cldf v5.4)",
+   "group": "split",
+   "_note": "fetched with --split: split_gen.build_lineage -> glottolog/v5.4/lineage.tsv, the classification align-text --split detect picks a family template by"
   }
  ],
  "gram_struct": {

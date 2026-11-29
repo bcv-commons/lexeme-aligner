@@ -107,7 +107,8 @@ and `OUT/compact` is the same folded to whole words.
 > same). The run record `align-text-run.json` says so under `deprecated`.
 
 `--no-source-parts` aligns to whole source words, as before 0.4.0 (then there is
-no `part-alignments`). With `--split` (below) the run aligns whole source words for now.
+no `part-alignments`). With `--split` (below) and source parts on, the run is **part to part**: Greek and Hebrew parts linked to the
+parts of your words.
 
 **Confidence from repeated runs.** The statistical aligner samples, so two runs on the same text differ a little. `--runs 3` runs the
 chain three times (the extra runs go in `OUT/runs/`) and adds a `runs` channel to each book's `.meta.json` (per source part in
@@ -128,6 +129,21 @@ made for exactly this text, or `--split auto` for the language's published split
 The split's text fingerprints are checked against your text, so a split made for another text is refused. The output is the
 **morphed** edition `<iso>-m_<rest>` (here `zin-m_wbt`). Its `.meta.json` has a `parts` channel saying which part of each word a link
 goes to, and the manifest names the split it was made with. The edition id must start with the ISO code.
+
+**Let the text decide: `--split detect`.** When you have no split, align-text can make one and test it on your text:
+
+```bash
+.venv/bin/lexeme-aligner fetch-inputs --iso swh --split                # also the Glottolog classification the family is read from
+.venv/bin/lexeme-aligner align-text --text swh-nt/ --edition swh_mine --iso swh --out ~/swh-out --split detect
+```
+
+For a language with a family template (today Narrow Bantu and Nuclear Trans New Guinea, by Glottolog 5.4), it aligns a sample by whole
+words (your NT when it has at least 20 books, else every book; `--detect-books` to choose), generates a split from those links, aligns
+the sample again by that split, and compares the two by how stable the content-word links are across two runs of each. Only if the
+split wins does the run use it (morphed edition, as above); otherwise your words stay whole. The verdict and its figures are in the
+run record under `split_detect`, the generated split and the check in `OUT/split-detect/`. It costs about four extra chain runs on the
+sample, so for a whole NT expect an hour or more. On a small sample (a few books) the generator usually finds too little to cut, and
+the words stay whole.
 
 **Pooled priors** (from version 0.3.0). For a language we have published, the run borrows what our editions of it show: for each
 Hebrew or Greek word in your text, how those editions render it (from `fetch-inputs`' copy of the language's lexeme-alignments

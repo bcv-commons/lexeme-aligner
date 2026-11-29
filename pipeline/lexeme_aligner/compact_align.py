@@ -92,6 +92,11 @@ def _merge_tier(mode: str, p: dict) -> str:
 _METHOD_CHAR = {"eflomal": "e", "gloss": "g", "gapfill": "f", "residual": "r", "stat": "s", "llm": "l",
                "spanext": "x", "fnrule": "w"}
 SIDECAR_CHANNELS = ("method", "conf", "contested", "bonus", "rule", "rend", "parts")
+# "fn" (2026-11-29, make-tanakh-research's request) — sparse, srcOrd:a|d|f, the function-word window rule's (function_rule.py) verdict
+# on a linked unit: a = it gave the same link as the chain (the chain's pair kept), d = it gave a different link and won (the chain's is
+# in `contested`), f = it linked a unit the chain left unlinked. Written by build_compact into `side`, published in part-alignments
+# only (compact is frozen: its meta files keep the seven channels above).
+FN_CHANNEL = "fn"
 # "parts" (2026-10-28) — sparse, srcOrd:tok.part[,tok.part ...], for an edition aligned by PARTS (target_parts.py): which part of
 # each linked token the source word went to, numbered as the edition's pinned part analysis numbers them (manifest `parts`). A
 # token linked whole is written bare (`tok`). Only entries where at least one token is linked through a part are listed.
@@ -538,6 +543,8 @@ def _merged_pairs(iso: str, book: str, out_dir: Path, methods=METHODS, contest: 
             out[h_idx] = {"t_idx": win["t_idx"], "char": _method_char(win), "agree": agree,
                           "alt": ({"char": _method_char(alt), "t_idx": alt["t_idx"]} if alt else None),
                           "rule": win.get("prior")}
+            if "fnrule" in mp:                  # the function rule's verdict on this unit: a agreed, d differed (it won), f filled
+                out[h_idx]["fn"] = "a" if win is not mp["fnrule"] else ("d" if alt else "f")
             if win.get("t_parts") is not None:          # target_parts.fold: which part of each token (not in the compact arrays)
                 out[h_idx]["t_parts"] = win["t_parts"]
     return by_verse
@@ -609,7 +616,7 @@ def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OU
     except SystemExit:
         vocab_scored = {}
     by_ref: dict[str, str] = {}                        # "BOOK C:V" -> compact string, filled as we go
-    side: dict[str, dict[str, str]] = {name: {} for name in SIDECAR_CHANNELS}
+    side: dict[str, dict[str, str]] = {name: {} for name in (*SIDECAR_CHANNELS, "fn")}    # "fn": part-alignments only (FN_CHANNEL)
     # `rend` (2026-10-05, for bcv-query's hebrew-word-senses): per aligned entry, the n-th DISTINCT rendering of its
     # lexeme in this edition, numbered by first appearance in canonical order (books in order, verses in order,
     # entries in compact-string order). A rendering = the aligned RAW target words, case-folded, minus the language's
@@ -648,7 +655,7 @@ def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OU
                     # marker is the fault (bcv-query 2026-11-23): the marker gets no link (_merged_pairs), the rest is kept
                     hit = [raw_spans[t] for t in gone if t < len(raw_spans)]
                     annot_spans = [(ps, pe) for ps, pe in annot_spans if not any(ps <= a and b <= pe for a, b in hit)]
-                parts, meth, conf, contested, bonus, rule, rend, tparts = [], [], [], [], [], [], [], []
+                parts, meth, conf, contested, bonus, rule, rend, tparts, fn = [], [], [], [], [], [], [], [], []
                 gap_ordinals: list[tuple[int, object]] = []
                 for ordinal, tok in enumerate(anchor_content):
                     rec = pairs.get(tok.idx)
@@ -684,6 +691,8 @@ def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OU
                     # loop as `parts` so they cannot drift out of step with it.
                     meth.append(rec["char"])
                     conf.append(str(min(9, rec["agree"])))
+                    if rec.get("fn"):
+                        fn.append(f"{ordinal}:{rec['fn']}")
                     label = _rule_label(rec.get("rule"), raw_idx_of)
                     if label:
                         rule.append(f"{ordinal}:{label}")
@@ -722,6 +731,7 @@ def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OU
                 side["rule"][ref] = " ".join(rule)
                 side["rend"][ref] = " ".join(rend)
                 side["parts"][ref] = " ".join(tparts)
+                side["fn"][ref] = " ".join(fn)
                 for orig_v, _tok in members:
                     if orig_v != anchor_v:
                         by_ref.setdefault(f"{book} {ch}:{orig_v}", "")   # pooled non-anchor member

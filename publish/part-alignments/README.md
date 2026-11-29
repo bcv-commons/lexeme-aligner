@@ -126,6 +126,10 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   their number matches. `w` appears only where the rule moved the chain's link; where the two agree, the chain's character stays and
   `conf` counts the rule as one more agreeing method. Measured against Clear (Arabic) and HELFI (Finnish) gold: function-word F1
   +0.1 to +0.6 points, content links unchanged; where the rule moves a link, gold backs the rule about twice as often as the chain.
+- **Meta `fn`** (from the next update of each edition; only in books where the rule placed something): the window rule's verdict per
+  linked unit, sparse `srcOrd:a|d|f`. `a` = the rule gave the same link as the chain (two independent witnesses agree; on gold such
+  links are right far more often than the rest), `d` = it gave a different link and won (the chain's link is in `contested`), `f` = it
+  linked a unit the chain left unlinked. A unit not listed was not placed by the rule. The rule never says "no word of its own".
 
 ## The word view = compact-alignments
 

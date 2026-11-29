@@ -28,7 +28,8 @@ import sys
 from pathlib import Path
 
 FORMAT = "part-alignments/0.1"
-CHANNELS = ("method", "conf", "contested", "bonus", "rule", "rend", "parts")   # compact_align.SIDECAR_CHANNELS, per unit
+CHANNELS = ("method", "conf", "contested", "bonus", "rule", "rend", "parts", "fn")   # compact_align.SIDECAR_CHANNELS + FN_CHANNEL, per unit
+SPARSE_IF_USED = ("parts", "fn")                 # written only when a book uses them
 NONE = "_"
 
 
@@ -165,7 +166,7 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
         if any(extra):
             (edir / f"{book}_{digest}.extra.json").write_text(json.dumps(extra, ensure_ascii=False) + "\n", encoding="utf-8")
         meta = {c: [side[c].get(r, "") for r in refs] for c in CHANNELS if not (c == "rend" and takedown.rend_scope(tag) == "none")}
-        meta = {c: v for c, v in meta.items() if c != "parts" or any(v)}       # compact's rule: every channel, `parts` only when used
+        meta = {c: v for c, v in meta.items() if c not in SPARSE_IF_USED or any(v)}   # every channel; `parts` / `fn` only when used
         if any(any(v) for v in meta.values()):
             (edir / f"{book}_{digest}.meta.json").write_text(json.dumps(meta, ensure_ascii=False) + "\n", encoding="utf-8")
         written[book] = name
@@ -265,9 +266,11 @@ def main(argv=None) -> int:
                               contest=load_contest_rule())
         from lexeme_aligner.target_parts import parts_pin
         pin = parts_pin(a.iso)                            # target parts: what the meta `parts` channel's part numbers refer to
-        update_manifest(a.dest, a.publish_iso, edition, {"tag": a.iso, "methods": methods, "books": files,
-                                                         "source": sources.get(a.iso, {}),   # the text's licence pointer
-                                                         **({"parts": pin} if pin else {})}, SPINE_DB)
+        entry = {"tag": a.iso, "methods": methods, "books": files, "source": sources.get(a.iso, {}),   # the text's licence pointer
+                 **({"parts": pin} if pin else {})}
+        if a.entry_extra:                                 # align-text --split: the split's pin (not in config/target_parts.json)
+            entry.update(json.loads(a.entry_extra.read_text(encoding="utf-8")))
+        update_manifest(a.dest, a.publish_iso, edition, entry, SPINE_DB)
     print(json.dumps({"edition": edition, "books": len(files)}))
     return 0
 

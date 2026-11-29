@@ -40,6 +40,14 @@ or `--split auto` (the language's published split, `fetch-inputs --split`) align
 the parts view in OUT/parts/usj, eflomal (+ NT bridge) / part-level gloss priors / gloss / span extension / gapfill / residual on it in
 OUT/parts/out, folded back to the real tokens in OUT, then compact as the MORPHED edition (`<iso>-m_<rest>`, meta `parts` channel,
 manifest `parts` pin). With --jev, Jev is asked on the parts view and its layer is the morphed edition's too.
+Part to part (2026-11-29): with source parts on (the default) the parts route runs on the source-parts spine too: OUT/part-alignments
+links source parts to target parts (meta `parts` = which part of each token), compact is its fold.
+`--split detect` (2026-11-29): decide from the text itself. The language's family template (config/split_families, by the Glottolog 5.4
+classification: fetch-inputs --split) generates a split from a whole-word run of a sample (the NT when it has >= 20 books, else all;
+--detect-books), then the gold-free check (target_split_check: 2 runs per arm, the same source units as this run) compares whole words
+with that split; only the verdict "split" aligns the text by it. No template, or "words" / "unclear": whole target words. The check and
+the generated split stay in OUT/split-detect, the verdict in the run record (`split_detect`). It costs about four extra chain runs on
+the sample.
 
 Repeated runs (2026-10-30): `--runs N` runs the chain N times (run 1 in OUT, the others in OUT/runs/run<k>) and adds to run 1's compact
 `.meta.json` (on source parts: to part-alignments' per unit, and compact gets it by the fold) a `runs` channel: per aligned entry, how many of the N runs made exactly that link (lexeme_aligner.run_agreement). Links all
@@ -122,8 +130,12 @@ PARTS = "parts"                              # OUT/parts/{usj,out,priors}: the p
 
 
 def plan_parts(usj: Path, edition: str, iso: str, out: Path, scope: str, bridge: bool, lang_name: str | None,
-               split: Path, index_root: Path | None = None) -> list[tuple[str, list[str], dict]]:
-    """[(step name, [module, args...], extra env)] for alignment by word parts — pure, the tests call it. `index_root`: as in plan()."""
+               split: Path, index_root: Path | None = None, word_spine: Path | None = None) -> list[tuple[str, list[str], dict]]:
+    """[(step name, [module, args...], extra env)] for alignment by word parts — pure, the tests call it. `index_root`: as in plan().
+    `word_spine` (part to part, 2026-11-29): the steps run on SOURCE parts too (the run's env carries the parts spine, as full_chain's
+    target-parts route on source parts): the view's links are folded to the edition's tokens in OUT (source positions stay parts-spine
+    positions), then to the word view in OUT/words (parts_fold); OUT/part-alignments is written from OUT (source part -> target part,
+    both first-class) and compact is its fold, on the word spine."""
     view, vout, priors = out / PARTS / "usj", out / PARTS / "out", out / PARTS / "priors"
     venv = {"ALIGNER_OUT": str(vout)}
     common = ["--iso", edition, "--publish-iso", iso, "--usj-dir", str(view), "--out", str(vout)]
@@ -146,11 +158,46 @@ def plan_parts(usj: Path, edition: str, iso: str, out: Path, scope: str, bridge:
         ("function-rule", ["lexeme_aligner.function_rule", *common, scope, "--methods", _METHODS], venv),
         ("fold", ["lexeme_aligner.target_parts", "fold", "--tag", edition, "--view-out", str(vout), "--out", str(out), "--view", str(view),
                   "--usj", str(usj)], {}),
-        ("compact", ["lexeme_aligner.compact_align", "--iso", edition, "--publish-iso", iso, "--usj-dir", str(usj), "--methods", _RESOLVE_METHODS,
-                     "--out-dir", str(out), "--publish", str(out / "compact"), "--index-root", str(index_root or out / "compact" / INDEX),
-                     "--morphed", "--parts-pin", str(out / "parts-pin.json")], {}),
+    ]
+    compact = ["lexeme_aligner.compact_align", "--iso", edition, "--publish-iso", iso, "--usj-dir", str(usj), "--methods", _RESOLVE_METHODS,
+               "--publish", str(out / "compact"), "--index-root", str(index_root or out / "compact" / INDEX),
+               "--morphed", "--parts-pin", str(out / "parts-pin.json")]
+    if word_spine is None:
+        return steps + [("compact", [*compact, "--out-dir", str(out)], {})]
+    from lexeme_aligner.compact_align import marked_edition
+    steps += [
+        ("parts-fold", ["lexeme_aligner.parts_fold", "--usj", str(usj), "--in", str(out), "--out", str(out / WORDS), "--books", "ALL",
+                        "--iso", edition, "--tag", edition, "--word-spine", str(word_spine)], {}),
+        ("part-alignments", ["lexeme_aligner.part_alignments", "--iso", edition, "--publish-iso", iso, "--usj-dir", str(usj),
+                             "--out-dir", str(out), "--dest", str(out / PART_ALIGNMENTS), "--methods", _RESOLVE_METHODS,
+                             "--edition", marked_edition(edition, iso, "m"), "--entry-extra", str(out / "parts-entry.json")], {}),
+        ("compact", [*compact, "--out-dir", str(out / WORDS), "--from-parts", str(out / PART_ALIGNMENTS)],
+         {"ALIGNER_SPINE_DB": str(word_spine)}),
     ]
     return steps
+
+
+def detect_split(args, usj: Path, out: Path, data: Path | None) -> tuple[dict, str | None]:
+    """`--split detect`: split_detect.check_text on this text into OUT/split-detect -> ({record, segmenter}, the split's path or None)."""
+    from lexeme_aligner import split_detect
+    if data is not None:
+        lp = data / "glottolog" / "v5.4" / "lineage.tsv"
+        if not lp.exists():
+            raise SystemExit(f"align-text: --split detect needs the Glottolog classification: run lexeme-aligner fetch-inputs --split --iso {args.iso}"
+                             + (f" --data {data}" if args.data else ""))
+        os.environ["ALIGNER_GLOTTOLOG_LINEAGE"] = str(lp)
+    r = split_detect.check_text(usj, args.iso, args.edition, out / "split-detect", args.detect_books, 2, data, not args.no_source_parts)
+    rec = {k: (str(v) if isinstance(v, Path) else v) for k, v in r.items() if k not in ("result", "bundle", "export")}
+    use = r.get("verdict") == "split"
+    rec["used"] = use
+    print(f"[align-text] split detect: {r['status']}" + (f", family {r['family']}" if r.get("family") else "")
+          + (f", verdict {r['verdict']} (content stable {r['delta']['content_stable']:+.3f})" if "verdict" in r else "")
+          + (" -> aligned by the generated split" if use else " -> whole target words"), file=sys.stderr, flush=True)
+    seg = None
+    if r.get("generator"):
+        g = r["generator"]
+        seg = f"lexeme_aligner.split_gen {g['split_gen']}, family template {g['template']} (sha256 {g['template_sha256'][:16]})"
+    return {"record": rec, "segmenter": seg}, (str(r["split"]) if use else None)
 
 
 def resolve_split(arg: str, iso: str, data: Path | None, usj: Path) -> tuple[Path, dict]:
@@ -294,6 +341,7 @@ def step_env(out: Path, data: Path | None) -> dict:
         env["ALIGNER_WORD_PARTS"] = str(data / "word-parts" / "v1.1")      # part kinds/texts for the part-alignments index
         env["ALIGNER_PRIOR_PACK"] = str(data / "prior_pack.parquet")
         env["ALIGNER_GRAM_STRUCT"] = str(data / "gram_struct")
+        env["ALIGNER_GLOTTOLOG_LINEAGE"] = str(data / "glottolog" / "v5.4" / "lineage.tsv")   # --split detect (fetch-inputs --split)
     return env
 
 
@@ -376,8 +424,11 @@ def jev_stage(args, usj: Path, out: Path, data: Path | None, env: dict, books: l
     code, _ = run("jev-layer", ["lexeme_aligner.align_text", "--layer", "--usj", str(usj), "--edition", args.edition, "--iso", args.iso,
                                 "--out", str(out), "--books", ",".join(books), *(["--parts"] if split else []), *sp], lenv)
     if code == 0 and getattr(args, "source_parts", None):       # the part-level Jev layer (`srcOrd:_` = checked, no rendering)
+        from lexeme_aligner.compact_align import marked_edition
+        morphed = ["--out-dir", str(out / PARTS / "llm-folded"), "--edition", marked_edition(args.edition, args.iso, "m"),
+                   "--entry-extra", str(out / "parts-entry.json")] if split else ["--out-dir", str(out)]
         code, _ = run("jev-part-alignments", ["lexeme_aligner.part_alignments", "--iso", args.edition, "--publish-iso", args.iso,
-                                              "--usj-dir", str(usj), "--out-dir", str(out), "--dest", str(out / PART_ALIGNMENTS),
+                                              "--usj-dir", str(usj), "--dest", str(out / PART_ALIGNMENTS), *morphed,
                                               *[x for b in books for x in ("--book", b)],
                                               "--llm-cell", f"jevC.{args.edition}.{{BOOK}}.v4.{JEV_VARIANT}.jev-0"], env)
     if code == 0 and data is not None and (conv := modules_record(data, args.iso, books)):
@@ -426,12 +477,7 @@ def layer_main(argv: list[str]) -> int:
     books = a.books.split(",")
     extra: dict = {}
     cells = a.out
-    if a.source_parts:
-        from lexeme_aligner import parts_fold
-        from lexeme_aligner.config import SPINE_DB
-        cells = a.out / WORDS
-        print(json.dumps(parts_fold.fold_dir(a.usj, a.out, cells, books, a.source_parts, SPINE_DB, a.edition)), file=sys.stderr)
-    if a.parts:
+    if a.parts:                                # target parts first: the view's tokens -> the edition's (source positions unchanged)
         from lexeme_aligner import target_parts
         from lexeme_aligner.compact_align import marked_edition
         cells = a.out / PARTS / "llm-folded"
@@ -439,6 +485,11 @@ def layer_main(argv: list[str]) -> int:
             target_parts.fold(cell.format(BOOK=b), a.out / PARTS / "out", cells, a.out / PARTS / "usj", a.usj, methods=("llm",))
         extra = {"edition": marked_edition(a.edition, a.iso, "m"),
                  "parts_pin": json.loads((a.out / "parts-pin.json").read_text(encoding="utf-8"))}
+    if a.source_parts:                         # then source parts -> the word view this layer is built on
+        from lexeme_aligner import parts_fold
+        from lexeme_aligner.config import SPINE_DB
+        src, cells = cells, (a.out / PARTS / "llm-words" if a.parts else a.out / WORDS)
+        print(json.dumps(parts_fold.fold_dir(a.usj, src, cells, books, a.source_parts, SPINE_DB, a.edition)), file=sys.stderr)
     rep = build_llm_layer(a.edition, a.iso, a.usj, cell, "jev-v4", books=books, out_dir=cells, out_root=a.out / "full-alignments-llm",
                           compact_root=REPO / "publish" / "compact-alignments", **extra)
     print(json.dumps(rep["layers"], ensure_ascii=False))
@@ -465,8 +516,10 @@ def main(argv: list[str] | None = None) -> int:
                     "without --max-usd only the cost estimate is made; needs `fetch-inputs --jev` in the data folder")
     ap.add_argument("--max-usd", type=float, default=None, help="with --jev: the most this run may spend; refused when the estimate is above")
     ap.add_argument("--jev-workers", type=int, default=4, help="with --jev: requests in parallel")
-    ap.add_argument("--split", default=None, help="align by word parts: a bcv-split words.parquet made for this text, or `auto` = the "
-                    "language's published split (fetch-inputs --split); output is the morphed edition <iso>-m_<rest>")
+    ap.add_argument("--split", default=None, help="align by word parts: a bcv-split words.parquet made for this text, `auto` = the "
+                    "language's published split (fetch-inputs --split), or `detect` = generate one from the language's family template and "
+                    "use it only if the gold-free check says it helps; output is the morphed edition <iso>-m_<rest>")
+    ap.add_argument("--detect-books", default=None, help="with --split detect: the sample books (default: the NT when >= 20 books, else all)")
     ap.add_argument("--pool", default="auto", help="the language's published lexeme-alignments partition lends eflomal priors and the "
                     "gloss seed (default auto: fetch-inputs' copy in --data, else this checkout's; none published = the text alone), or a "
                     "data.parquet to use")
@@ -516,16 +569,21 @@ def main(argv: list[str] | None = None) -> int:
     scope = scope_of(set(books))
     bridge = scope == "--all" and nt_bridge.applies(usj)
     split, split_pin = (None, None)
+    detected = None
+    if args.split and not args.edition.lower().startswith(args.iso.lower()):
+        raise SystemExit(f"align-text: with --split the edition id must start with the iso ({args.iso}_...): it is marked {args.iso}-m_...")
+    if args.split == "detect":
+        detected, args.split = detect_split(args, usj, out, data)
     if args.split:
         if not args.edition.lower().startswith(args.iso.lower()):
             raise SystemExit(f"align-text: with --split the edition id must start with the iso ({args.iso}_...): it is marked {args.iso}-m_...")
         split, split_pin = resolve_split(args.split, args.iso, data, usj)
+        if detected:
+            split_pin = {**split_pin, "segmenter": detected["segmenter"], "basis": "generated (align-text --split detect)"}
     if args.runs < 1:
         raise SystemExit("align-text: --runs must be at least 1")
     word_spine = None
-    source_parts_off = "--no-source-parts" if args.no_source_parts else ("--split (source parts with target parts: not built yet)" if split else None)
-    if split and args.source_parts:
-        raise SystemExit("align-text: --source-parts with --split is not built yet")
+    source_parts_off = "--no-source-parts" if args.no_source_parts else None
     args.source_parts = None if source_parts_off else (args.source_parts or Path(env.get("ALIGNER_PARTS_SPINE_DB")
                                                                                or REPO / "pipeline" / "lexeme-spine-macula-parts-v1.1.db"))
     if args.source_parts:
@@ -546,7 +604,8 @@ def main(argv: list[str] | None = None) -> int:
         rd.mkdir(parents=True, exist_ok=True)
         if split:
             (rd / "parts-pin.json").write_text(json.dumps(split_pin, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-            rsteps = plan_parts(usj, args.edition, args.iso, rd, scope, bridge, args.lang_name, split, out / "compact" / INDEX)
+            (rd / "parts-entry.json").write_text(json.dumps({"parts": split_pin}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            rsteps = plan_parts(usj, args.edition, args.iso, rd, scope, bridge, args.lang_name, split, out / "compact" / INDEX, word_spine)
         else:
             rsteps = plan(usj, args.edition, args.iso, rd, scope, bridge, args.lang_name, pool, out / "compact" / INDEX, word_spine)
         renv = step_env(rd, data)
@@ -565,6 +624,7 @@ def main(argv: list[str] | None = None) -> int:
                  **({"source": str(given), "source_sha256": text_input.source_digest(given)} if usj != given else {})},
         "scope": scope.lstrip("-"), "nt_bridge": bridge, "pool": pool_rec, "versification": vers,
         **({"split": {"path": str(split), "pin": split_pin}} if split else {}),
+        **({"split_detect": detected["record"]} if detected else {}),
         **({"runs": args.runs} if args.runs > 1 else {}),
         "source_parts": ({**_file_entry(args.source_parts), "word_spine": str(word_spine)} if word_spine is not None
                          else {"used": False, "why": source_parts_off}),

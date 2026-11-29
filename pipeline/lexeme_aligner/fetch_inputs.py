@@ -72,11 +72,13 @@ def hf_url(repo: str, revision: str, path: str) -> str:
     return f"https://huggingface.co/datasets/{repo}/resolve/{revision}/{path}"
 
 
-def wanted(lst: dict, isos: list[str], jev: bool, split: bool = False) -> list[dict]:
+def wanted(lst: dict, isos: list[str], jev: bool, split: bool = False, nt_source: str | None = None) -> list[dict]:
     """[{name, url, dest, sha256?, bytes?, licence, optional}] — pure, the tests call it."""
     out = []
     for f in lst["files"]:
         if f.get("group") == "jev" and not jev or f.get("group") == "split" and not split:
+            continue
+        if (f.get("group") or "").startswith("nt-source:") and f["group"] != f"nt-source:{nt_source}":
             continue
         url = f["url"] if "url" in f else hf_url(f["repo"], f["revision"], f["path"])
         out.append({"name": f["name"], "url": url, "dest": f["dest"], "sha256": f.get("sha256"), "bytes": f.get("bytes"),
@@ -283,12 +285,13 @@ def build_parts_spine(data: Path, lst: dict, record: dict, log=sys.stderr) -> Pa
     return dest
 
 
-def fetch(data: Path, isos: list[str], jev: bool, lst: dict | None = None, log=sys.stderr, split: bool = False) -> dict:
+def fetch(data: Path, isos: list[str], jev: bool, lst: dict | None = None, log=sys.stderr, split: bool = False,
+          nt_source: str | None = None) -> dict:
     lst = lst or load_list()
     data.mkdir(parents=True, exist_ok=True)
     rec_fp = data / RECORD
     record = json.loads(rec_fp.read_text(encoding="utf-8")) if rec_fp.exists() else {"files": {}, "isos": []}
-    for w in wanted(lst, isos, jev, split):
+    for w in wanted(lst, isos, jev, split, nt_source):
         _get(w, data, record, log)
     if lst.get("parts_spine"):
         build_parts_spine(data, lst, record, log)
@@ -300,6 +303,16 @@ def fetch(data: Path, isos: list[str], jev: bool, lst: dict | None = None, log=s
                   file=log)
         record["files"]["glottolog/v5.4/lineage.tsv"] = {"built_from": ["glottolog/v5.4/languages.csv", "glottolog/v5.4/values.csv"],
                                                           "sha256": sha256(g / "lineage.tsv"), "licence": "CC BY 4.0 (Glottolog 5.4)"}
+    if nt_source:                                       # align-text --nt-source: the Hebrew NT word + parts spines
+        from lexeme_aligner import hebrew_nt_source as HNS
+        d = data / "hebrew-nt-source" / HNS.PIN["tag"]
+        if not (d / HNS.parts_spine_name(nt_source)).exists():
+            print(f"[fetch-inputs] build   hebrew-nt-source/{HNS.PIN['tag']}/{HNS.word_spine_name(nt_source)} + parts spine", file=log)
+            HNS.build(d, d, nt_source, data / "lexeme-spine-macula.db", data / "word-parts" / "v1.1")
+        for n in (HNS.word_spine_name(nt_source), HNS.parts_spine_name(nt_source)):
+            record["files"][f"hebrew-nt-source/{HNS.PIN['tag']}/{n}"] = {
+                "built_from": [f"hebrew-nt-source/{HNS.PIN['tag']}/{nt_source}", "lexeme-spine-macula.db", "word-parts/v1.1"],
+                "sha256": sha256(d / n), "licence": HNS.PIN["licence"] + " (bcv-commons/hebrew-nt-source) + the MACULA spine's"}
     if (jev or split) and lst.get("target_modules") and isos:
         tm = lst["target_modules"]
         _get({"name": "language_analysis_manifest", "url": hf_url(tm["repo"], tm["revision"], "manifest.json"),
@@ -338,11 +351,13 @@ def main(argv: list[str] | None = None) -> int:
                     "language's target module when bsb-add-books has published one")
     ap.add_argument("--split", action="store_true", help="also the language's published word split (language-analysis), for "
                     "align-text --split auto, and the Glottolog 5.4 classification, for align-text --split detect (alignment by word parts)")
+    ap.add_argument("--nt-source", default=None, choices=["heb_scg"], help="also a Hebrew NT as the NT source (bcv-commons/hebrew-nt-source), "
+                    "for align-text --nt-source; builds its word and parts spines in the data folder")
     args = ap.parse_args(argv)
     data = (args.data or default_data()).expanduser().resolve()
     if data == REPO or data.is_relative_to(REPO) and not data.is_relative_to(REPO / "pipeline" / "work"):
         raise SystemExit(f"fetch-inputs: choose a data folder outside the checkout (or under pipeline/work): {data}")
-    fetch(data, args.iso, args.jev, split=args.split)
+    fetch(data, args.iso, args.jev, split=args.split, nt_source=args.nt_source)
     print(f"[fetch-inputs] done: {data}", file=sys.stderr)
     return 0
 

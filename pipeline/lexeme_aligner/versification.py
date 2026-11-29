@@ -175,6 +175,7 @@ def detect_scheme(usj_dir: str):
 # ── New Testament variants (bcv-commons/bibles nt-variants.json) ────────────────────────────────
 
 _NT_VARIANTS_FILE = Path("pipeline/vendor/versification/nt-variants.json")
+_NT_VARIANTS_LOCAL = Path("config/nt_variants_local.json")
 _BIBLES_INDEX = Path("config/bibles_vrs/dbt_vrs_index.json")
 _PINS_DIR = Path("config/pins")
 _NT_BOOKS = frozenset(
@@ -187,9 +188,10 @@ _NT_CACHE: dict[str, tuple] = {}
 @lru_cache(maxsize=None)
 def nt_variant_table() -> dict:
     """{variant name: {"chapter", "detect", "kind", "map": [{"s": ref, "t": [ref, ...]}]}} — edition verse s -> eng.vrs verses t."""
-    if not _NT_VARIANTS_FILE.exists():
-        return {}
-    return json.loads(_NT_VARIANTS_FILE.read_text(encoding="utf-8")).get("variants", {})
+    out = json.loads(_NT_VARIANTS_FILE.read_text(encoding="utf-8")).get("variants", {}) if _NT_VARIANTS_FILE.exists() else {}
+    if _NT_VARIANTS_LOCAL.exists():     # local entries not yet in bibles' release (same format; a name here overrides)
+        out = {**out, **json.loads(_NT_VARIANTS_LOCAL.read_text(encoding="utf-8")).get("variants", {})}
+    return out
 
 
 def detect_nt_variants(last_verses: dict) -> tuple[str, ...]:

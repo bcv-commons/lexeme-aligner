@@ -145,6 +145,20 @@ run record under `split_detect`, the generated split and the check in `OUT/split
 sample, so for a whole NT expect an hour or more. On a small sample (a few books) the generator usually finds too little to cut, and
 the words stay whole.
 
+**NT against a Hebrew NT: `--nt-source heb_scg`.** By default the NT books are aligned to the Greek NT. With `--nt-source heb_scg`
+they are aligned to the Salkinson-Ginsburg Hebrew NT instead (bcv-commons/hebrew-nt-source, CC BY 4.0, built by bcv-query; its word
+and part ids are `scg:…`); the OT books are aligned to the Hebrew Bible as always:
+
+```bash
+.venv/bin/lexeme-aligner fetch-inputs --iso swh --nt-source heb_scg      # the Hebrew NT's words and parts; builds its source spines
+.venv/bin/lexeme-aligner align-text --text swh-nt/ --edition swh_mine --iso swh --out ~/swh-heb --nt-source heb_scg
+```
+
+The Hebrew NT is itself a translation of the Greek, so these links are a second hop: "renders the Hebrew-NT word that renders the
+Greek". The output is its own edition, marked `h` (`swh-h_mine`; with `--split` too, `swh-hm_mine`), with an `nt_source` entry in the
+manifest, to sit beside the Greek-source alignment, never in place of it. Not yet with `--jev` (Jev's NT clauses are Greek). Words
+of the Hebrew NT that have no Strong number (names, forms not in the Tanakh) carry fixed keys `hbo:new-<n>`.
+
 **Pooled priors** (from version 0.3.0). For a language we have published, the run borrows what our editions of it show: for each
 Hebrew or Greek word in your text, how those editions render it (from `fetch-inputs`' copy of the language's lexeme-alignments
 file). These renderings become starting weights for the statistical aligner and join the dictionary the gloss step aligns with.

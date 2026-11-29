@@ -34,12 +34,18 @@ NONE = "_"
 
 
 def part_ids(spine_db: Path, book: str) -> dict[str, str]:
-    """{spine key: word-parts id} for one book."""
+    """{spine key: word-parts id} for one book. Parts word-parts does not have (hebrew-nt-source's Hebrew NT, ids `scg:...`) are
+    added to part_info from the spine itself (part_kind, surface)."""
     con = sqlite3.connect(f"file:{spine_db}?mode=ro", uri=True)
     try:
-        return {k: p for k, p in con.execute("SELECT key, part_id FROM spine_words WHERE book = ?", (book,))}
+        rows = con.execute("SELECT key, part_id, part_kind, surface, word_key FROM spine_words WHERE book = ?", (book,)).fetchall()
     finally:
         con.close()
+    info = part_info()
+    for _k, p, kind, text, wk in rows:
+        if p and p not in info:
+            info[p] = (kind or "", text or "", wk or "")
+    return {k: p for k, p, *_ in rows}
 
 
 _PART_INFO: dict[str, tuple[str, str, str]] = {}
@@ -264,10 +270,15 @@ def main(argv=None) -> int:
         methods = [m for m in a.methods.split(",") if m]
         files = write_edition(a.iso, a.publish_iso, a.usj_dir, a.out_dir, a.dest, books, edition, methods, SPINE_DB,
                               contest=load_contest_rule())
+        from lexeme_aligner.compact_align import _has_parts_channel
+        from lexeme_aligner.hebrew_nt_source import spine_nt_source
         from lexeme_aligner.target_parts import parts_pin
         pin = parts_pin(a.iso)                            # target parts: what the meta `parts` channel's part numbers refer to
+        edir = a.dest / a.publish_iso[0] / a.publish_iso / edition
+        used = _has_parts_channel({b: edir / f for b, f in files.items()})     # a config entry alone is not a parts run (align-text, words)
+        nts = spine_nt_source(SPINE_DB)
         entry = {"tag": a.iso, "methods": methods, "books": files, "source": sources.get(a.iso, {}),   # the text's licence pointer
-                 **({"parts": pin} if pin else {})}
+                 **({"parts": pin} if pin and used else {}), **({"nt_source": nts} if nts else {})}
         if a.entry_extra:                                 # align-text --split: the split's pin (not in config/target_parts.json)
             entry.update(json.loads(a.entry_extra.read_text(encoding="utf-8")))
         update_manifest(a.dest, a.publish_iso, edition, entry, SPINE_DB)

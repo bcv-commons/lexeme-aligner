@@ -1,0 +1,19 @@
+{
+  "note": "Local NT numbering variants, read after bcv-commons/bibles' vendored nt-variants.json (same format; a name here overrides one there). Each entry should be folded into bibles' release; then delete it here.",
+  "variants": {
+    "GAL4-32": {
+      "chapter": "GAL 4",
+      "detect": "GAL 4 has 32 verses",
+      "tradition": "Salkinson-Ginsburg Hebrew NT (heb_scg): the inquit of 4:27 (כי כתוב) is a verse of its own, 4:28-32 = eng 4:27-31. Found by bcv-query (hebrew-nt-source v0.1 verse_map.tsv), 2026-11-29.",
+      "kind": "renumbering",
+      "map": [
+        {"s": "GAL 4:28", "t": ["GAL 4:27"]},
+        {"s": "GAL 4:27", "t": ["GAL 4:27"]},
+        {"s": "GAL 4:29", "t": ["GAL 4:28"]},
+        {"s": "GAL 4:30", "t": ["GAL 4:29"]},
+        {"s": "GAL 4:31", "t": ["GAL 4:30"]},
+        {"s": "GAL 4:32", "t": ["GAL 4:31"]}
+      ]
+    }
+  }
+}

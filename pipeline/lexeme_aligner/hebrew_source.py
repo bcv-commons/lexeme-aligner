@@ -326,7 +326,9 @@ class HebrewSource:
         for raw in cur:
             r = dict(zip(names, raw))
             strong = r.get("strong")
-            padded = f"{pfx}{int(strong):04d}" if strong else None
+            lx = r.get("lexeme") or ""                                # a Hebrew NT spine (hebrew_nt_source.py): hbo lexemes in NT books
+            p_ = "H" if lx.startswith("hbo:") else "G" if lx.startswith("grc:") else pfx
+            padded = f"{p_}{int(strong):04d}" if strong else None
             lexeme = r.get("lexeme") if self.has_lexeme else _derive_lexeme(padded, r.get("lemma"))
             # Fused multi-token names (בֵּית לֶחֶם = 2 spine tokens, ONE Strong's, one BHSA
             # lexeme): merge consecutive same-strong tokens into one alignment unit — else

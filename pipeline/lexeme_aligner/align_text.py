@@ -130,7 +130,7 @@ PARTS = "parts"                              # OUT/parts/{usj,out,priors}: the p
 
 
 def plan_parts(usj: Path, edition: str, iso: str, out: Path, scope: str, bridge: bool, lang_name: str | None,
-               split: Path, index_root: Path | None = None, word_spine: Path | None = None) -> list[tuple[str, list[str], dict]]:
+               split: Path, index_root: Path | None = None, word_spine: Path | None = None, mark: str = "") -> list[tuple[str, list[str], dict]]:
     """[(step name, [module, args...], extra env)] for alignment by word parts — pure, the tests call it. `index_root`: as in plan().
     `word_spine` (part to part, 2026-11-29): the steps run on SOURCE parts too (the run's env carries the parts spine, as full_chain's
     target-parts route on source parts): the view's links are folded to the edition's tokens in OUT (source positions stay parts-spine
@@ -159,18 +159,18 @@ def plan_parts(usj: Path, edition: str, iso: str, out: Path, scope: str, bridge:
         ("fold", ["lexeme_aligner.target_parts", "fold", "--tag", edition, "--view-out", str(vout), "--out", str(out), "--view", str(view),
                   "--usj", str(usj)], {}),
     ]
+    from lexeme_aligner.compact_align import marked_edition
     compact = ["lexeme_aligner.compact_align", "--iso", edition, "--publish-iso", iso, "--usj-dir", str(usj), "--methods", _RESOLVE_METHODS,
                "--publish", str(out / "compact"), "--index-root", str(index_root or out / "compact" / INDEX),
-               "--morphed", "--parts-pin", str(out / "parts-pin.json")]
+               "--morphed", "--parts-pin", str(out / "parts-pin.json"), *(["--edition", marked_edition(edition, iso, mark)] if mark else [])]
     if word_spine is None:
         return steps + [("compact", [*compact, "--out-dir", str(out)], {})]
-    from lexeme_aligner.compact_align import marked_edition
     steps += [
         ("parts-fold", ["lexeme_aligner.parts_fold", "--usj", str(usj), "--in", str(out), "--out", str(out / WORDS), "--books", "ALL",
                         "--iso", edition, "--tag", edition, "--word-spine", str(word_spine)], {}),
         ("part-alignments", ["lexeme_aligner.part_alignments", "--iso", edition, "--publish-iso", iso, "--usj-dir", str(usj),
                              "--out-dir", str(out), "--dest", str(out / PART_ALIGNMENTS), "--methods", _RESOLVE_METHODS,
-                             "--edition", marked_edition(edition, iso, "m"), "--entry-extra", str(out / "parts-entry.json")], {}),
+                             "--edition", marked_edition(edition, iso, "m" + mark), "--entry-extra", str(out / "parts-entry.json")], {}),
         ("compact", [*compact, "--out-dir", str(out / WORDS), "--from-parts", str(out / PART_ALIGNMENTS)],
          {"ALIGNER_SPINE_DB": str(word_spine)}),
     ]
@@ -236,7 +236,7 @@ WORDS = "words"                              # OUT/words: the word view of a run
 
 
 def plan(usj: Path, edition: str, iso: str, out: Path, scope: str, bridge: bool, lang_name: str | None,
-         pool: dict | None = None, index_root: Path | None = None, word_spine: Path | None = None) -> list[tuple]:
+         pool: dict | None = None, index_root: Path | None = None, word_spine: Path | None = None, mark: str = "") -> list[tuple]:
     """[(step name, [module, args...][, extra env])] — pure, the tests call it. `pool` = {"path", "exclude"}: the language's published
     lexeme-alignments partition lends eflomal priors and the gloss seed (pool_priors.py); None = the text alone. `index_root`: where
     compact writes the source index and verse map the compact files need (default OUT/compact/_index; extra runs share run 1's).
@@ -269,6 +269,8 @@ def plan(usj: Path, edition: str, iso: str, out: Path, scope: str, bridge: bool,
         ("residual", ["lexeme_aligner.residual_align", *common, scope, "--methods", "eflomal,gloss,spanext", "--out", str(out)]),
         ("function-rule", ["lexeme_aligner.function_rule", *common, scope, "--methods", _METHODS, "--out", str(out)]),
     ]
+    from lexeme_aligner.compact_align import marked_edition
+    marked = ["--edition", marked_edition(edition, iso, mark)] if mark else []     # `h`: NT against a Hebrew NT (--nt-source)
     cout = out
     if word_spine is not None:
         cout = out / WORDS
@@ -276,9 +278,9 @@ def plan(usj: Path, edition: str, iso: str, out: Path, scope: str, bridge: bool,
                                   "--iso", edition, "--word-spine", str(word_spine)])]
     if word_spine is not None:                     # the part-level output itself, from the parts run's own files (parts spine)
         steps += [("part-alignments", ["lexeme_aligner.part_alignments", "--iso", edition, "--publish-iso", iso, "--usj-dir", str(usj),
-                                       "--out-dir", str(out), "--dest", str(out / PART_ALIGNMENTS), "--methods", _RESOLVE_METHODS])]
+                                       "--out-dir", str(out), "--dest", str(out / PART_ALIGNMENTS), "--methods", _RESOLVE_METHODS, *marked])]
     steps += [("compact", ["lexeme_aligner.compact_align", *common, "--methods", _RESOLVE_METHODS, "--out-dir", str(cout), "--publish", str(out / "compact"),
-                           "--index-root", str(index_root or out / "compact" / INDEX),
+                           "--index-root", str(index_root or out / "compact" / INDEX), *marked,
                            *(["--from-parts", str(out / PART_ALIGNMENTS)] if word_spine is not None else [])],
                *([{"ALIGNER_SPINE_DB": str(word_spine)}] if word_spine is not None else []))]
     return steps
@@ -343,6 +345,22 @@ def step_env(out: Path, data: Path | None) -> dict:
         env["ALIGNER_GRAM_STRUCT"] = str(data / "gram_struct")
         env["ALIGNER_GLOTTOLOG_LINEAGE"] = str(data / "glottolog" / "v5.4" / "lineage.tsv")   # --split detect (fetch-inputs --split)
     return env
+
+
+def nt_source_env(nt_source: str, data: Path | None) -> tuple[dict, dict]:
+    """({env: the Hebrew-NT word spine + parts spine}, run-record entry) for --nt-source; ({}, grc entry) for the Greek NT. The spines are
+    built by fetch-inputs --nt-source (DATA/hebrew-nt-source/<tag>/) or, in a checkout, by hebrew_nt_source.py into pipeline/work."""
+    if nt_source == "grc":
+        return {}, {"used": "grc", "what": "Greek NT (MACULA Nestle 1904)"}
+    from lexeme_aligner import hebrew_nt_source as HNS
+    d = (data / "hebrew-nt-source" / HNS.PIN["tag"]) if data else REPO / "pipeline" / "work" / "hebrew-nt-source" / HNS.PIN["tag"]
+    word, parts = d / HNS.word_spine_name(nt_source), d / HNS.parts_spine_name(nt_source)
+    if not (word.is_file() and parts.is_file()):
+        raise SystemExit(f"align-text: no {nt_source} spines in {d}: run lexeme-aligner fetch-inputs --nt-source {nt_source}"
+                         + ("" if data else f" (or python -m lexeme_aligner.hebrew_nt_source --out {d})"))
+    return ({"ALIGNER_SPINE_DB": str(word), "ALIGNER_PARTS_SPINE_DB": str(parts)},
+            {"used": nt_source, "what": f"Hebrew NT {nt_source} (bcv-commons/hebrew-nt-source {HNS.PIN['tag']}, {HNS.PIN['licence']})",
+             "pin": HNS.PIN, "word_spine": _file_entry(word), "parts_spine": _file_entry(parts), "mark": "h"})
 
 
 def settings_path(p: str, iso: str, data: Path | None) -> Path:
@@ -533,6 +551,10 @@ def main(argv: list[str] | None = None) -> int:
                     "checkout's pipeline/lexeme-spine-macula-parts-v1.1.db). align-text aligns on SOURCE parts (word-parts v1.1) by default "
                     "since 0.4.0: OUT/part-alignments, compact = its fold, the Jev layer from the word view (OUT/words)")
     ap.add_argument("--no-source-parts", action="store_true", help="align on whole source words (align-text before 0.4.0)")
+    ap.add_argument("--nt-source", default="grc", choices=["grc", "heb_scg"], help="what the NT books are aligned against: grc = the "
+                    "Greek NT (MACULA Nestle 1904, default), heb_scg = the Salkinson-Ginsburg Hebrew NT (bcv-commons/hebrew-nt-source; "
+                    "fetch-inputs --nt-source heb_scg). A Hebrew NT is a second hop (a translation of the Greek): the output is the edition "
+                    "marked h (<iso>-h_<rest>), an alternative layer beside the Greek-source one. OT books are aligned to the Hebrew Bible as always")
     ap.add_argument("--books", default=None, help="with --jev: only these books (comma-separated codes, e.g. PHM,RUT); the chain still "
                     "aligns every book of the text")
     args = ap.parse_args(argv)
@@ -557,6 +579,13 @@ def main(argv: list[str] | None = None) -> int:
     for name, fp in inputs.items():
         if not fp.is_file():
             raise SystemExit(f"align-text: {name} not found at {fp}" + (" (run lexeme-aligner fetch-inputs)" if data else " (pass --data DIR)"))
+    nt_env, nt_rec = nt_source_env(args.nt_source, data)
+    env.update(nt_env)
+    inputs = data_inputs(env)
+    if nt_env and args.jev:
+        raise SystemExit("align-text: --jev is not available with --nt-source heb_scg yet (Jev's NT clause units are Greek)")
+    if nt_env and not args.edition.lower().startswith(args.iso.lower()):
+        raise SystemExit(f"align-text: with --nt-source the edition id must start with the iso ({args.iso}_...): it is marked {args.iso}-h_...")
     if data is not None:
         fetched = json.loads((data / "inputs.json").read_text(encoding="utf-8")) if (data / "inputs.json").exists() else {}
         if args.iso not in fetched.get("isos", []):
@@ -567,7 +596,7 @@ def main(argv: list[str] | None = None) -> int:
     from lexeme_aligner import nt_bridge
     digest, books = text_digest(usj)
     scope = scope_of(set(books))
-    bridge = scope == "--all" and nt_bridge.applies(usj)
+    bridge = scope == "--all" and nt_bridge.applies(usj) and not nt_env     # the bridge reads NT renderings of GREEK words
     split, split_pin = (None, None)
     detected = None
     if args.split and not args.edition.lower().startswith(args.iso.lower()):
@@ -584,7 +613,7 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("align-text: --runs must be at least 1")
     word_spine = None
     source_parts_off = "--no-source-parts" if args.no_source_parts else None
-    args.source_parts = None if source_parts_off else (args.source_parts or Path(env.get("ALIGNER_PARTS_SPINE_DB")
+    args.source_parts = None if source_parts_off else (args.source_parts or Path(nt_env.get("ALIGNER_PARTS_SPINE_DB") or env.get("ALIGNER_PARTS_SPINE_DB")
                                                                                or REPO / "pipeline" / "lexeme-spine-macula-parts-v1.1.db"))
     if args.source_parts:
         args.source_parts = args.source_parts.expanduser().resolve()
@@ -600,15 +629,17 @@ def main(argv: list[str] | None = None) -> int:
     vers = versification_choice(args.versification, usj)
     run_dirs = [out] + [out / "runs" / f"run{k}" for k in range(2, args.runs + 1)]
     runs_plan = []                                   # (run dir, its env, its steps)
+    mark = "h" if nt_env else ""
     for rd in run_dirs:
         rd.mkdir(parents=True, exist_ok=True)
         if split:
             (rd / "parts-pin.json").write_text(json.dumps(split_pin, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             (rd / "parts-entry.json").write_text(json.dumps({"parts": split_pin}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-            rsteps = plan_parts(usj, args.edition, args.iso, rd, scope, bridge, args.lang_name, split, out / "compact" / INDEX, word_spine)
+            rsteps = plan_parts(usj, args.edition, args.iso, rd, scope, bridge, args.lang_name, split, out / "compact" / INDEX, word_spine,
+                                mark)
         else:
-            rsteps = plan(usj, args.edition, args.iso, rd, scope, bridge, args.lang_name, pool, out / "compact" / INDEX, word_spine)
-        renv = step_env(rd, data)
+            rsteps = plan(usj, args.edition, args.iso, rd, scope, bridge, args.lang_name, pool, out / "compact" / INDEX, word_spine, mark)
+        renv = dict(step_env(rd, data), **nt_env)
         if word_spine is not None:
             renv.update(ALIGNER_SPINE_DB=str(args.source_parts), ALIGNER_WORD_SPINE_DB=str(word_spine))
         if vers.get("forced"):
@@ -622,7 +653,7 @@ def main(argv: list[str] | None = None) -> int:
         "edition": args.edition, "iso": args.iso, "lang_name": args.lang_name,
         "text": {"path": str(usj), "sha256": digest, "books": books, "format": text_format,
                  **({"source": str(given), "source_sha256": text_input.source_digest(given)} if usj != given else {})},
-        "scope": scope.lstrip("-"), "nt_bridge": bridge, "pool": pool_rec, "versification": vers,
+        "scope": scope.lstrip("-"), "nt_bridge": bridge, "pool": pool_rec, "versification": vers, "nt_source": nt_rec,
         **({"split": {"path": str(split), "pin": split_pin}} if split else {}),
         **({"split_detect": detected["record"]} if detected else {}),
         **({"runs": args.runs} if args.runs > 1 else {}),

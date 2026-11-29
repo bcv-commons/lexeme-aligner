@@ -790,24 +790,32 @@ def move_superseded(edition_dir: Path, book: str, digest: str, out_root: Path, s
 SAFE_EDITION = re.compile(r"[A-Za-z0-9_.\-]+")    # 2026-10-09: "HAUBIB (Hausa Contemporary Bible / OHCB)" split a compact folder in two
 
 
-EDITION_MARKS = {"m": "morphed: aligned by word parts (prefixes, stem, tone, suffixes); the meta `parts` channel + manifest `parts` pin"}
+EDITION_MARKS = {"m": "morphed: aligned by word parts (prefixes, stem, tone, suffixes); the meta `parts` channel + manifest `parts` pin",
+                 "h": "NT aligned against a Hebrew NT (bcv-commons/hebrew-nt-source, e.g. heb_scg) instead of the Greek NT; manifest `nt_source`"}
 
 
 def marked_edition(edition: str, iso: str, mark: str) -> str:
     """Owner convention 2026-10-28: a special alignment of an edition is published as its own edition with a mark after the iso,
     `kvg_wbt` -> `kvg-m_wbt` (m = morphed: aligned by word parts). The original edition keeps its id, so both sit side by side under `<iso[0]>/<iso>/`
-    and every reader that lists editions sees two. Marks in EDITION_MARKS."""
-    if mark not in EDITION_MARKS:
+    and every reader that lists editions sees two. Marks in EDITION_MARKS; several marks join in sorted order (`swh-hm_ulb` = Hebrew NT
+    source + morphed), and marking an already marked edition adds only the letters it lacks."""
+    bad = [c for c in mark if c not in EDITION_MARKS]
+    if bad or not mark:
         raise ValueError(f"unknown edition mark {mark!r} (known: {sorted(EDITION_MARKS)})")
     if not edition.lower().startswith(iso.lower()):
         raise ValueError(f"edition {edition!r} does not start with its iso {iso!r}")
-    return f"{edition[:len(iso)]}-{mark}{edition[len(iso):]}"
+    rest = edition[len(iso):]
+    m = re.match(r"^-([a-z]+)(_.*)?$", rest)
+    have = ""
+    if m and all(c in EDITION_MARKS for c in m.group(1)):
+        have, rest = m.group(1), m.group(2) or ""
+    return f"{edition[:len(iso)]}-{''.join(sorted(set(have + mark)))}{rest}"
 
 
 def unmarked_edition(edition: str) -> str:
     """The edition a marked edition was made from (`kvg-m_wbt` -> `kvg_wbt`): same text, so same licence. Unmarked ids come back as they are."""
-    m = re.match(r"^([A-Za-z0-9]+)-([a-z])(_.*)?$", edition)
-    return f"{m.group(1)}{m.group(3) or ''}" if m and m.group(2) in EDITION_MARKS else edition
+    m = re.match(r"^([A-Za-z0-9]+)-([a-z]+)(_.*)?$", edition)
+    return f"{m.group(1)}{m.group(3) or ''}" if m and all(c in EDITION_MARKS for c in m.group(2)) else edition
 
 
 def edition_id(iso: str, tag: str, sources: dict) -> str:
@@ -1127,6 +1135,10 @@ def main() -> int:
         pin = json.loads(args.parts_pin.read_text(encoding="utf-8")) if args.parts_pin else parts_pin(args.iso)
         if pin and _has_parts_channel(written):
             manifest_entry["parts"] = pin                     # what the meta `parts` channel's part numbers refer to         # absent = counted (every edition published before 2026-10-07)
+        from lexeme_aligner.hebrew_nt_source import spine_nt_source
+        from lexeme_aligner.config import SPINE_DB as _SPINE
+        if nts := spine_nt_source(_SPINE):
+            manifest_entry["nt_source"] = nts                # NT aligned against a Hebrew NT (hebrew_nt_source.py), edition marked h
         update_manifest(args.publish / "manifest.json", publish_iso, resolved_edition, manifest_entry)
         print(f"[compact_align] {publish_iso}/{resolved_edition}: {len(written)} book file(s) written "
               f"under {args.publish}, manifest updated", file=sys.stderr)

@@ -64,14 +64,22 @@ def anchor_lexeme(p: dict) -> str:
 
 
 def carrier_index(parts: list[dict]) -> int:
+    flagged = [i for i, p in enumerate(parts) if p.get("carrier")]      # a release that marks the carrying part (hebrew-nt-source)
+    if len(flagged) == 1:
+        return flagged[0]
     hits = [i for i, p in enumerate(parts) if p["kind"] in CARRIERS]
     if len(hits) != 1:
         raise ValueError(f"expected one carrying part, got {[p['kind'] for p in parts]} ({parts[0]['part_id']})")
     return hits[0]
 
 
-def build(spine_in: Path, out: Path, parts_dir: Path = PARTS_DIR) -> dict:
+def build(spine_in: Path, out: Path, parts_dir: Path = PARTS_DIR, extra_parts: dict | None = None,
+          extra_pin: dict | None = None) -> dict:
+    """`extra_parts` ({spine key: parts}, same shape as load_parts, optionally with `carrier`): parts for keys word-parts does not have
+    (hebrew-nt-source's Hebrew NT); `extra_pin` is recorded beside the word-parts pin in spine_meta."""
     parts = load_parts(parts_dir)
+    if extra_parts:
+        parts.update(extra_parts)
     src = sqlite3.connect(f"file:{spine_in}?mode=ro", uri=True)
     cols = [r[1] for r in src.execute("PRAGMA table_info(spine_words)")]
     rows = [dict(zip(cols, r)) for r in src.execute(f"SELECT {','.join(cols)} FROM spine_words ORDER BY book, chapter, verse, idx")]
@@ -128,6 +136,8 @@ def build(spine_in: Path, out: Path, parts_dir: Path = PARTS_DIR) -> dict:
     dst.execute("CREATE TABLE spine_meta (key TEXT PRIMARY KEY, value TEXT)")
     meta = dict(src.execute("SELECT key, value FROM spine_meta"))
     meta.pop("spine_content_sha256", None)                # describes the word spine, not this one
+    if extra_pin:
+        meta["source_parts_extra"] = json.dumps(extra_pin)
     meta.update(words=str(len(new_rows)), source_parts=json.dumps(PARTS_PIN), source_parts_base=str(spine_in.name),
                 source_parts_base_content_sha256=dict(src.execute("SELECT key, value FROM spine_meta")).get("spine_content_sha256", ""))
     dst.executemany("INSERT INTO spine_meta VALUES (?, ?)", sorted(meta.items()))

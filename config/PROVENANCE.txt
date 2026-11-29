@@ -785,3 +785,16 @@ Glottolog 5.4 classification (glottolog/glottolog-cldf tag v5.4, cldf/languages.
   (git-ignored; iso, glottocode, level, family, classification = parameter 'classification'; 8,207 ISO codes, sha256 ca9f0d2b2b248bb0...;
   SOURCE.json beside it). Read by split_gen.lineage_of / family_of: a family template's `glottolog` names a family or subgroup
   (bantu = narr1281 Narrow Bantu). Fetched 2026-11-28.
+
+bcv-commons/hebrew-nt-source v0.1 (bcv-query, 2026-11-29; HF revision 96d4eaca15f4441f057d283858603fec0cbe5c03, code 7ac6115; CC BY 4.0;
+  the Salkinson-Ginsburg Hebrew NT text via bcv-commons/bibles) -> pipeline/vendor/hebrew-nt-source/v0.1 (gitignored; SHA256SUMS all OK).
+  heb_scg/words.parquet ab4be53d3ddc64ca..., parts.parquet b4586eb203fc5aa7..., id_map.tsv 0dae8d2be27cdd37... (old -> new part ids from
+  hebrew-nt-analysis words bf6aebcc, to carry our heb_scg part-alignments layers over), verse_map.tsv, new_lexemes.tsv (hbo:new-<n>,
+  strong 900000+n, append-only), fingerprints.tsv, faults.tsv. Read by hebrew_nt_source.py (word spine + parts spine with the NT = this
+  Hebrew NT; align-text --nt-source heb_scg; fetch-inputs --nt-source heb_scg fetches the four files it reads, pinned in
+  config/align_inputs.json). Requested by us (pipeline/work/hebrew-nt-source/request-bcv-query-2026-11-29.md); built on their mended table.
+  Output of an alignment on it is the edition marked h (<iso>-h_<rest>), never mixed with Greek-source data.
+
+config/nt_variants_local.json (2026-11-29): local NT numbering variant GAL4-32 (Salkinson GAL 4 has 32 verses; found by bcv-query),
+  read after bcv-commons/bibles' nt-variants.json by versification.nt_variant_table. Asked of bibles
+  (pipeline/work/gal4-fix/request-bibles-gal4-32.md); drop ours once their release has it.

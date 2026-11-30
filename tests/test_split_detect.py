@@ -76,3 +76,9 @@ def test_recheck_reruns_split_verdicts_made_on_other_source_units(tmp_path, monk
     assert "already checked" in SD.decide_skip("ab_y", "swh", False, False, {"split"}, True)
     assert "already checked" in SD.decide_skip("ab_z", "swh", False, False, {"split"}, True)
     assert "already checked" in SD.decide_skip("ab_x", "swh", False, False, None, True)
+
+
+def test_check_runs_use_an_iso_prefixed_id_when_the_edition_lacks_it():
+    from lexeme_aligner.target_split_check import run_id
+    assert run_id("swh_ulb", "swh") == "swh_ulb" and run_id("SWHulb", "swh") == "SWHulb"
+    assert run_id("matumbi", "mgw") == "mgw_matumbi"

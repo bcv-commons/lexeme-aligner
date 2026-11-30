@@ -196,14 +196,19 @@ async function cli(argv) {
   for (const a of fs.readdirSync(parts)) {
     if (a.startsWith("_") || !fs.statSync(path.join(parts, a)).isDirectory()) continue;
     for (const iso of fs.readdirSync(path.join(parts, a))) for (const ed of fs.readdirSync(path.join(parts, a, iso)))
-      eds.push(path.join(a, iso, ed));
+      if (fs.statSync(path.join(parts, a, iso, ed)).isDirectory()) eds.push(path.join(a, iso, ed));   // not a stray lock file
   }
+  const manFp = path.join(parts, "manifest.json");
+  const man = fs.existsSync(manFp) ? load(manFp) : {};
   for (const rel of eds.sort()) {
     const dir = path.join(parts, rel);
+    const [, isoOf, edOf] = rel.split(path.sep);
+    const [folder, unitIds] = editionIndex(man, isoOf, edOf);
     for (const name of fs.readdirSync(dir).sort()) {
       if (!name.endsWith(".json") || name.endsWith(".meta.json") || name.endsWith(".extra.json") || name.startsWith("_")) continue;
       const book = name.split("_")[0], stem = name.slice(0, -5);
-      const index = load(path.join(parts, "_index", `${book}_parts.json`));
+      const index = load(path.join(parts, folder, `${book}_parts.json`));
+      checkIndex(index, book, edOf, unitIds);
       const mfp = path.join(dir, stem + ".meta.json"), xfp = path.join(dir, stem + ".extra.json");
       const meta = fs.existsSync(mfp) ? load(mfp) : {};
       const extra = fs.existsSync(xfp) ? load(xfp) : null;
@@ -215,6 +220,29 @@ async function cli(argv) {
     }
     const fpt = path.join(dir, "_fingerprints.txt");
     if (fs.existsSync(fpt)) { fs.mkdirSync(path.join(outRoot, rel), { recursive: true }); fs.copyFileSync(fpt, path.join(outRoot, rel, "_fingerprints.txt")); }
+  }
+}
+
+export const NT_BOOKS = "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
+
+// [index folder, unit-id prefix] of an edition, from its manifest entry: `index` and `unit_ids`. An edition aligned against the
+// Greek NT has neither ("_index", plain word-parts ids); one aligned against another NT source names both ("_index-heb_scg", "scg:").
+export function editionIndex(manifest, iso, edition) {
+  const e = manifest?.languages?.[iso]?.editions?.[edition] || {};
+  return [e.index || "_index", e.unit_ids || ""];
+}
+
+// Refuse an edition read against another source's unit lists: for an NT book the unit ids start with the entry's `unit_ids`
+// prefix when it has one, and are plain (no namespace) when it has none.
+export function checkIndex(index, book, edition, unitIds = "") {
+  if (!NT_BOOKS.includes(book)) return;
+  for (const verse of Object.values(index)) {
+    if (verse.units.length) {
+      const uid = verse.units[0][0];
+      if (!(unitIds ? uid.startsWith(unitIds) : !uid.includes(":")))
+        throw new Error(`${edition} ${book}: this index's unit ids (${uid}) are not the edition's (${unitIds ? unitIds + "..." : "plain word-parts ids"}): read the index folder its manifest entry names in \`index\` (absent = _index); the files belong to another NT source`);
+      return;
+    }
   }
 }
 

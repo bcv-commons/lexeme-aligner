@@ -929,9 +929,11 @@ def publish_compact(tag: str, iso: str, usj_dir: Path, heb: HebrewSource, out_ro
             _ensure_index_current(heb, book, index_root)
         book_index = list(json.loads(lexemes_fp.read_text(encoding="utf-8")).keys())
         if from_parts is not None:
-            pidx = json.loads((from_parts / "_index" / f"{book}_parts.json").read_text(encoding="utf-8"))
+            pfolder, punit_ids = pa_fold.edition_index(from_parts, iso, edition)     # `_index`, or another NT source's own folder
+            pidx = json.loads((from_parts / pfolder / f"{book}_parts.json").read_text(encoding="utf-8"))
+            pa_fold.check_index(pidx, book, edition, punit_ids)
             if list(pidx) != book_index:
-                raise SystemExit(f"compact_align: {from_parts}/_index/{book}_parts.json and {lexemes_fp} list different verses")
+                raise SystemExit(f"compact_align: {from_parts}/{pfolder}/{book}_parts.json and {lexemes_fp} list different verses")
             stem = pa_main.name[:-len(".json")]
             pmeta_fp, pextra_fp = pa_dir / f"{stem}.meta.json", pa_dir / f"{stem}.extra.json"
             array, fmeta, fextra = pa_fold.fold_book(

@@ -10,10 +10,13 @@ The word spine (same table layout as lexeme-spine-macula.db, so every chain step
   - NT rows: one per LEVEL-1 part of the release (a prefixed preposition, the article, the stem: like a MACULA OT row), in reading
     order; key = the level-1 part id (scg:BBCCCVVVWWWN), lexeme / strong / lemma from the release (strong augment-stripped to an
     integer; hbo:new-<n> keys have strong 900000+n), is_content = noun / verb / adj with a strong, as MACULA counts content;
-  - the verses keep the EDITION's numbering (Salkinson's), so the spine's own NT variants are detected from it exactly as for the
-    heb_scg edition (3JN1-14, GAL4-32, JHN7-52, REV12-17) and every target is paired through eng numbering as usual. One change:
-    Salkinson's GAL 4:27 (the inquit כי כתוב alone) is joined to 4:28 (the quotation), which together are the Greek 4:27 (pairing is
-    one verse to one verse);
+  - the verses carry the GREEK NT's numbers (bcv-query's advice, 2026-11-30), through the release's verse_map: a Salkinson verse that is
+    part of a Greek verse or shifted against it goes under that Greek verse (GAL 4:27 inquit + 4:28 quotation = Greek 4:27, 4:29 =
+    4:28 ...; 2CO 13:12+13 = 13:12, 13:14 = 13:13; ACT 19:40+41 = 19:40). So the index of a Hebrew-sourced layer lines up key for key
+    with the Greek-sourced one, and every target is paired exactly as on the Greek spine (the spine's own NT variants are detected
+    from its structure: 2CO13-13, ACT19-40 as Nestle, plus 3JN1-14, JHN7-52, REV12-17: a Salkinson verse that holds two Greek verses,
+    JHN 8:1, 3JN 1:14, REV 13:1, keeps its own number). Salkinson's own verse stays in every part id (scg:BBCCCVVV...).
+    `verse_keys="edition"` keeps Salkinson's numbering instead (only GAL 4:27 joined to 4:28), the first build's rule;
   - Textus Receptus verses the Greek lacks (verse_map kind no_greek) stay: a target that has them is paired with them;
   - parts with no letters (an article unwritten inside בַּ / לַ / כַּ) are not rows; they go into spine_assimilated_articles, as MACULA's.
 The parts spine: source_parts.build on the word spine, with the release's level-2 pieces for the NT keys (carrying piece as marked).
@@ -40,7 +43,25 @@ PIN = {"dataset": "bcv-commons/hebrew-nt-source", "tag": "v0.1", "revision": "96
 FILES = {"words": "words.parquet", "parts": "parts.parquet", "verse_map": "verse_map.tsv", "new_lexemes": "new_lexemes.tsv"}
 CONTENT = {"noun", "verb", "adj"}
 NEW_BASE = 900000
-JOIN = {("GAL", 4, 27): ("GAL", 4, 28)}          # heb_scg: the inquit verse joins the quotation (both = Greek 4:27)
+JOIN_EDITION = {("GAL", 4, 27): ("GAL", 4, 28)}  # verse_keys="edition": the inquit verse joins the quotation (both = Greek 4:27)
+
+
+def greek_keys(src: Path, edition: str) -> dict[tuple, tuple]:
+    """{edition verse: Greek verse} for the verse_map rows `split` / `shifted` (one Greek verse named). Rows `joined` (two Greek verses
+    in one edition verse) and `no_greek` (Textus Receptus verses) keep their own number, so they are not in the map."""
+    import csv
+    out = {}
+    with open(src / edition / FILES["verse_map"], encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE):
+            if r["kind"] not in ("split", "shifted"):
+                continue
+            m = re.match(r"^(\w+) (\d+):(\d+)$", r["greek_verses"].strip())
+            if not m or m.group(1) != r["book"]:
+                raise ValueError(f"verse_map row {r} names no single Greek verse of its own book")
+            v, g = (r["book"], int(r["chapter"]), int(r["verse"])), (m.group(1), int(m.group(2)), int(m.group(3)))
+            if v != g:
+                out[v] = g
+    return out
 
 
 def word_spine_name(edition: str) -> str:
@@ -94,7 +115,7 @@ def load(src: Path, edition: str):
     return words, lvl1, lvl2
 
 
-def nt_rows(words: dict, lvl1: list, cols: list[str]) -> tuple[list[dict], list[tuple], collections.Counter]:
+def nt_rows(words: dict, lvl1: list, cols: list[str], join: dict | None = None) -> tuple[list[dict], list[tuple], collections.Counter]:
     """(spine rows, assimilated articles (book, chapter, verse, after_idx), stats) for the NT books."""
     stats = collections.Counter()
     order = sorted(lvl1, key=lambda p: (words[p["word_id"]]["book"], words[p["word_id"]]["chapter"], words[p["word_id"]]["verse"],
@@ -102,11 +123,12 @@ def nt_rows(words: dict, lvl1: list, cols: list[str]) -> tuple[list[dict], list[
     from lexeme_aligner.run_pilot import NT_BOOKS
     rank = {b: i for i, b in enumerate(NT_BOOKS)}
     by_verse: dict[tuple, list] = collections.defaultdict(list)
+    JOIN = JOIN_EDITION if join is None else join
     for p in order:
         w = words[p["word_id"]]
         v = (w["book"], w["chapter"], w["verse"])
         if v in JOIN:
-            stats["joined_verse_parts"] += 1
+            stats["renumbered_verse_parts"] += 1
         by_verse[JOIN.get(v, v)].append((w, p))
     rows, assim = [], []
     for v in sorted(by_verse, key=lambda v: (rank[v[0]], v[1], v[2])):
@@ -140,7 +162,8 @@ def extra_parts(lvl2: dict, keys: set[str]) -> dict:
     return out
 
 
-def build(src: Path, out: Path, edition: str = "heb_scg", macula: Path | None = None, parts_dir: Path | None = None) -> dict:
+def build(src: Path, out: Path, edition: str = "heb_scg", macula: Path | None = None, parts_dir: Path | None = None,
+          verse_keys: str = "greek") -> dict:
     from lexeme_aligner import source_parts
     from lexeme_aligner.config import SPINE_DB
     macula = Path(macula or SPINE_DB)
@@ -156,12 +179,12 @@ def build(src: Path, out: Path, edition: str = "heb_scg", macula: Path | None = 
     q = ",".join("?" * len(NT_BOOKS))
     gone = con.execute(f"DELETE FROM spine_words WHERE book IN ({q})", NT_BOOKS).rowcount
     con.execute(f"DELETE FROM spine_assimilated_articles WHERE book IN ({q})", NT_BOOKS)
-    rows, assim, stats = nt_rows(words, lvl1, cols)
+    rows, assim, stats = nt_rows(words, lvl1, cols, greek_keys(src, edition) if verse_keys == "greek" else None)
     con.executemany(f"INSERT INTO spine_words ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", [[r[c] for c in cols] for r in rows])
     acols = [r[1] for r in con.execute("PRAGMA table_info(spine_assimilated_articles)")]
     if acols == ["book", "chapter", "verse", "after_idx"]:
         con.executemany("INSERT INTO spine_assimilated_articles VALUES (?, ?, ?, ?)", assim)
-    pin = {**PIN, "edition": edition, **{k: _sha(src / edition / f) for k, f in FILES.items() if (src / edition / f).exists()}}
+    pin = {**PIN, "edition": edition, "verse_keys": verse_keys, "units": "tokens = level-1 parts, units = level-2 pieces", **{k: _sha(src / edition / f) for k, f in FILES.items() if (src / edition / f).exists()}}
     meta = {"nt_source": json.dumps(pin), "source_greek": f"none: NT = {edition} (bcv-commons/hebrew-nt-source {PIN['tag']})",
             "words": str(con.execute("SELECT COUNT(*) FROM spine_words").fetchone()[0]),
             "base_spine": macula.name, "base_spine_sha256": _sha(macula)}
@@ -183,8 +206,10 @@ def main(argv=None) -> int:
     ap.add_argument("--edition", default="heb_scg", choices=sorted(EDITIONS))
     ap.add_argument("--spine", type=Path, default=None, help="the MACULA word spine (OT kept; default config.SPINE_DB)")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--verse-keys", default="greek", choices=["greek", "edition"], help="verse numbers of the NT rows: the Greek NT's "
+                    "(default; through the release's verse_map) or the edition's own")
     a = ap.parse_args(argv)
-    print(json.dumps(build(a.src, a.out, a.edition, a.spine), ensure_ascii=False, indent=1), file=sys.stderr)
+    print(json.dumps(build(a.src, a.out, a.edition, a.spine, verse_keys=a.verse_keys), ensure_ascii=False, indent=1), file=sys.stderr)
     return 0
 
 

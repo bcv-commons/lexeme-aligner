@@ -144,7 +144,7 @@ def check_text(usj_full: Path, iso: str, tag: str, work: Path, books: str | None
     T.run_arm(usj, iso, tag, work / "words", runs, None, data, source_parts)
     align = work / "words" / "words" if source_parts else work / "words"        # the words arm's word view
     mf = morph_file or (work / "words" / "target-morphology" / f"{iso}.json")
-    st = SG.build_bundle(iso, tag, usj, align, work / "bundle", morph_file=mf if mf.exists() else None, family=fam)
+    st = SG.build_bundle(iso, T.run_id(tag, iso), usj, align, work / "bundle", morph_file=mf if mf.exists() else None, family=fam)
     ex = SE.export(tag, usj_full, work / "bundle", work / "split", f"lexeme_aligner.split_gen {SG.VERSION} (family {fam})",
                    "see the edition's licence pointer (local only)")
     base = {"family": fam, "generator": info, "bundle": st, "export": ex, "books": sample, "runs": runs, "source_parts": source_parts}

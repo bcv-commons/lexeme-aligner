@@ -125,3 +125,86 @@ def test_readers_print_the_same(tmp_path):
     js = subprocess.run(["node", "read_verse.mjs", *args], cwd=root, capture_output=True, text=True, check=True).stdout
     assert py == js
     assert "-> he says" in py and "λέγει" in py
+
+
+# the same verse aligned against another NT source: namespaced unit ids, its own index folder named by the edition's manifest entry
+HVERSE = {
+    "units": [["scg:4000100100211", "whole", "וַ", 0], ["scg:4000100100221", "stem", "יֹּאמֶר", 1], ["scg:4000100100311", "whole", "לָהֶם", 2]],
+    "tokens": [["scg:400010010021", "hbo:c", 0, 0], ["scg:400010010022", "hbo:0559", 1, 1], ["scg:400010010031", "hbo:l", 0, 2]],
+}
+
+
+def _two_sources(root: Path, with_index_entry: bool = True) -> None:
+    for folder, verse in (("_index", VERSE), ("_index-heb_scg", HVERSE)):
+        (root / folder).mkdir(parents=True)
+        (root / folder / "MAT_parts.json").write_text(json.dumps({"MAT 1:1": verse}), encoding="utf-8")
+    eds = {}
+    for ed, line, extra in (("xyz_e", "0:2 1:1 2:0,3 3:3", {}), ("xyz-h_e", "0:3 1:0-1 2:2", {"index": "_index-heb_scg", "unit_ids": "scg:"})):
+        d = root / "x" / "xyz" / ed
+        d.mkdir(parents=True)
+        (d / "MAT_0000abcd.json").write_text(json.dumps([line]), encoding="utf-8")
+        eds[ed] = {"books": {"MAT": "MAT_0000abcd.json"}, **(extra if with_index_entry else {})}
+    (root / "manifest.json").write_text(json.dumps({"languages": {"xyz": {"editions": eds}}}), encoding="utf-8")
+
+
+def test_edition_of_another_nt_source_reads_its_own_index(tmp_path):
+    from lexeme_aligner.part_alignments import write_companions
+    root = tmp_path / "pa"
+    _two_sources(root)
+    assert pa_fold.edition_index(root, "xyz", "xyz-h_e") == ("_index-heb_scg", "scg:")
+    assert pa_fold.edition_index(root, "xyz", "xyz_e") == ("_index", "")
+    py, js = tmp_path / "py", tmp_path / "js"
+    for ed in ("xyz_e", "xyz-h_e"):
+        pa_fold.fold_edition(root, root / "x" / "xyz" / ed, py)
+    subprocess.run(["node", str(REPO / "pipeline/lexeme_aligner/js/pa_fold.mjs"), "--parts", str(root), "--out", str(js)], check=True)
+    assert json.loads((py / "x/xyz/xyz-h_e/MAT_0000abcd.json").read_text()) == ["0:0-1"]      # one content token: יֹּאמֶר
+    assert json.loads((py / "x/xyz/xyz_e/MAT_0000abcd.json").read_text()) == ["0:0-1 1:3"]
+    for f in ("x/xyz/xyz-h_e/MAT_0000abcd.json", "x/xyz/xyz_e/MAT_0000abcd.json"):
+        assert (py / f).read_bytes() == (js / f).read_bytes()
+    write_companions(root)
+    args = [".", "xyz", "xyz-h_e", "MAT 1:1", "he said to them"]
+    out_py = subprocess.run(["python3", "-I", "read_verse.py", *args], cwd=root, capture_output=True, text=True, check=True).stdout
+    out_js = subprocess.run(["node", "read_verse.mjs", *args], cwd=root, capture_output=True, text=True, check=True).stdout
+    assert out_py == out_js and "scg:4000100100221" in out_py and "-> he said" in out_py
+
+
+def test_wrong_index_is_refused(tmp_path):
+    """The book names and verse keys are the same in every index folder, so an edition read against the other source's units would
+    decode without an error. Refused in the fold and in both readers, both ways round."""
+    from lexeme_aligner.part_alignments import write_companions
+    root = tmp_path / "pa"
+    _two_sources(root)
+    with pytest.raises(SystemExit, match="another NT source"):
+        pa_fold.check_index({"MAT 1:1": VERSE}, "MAT", "xyz-h_e", "scg:")                    # Hebrew-sourced edition, Greek units
+    with pytest.raises(SystemExit, match="another NT source"):
+        pa_fold.check_index({"MAT 1:1": HVERSE}, "MAT", "xyz_e")                             # Greek-sourced edition, Hebrew units
+    pa_fold.check_index({"GEN 1:1": HVERSE}, "GEN", "any")                                   # only NT books have two sources
+    man = json.loads((root / "manifest.json").read_text())
+    man["languages"]["xyz"]["editions"]["xyz_e"]["index"] = "_index-heb_scg"                 # a Greek-sourced edition sent to the Hebrew index
+    del man["languages"]["xyz"]["editions"]["xyz-h_e"]["index"]                              # a Hebrew-sourced one left on the Greek index
+    (root / "manifest.json").write_text(json.dumps(man), encoding="utf-8")
+    write_companions(root)
+    for ed in ("xyz_e", "xyz-h_e"):
+        args = [".", "xyz", ed, "MAT 1:1", "he says to them and"]
+        assert subprocess.run(["python3", "-I", "read_verse.py", *args], cwd=root, capture_output=True, text=True).returncode != 0
+        r = subprocess.run(["node", "read_verse.mjs", *args], cwd=root, capture_output=True, text=True)
+        assert r.returncode != 0 and "another NT source" in r.stderr
+        with pytest.raises(SystemExit, match="another NT source"):
+            pa_fold.fold_edition(root, root / "x" / "xyz" / ed, tmp_path / "py")
+    r = subprocess.run(["node", str(REPO / "pipeline/lexeme_aligner/js/pa_fold.mjs"), "--parts", str(root), "--out", str(tmp_path / "js")],
+                       capture_output=True, text=True)
+    assert r.returncode != 0 and "another NT source" in r.stderr
+
+
+def test_verse_keys_lists_source_verses_under_another_key(tmp_path):
+    """verse_keys.tsv of another NT source's index: read from the unit ids, which keep the source edition's own verse."""
+    from lexeme_aligner.part_alignments import verse_keys
+    d = tmp_path / "_index-heb_scg"
+    d.mkdir()
+    unit = lambda v, w: [f"scg:48004{v:03d}{w:03d}11", "whole", "x", 0]
+    (d / "GAL_parts.json").write_text(json.dumps({
+        "GAL 4:26": {"units": [unit(26, 2)], "tokens": []},                       # its own verse: not listed
+        "GAL 4:27": {"units": [unit(27, 2), unit(28, 2), unit(28, 3)], "tokens": []},   # Salkinson 4:27 + 4:28
+        "GAL 4:28": {"units": [unit(29, 2)], "tokens": []},                       # shifted
+        "GAL 4:31": {"units": [], "tokens": []}}), encoding="utf-8")
+    assert verse_keys(d, "scg:") == [("GAL", 4, 27, "GAL 4:27", 2), ("GAL", 4, 28, "GAL 4:27", 2), ("GAL", 4, 29, "GAL 4:28", 1)]

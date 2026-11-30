@@ -5,7 +5,7 @@
 //   node read_verse.mjs ROOT ISO EDITION "MRK 1:1" "the verse text as the edition has it"
 //
 // In a browser: fetch the same three files (manifest.json, _index/<BOOK>_parts.json, the edition's book file) and call report().
-import { entries, foldVerse, positions } from "./fold.mjs";
+import { checkIndex, editionIndex, entries, foldVerse, positions } from "./fold.mjs";
 import { tokenize } from "./tokenize.js";
 
 const pad = (s, n) => String(s).padEnd(n);
@@ -44,8 +44,11 @@ async function main(argv) {
   const [root, iso, edition, ref, text] = argv;
   const book = ref.split(" ")[0];
   const load = (fp) => JSON.parse(fs.readFileSync(fp, "utf8"));
-  const index = load(path.join(root, "_index", `${book}_parts.json`));
-  const name = load(path.join(root, "manifest.json")).languages[iso].editions[edition].books[book];
+  const manifest = load(path.join(root, "manifest.json"));
+  const [folderName, unitIds] = editionIndex(manifest, iso, edition);   // an edition aligned against another NT source names its own
+  const index = load(path.join(root, folderName, `${book}_parts.json`));
+  checkIndex(index, book, edition, unitIds);
+  const name = manifest.languages[iso].editions[edition].books[book];
   const folder = path.join(root, iso[0], iso, edition);
   const main = load(path.join(folder, name));
   const metaFp = path.join(folder, name.replace(".json", ".meta.json"));

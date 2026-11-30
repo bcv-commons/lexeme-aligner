@@ -64,12 +64,23 @@ def part_info(parts_dir: Path | None = None) -> dict[str, tuple[str, str, str]]:
     return _PART_INFO
 
 
-def book_index(heb, book: str, ids: dict[str, str]) -> dict[str, dict]:
+def index_folder(spine_db) -> str:
+    """`_index`, or `_index-<edition>` when the spine's NT is another source than the Greek (hebrew_nt_source: `_index-heb_scg`). One
+    dataset holds both: book names are the same, the units are not, so each source has its own unit lists and an edition's manifest
+    entry names the folder its files are parallel to (`index`; absent = `_index`)."""
+    from lexeme_aligner.hebrew_nt_source import spine_nt_source
+    nts = spine_nt_source(spine_db)
+    return f"_index-{nts['edition']}" if nts else "_index"
+
+
+def book_index(heb, book: str, ids: dict[str, str], full_lexeme: bool = False) -> dict[str, dict]:
     """{"BOOK C:V": {"units": [[id, kind, text, tok], ...], "tokens": [[key, lexeme, content, carrier], ...]}} per raw spine verse.
 
     `units`: every source unit in source order (srcOrd = position): word-parts id, kind, text, and `tok` = position of its
     token in `tokens`. `tokens`: the MACULA tokens the units belong to (a Greek word; a Hebrew MACULA part, e.g. the
     prefixed בְּ is its own token), in source order: MACULA key(s) (`+` for a merged token), lexeme without the `lang:` prefix,
+    (`full_lexeme`: with it, `hbo:new-12`; the index of another NT source writes lexemes in full so that keys of different
+    languages cannot be confused under one book name),
     content 1/0 (has a Strong's number and is a content word), and `carrier` = the srcOrd of the unit that carries the
     token's lexeme. compact-alignments' srcOrd = position among the content tokens; its fnOrd = among the others. The
     written word of a unit = the first 11 digits of its id (Greek ids are a word id + 1 digit, Hebrew a MACULA id + 1)."""
@@ -84,7 +95,8 @@ def book_index(heb, book: str, ids: dict[str, str]) -> dict[str, dict]:
                 if keys and "." not in keys[0]:
                     for k in keys:
                         tok_of_key[k] = len(tokens)
-                    tokens.append(["+".join(keys), (t.lexeme or "").split(":", 1)[-1], int(bool(t.strong and t.is_content)), o])
+                    lexeme = (t.lexeme or "") if full_lexeme else (t.lexeme or "").split(":", 1)[-1]
+                    tokens.append(["+".join(keys), lexeme, int(bool(t.strong and t.is_content)), o])
             units = []
             for t in utoks:
                 keys = t.keys or []
@@ -142,7 +154,11 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
     from lexeme_aligner import takedown
     from lexeme_aligner.compact_align import LAYER_METHODS, build_layer
     layer = {} if llm_cell else build_layer(tag, usj_dir, heb, out_dir, books, base=by_ref, layer_methods=LAYER_METHODS, all_units=True)
-    idx_dir = dest / "_index"
+    folder = index_folder(spine_db)
+    if folder != "_index":                               # another NT source: the edition holds the NT books only (its Old Testament
+        from lexeme_aligner.pa_fold import NT_BOOKS      # is the regular edition's, read with `_index`)
+        books = [b for b in books if b in NT_BOOKS]
+    idx_dir = dest / folder
     idx_dir.mkdir(parents=True, exist_ok=True)
     edir = dest / iso[0] / iso / edition
     written, map_lines = {}, {}
@@ -150,7 +166,7 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
         usj_path = usj_dir / f"{_BOOK_FILE_NUM[book]}-{book}.json"
         if not usj_path.exists():
             continue
-        index = book_index(heb, book, part_ids(spine_db, book))
+        index = book_index(heb, book, part_ids(spine_db, book), full_lexeme=folder != "_index")
         ifp = idx_dir / f"{book}_parts.json"
         if ifp.exists():
             if json.loads(ifp.read_text(encoding="utf-8")) != index:
@@ -187,9 +203,52 @@ def source_record(spine_db: Path) -> dict:
         meta = dict(con.execute("SELECT key, value FROM spine_meta"))
     finally:
         con.close()
-    return {"format": FORMAT, "word_parts": json.loads(meta.get("source_parts", "null")),
-            "parts_spine": {"base": meta.get("source_parts_base"), "base_content_sha256": meta.get("source_parts_base_content_sha256"),
-                            "units": int(meta["words"]) if meta.get("words") else None}}
+    rec = {"format": FORMAT, "word_parts": json.loads(meta.get("source_parts", "null")),
+           "parts_spine": {"base": meta.get("source_parts_base"), "base_content_sha256": meta.get("source_parts_base_content_sha256"),
+                           "units": int(meta["words"]) if meta.get("words") else None}}
+    nts = json.loads(meta.get("nt_source") or meta.get("source_parts_extra") or "null")
+    if nts:                                             # the NT books are another source than the Greek NT
+        prefix = str(nts.get("edition", "")).split("_")[-1] + ":"
+        rec["nt_source"] = nts
+        rec["id_prefix"] = prefix
+        rec["nt_books"] = {
+            "units": "level-2 pieces of the release (a stem, an ending); a part the release does not cut is one unit `whole`",
+            "tokens": "level-1 parts of the release (a prefixed preposition, the article, the stem); key = the level-1 part id, "
+                      f"which is a unit id without its last digit (`{prefix}BBCCCVVVWWWN`: book, chapter, verse and word number are "
+                      "the release's own, of the edition's OWN verse: WWW = the tokenizer's 0-based position + 1, position 0 being the "
+                      "edition's verse-number token; N = part within the written word)",
+            "lexemes": "written in full (`hbo:1121`, `hbo:new-12` for the release's new lexemes)",
+            "verse_keys": "the GREEK NT's verse numbers, so the keys equal `_index`'s: an edition verse that is part of a Greek verse "
+                          "or shifted against it stands under that Greek verse (verse_keys.tsv lists every such verse). A verse the "
+                          "Greek NT lacks (Textus Receptus verses) and an edition verse that holds two Greek verses keep their own number.",
+            "target_positions": "an edition's file gives, per key, positions in ONE verse of the translation: the verse paired with that "
+                                "key exactly as for the Greek NT. Where a key holds two source verses (verse_keys.tsv) that the translation "
+                                "numbers as two verses as well (2CO 13:12-13 and ACT 19:40-41 in the English numbering), only the "
+                                "first is paired: the units of the second source verse have no target words there."}
+    return rec
+
+
+def verse_keys(idx_dir: Path, prefix: str) -> list[tuple]:
+    """(book, source chapter, source verse, index key) for every source verse standing under a key that is not its own number: read
+    from the unit ids, which keep the source edition's own verse."""
+    from lexeme_aligner.hebrew_source import BOOK_NUMBERS
+    name = {f"{n:02d}": b for b, n in BOOK_NUMBERS.items()}
+    rows = []
+    for fp in sorted(idx_dir.glob("*_parts.json")):
+        for key, verse in json.loads(fp.read_text(encoding="utf-8")).items():
+            own = []
+            for u in verse["units"]:
+                for one in u[0].split("+"):
+                    if one.startswith(prefix):
+                        d = one[len(prefix):]
+                        ref = (name.get(d[:2], d[:2]), int(d[2:5]), int(d[5:8]))
+                        if ref not in own:
+                            own.append(ref)
+            book, cv = key.split(" ")
+            kc, kv = (int(x) for x in cv.split(":"))
+            if any(r != (book, kc, kv) for r in own):
+                rows += [(b, c, v, key, len(own)) for b, c, v in own]
+    return rows
 
 
 _HERE = Path(__file__).resolve().parent
@@ -218,14 +277,23 @@ def write_companions(dest: Path) -> list[str]:
 def update_manifest(dest: Path, iso: str, edition: str, entry: dict, spine_db: Path) -> None:
     from lexeme_aligner.manifest_io import update_json
     from lexeme_aligner.usj_source import TOKENIZER_VERSION
-    (dest / "_index").mkdir(parents=True, exist_ok=True)
-    (dest / "_index" / "_source.json").write_text(json.dumps(source_record(spine_db), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    folder = index_folder(spine_db)
+    (dest / folder).mkdir(parents=True, exist_ok=True)
+    rec = source_record(spine_db)
+    (dest / folder / "_source.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if folder != "_index":                              # which source verses stand under another verse's key
+        rows = verse_keys(dest / folder, rec["id_prefix"])
+        (dest / folder / "verse_keys.tsv").write_text(
+            "book\tsource_chapter\tsource_verse\tkey\tsource_verses_under_key\n"
+            + "".join(f"{b}\t{c}\t{v}\t{k}\t{n}\n" for b, c, v, k, n in rows), encoding="utf-8")
 
     def mutate(doc):
         doc["format"] = FORMAT
-        doc["layout"] = "<iso[0]>/<iso>/<edition>[+llm+<name>]/<BOOK>_<fp8>.json (+ .meta.json); _index/<BOOK>_parts.json"
+        doc["layout"] = ("<iso[0]>/<iso>/<edition>[+llm+<name>]/<BOOK>_<fp8>.json (+ .meta.json); <index>/<BOOK>_parts.json, <index> = the "
+                         "edition entry's `index` (an edition aligned against another NT source, e.g. _index-heb_scg; its `unit_ids` "
+                         "is the prefix of that source's unit ids), else _index")
         doc.setdefault("languages", {}).setdefault(iso, {"editions": {}}).setdefault("editions", {})[edition] = {
-            **entry, "tokenizer_version": TOKENIZER_VERSION}
+            **entry, **({"index": folder, "unit_ids": rec["id_prefix"]} if folder != "_index" else {}), "tokenizer_version": TOKENIZER_VERSION}
     update_json(dest / "manifest.json", mutate)
     write_companions(dest)
 

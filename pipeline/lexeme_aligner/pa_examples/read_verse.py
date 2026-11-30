@@ -3,7 +3,8 @@
 
     python read_verse.py ROOT ISO EDITION "MRK 1:1" "the verse text as the edition has it"
 
-ROOT: a local copy of the dataset (at least manifest.json, _index/<BOOK>_parts.json and the edition's file for the book).
+ROOT: a local copy of the dataset (at least manifest.json, the index file <index folder>/<BOOK>_parts.json and the edition's file for
+the book; the index folder is `_index`, or the one the edition's manifest entry names in `index`).
 The verse text must be the edition's own (bcv-commons/bibles' verse-text rule); its words are counted with bcv_tokenize.tokenize,
 the tokenizer every position in the files refers to (manifest `tokenizer_version`).
 """
@@ -13,13 +14,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bcv_tokenize import tokenize                      # noqa: E402
-from fold import entries, fold_verse, positions        # noqa: E402
+from fold import check_index, entries, fold_verse, positions        # noqa: E402
 
 
 def load(root: Path, iso: str, edition: str, ref: str):
     book = ref.split()[0]
-    index = json.loads((root / "_index" / f"{book}_parts.json").read_text(encoding="utf-8"))
-    name = json.loads((root / "manifest.json").read_text(encoding="utf-8"))["languages"][iso]["editions"][edition]["books"][book]
+    entry = json.loads((root / "manifest.json").read_text(encoding="utf-8"))["languages"][iso]["editions"][edition]
+    folder = entry.get("index") or "_index"            # an edition aligned against another NT source names its own index folder
+    index = json.loads((root / folder / f"{book}_parts.json").read_text(encoding="utf-8"))
+    check_index(index, book, edition, entry.get("unit_ids") or "")
+    name = entry["books"][book]
     folder = root / iso[0] / iso / edition
     main = json.loads((folder / name).read_text(encoding="utf-8"))
     meta_fp = folder / name.replace(".json", ".meta.json")

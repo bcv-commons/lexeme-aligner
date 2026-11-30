@@ -73,11 +73,18 @@ def _subset(usj: Path, books: list[str], dest: Path) -> Path:
     return dest
 
 
+def run_id(edition: str, iso: str) -> str:
+    """The edition id the check's align-text runs use: the edition itself, or `<iso>_<edition>` when it does not start with the iso
+    (align-text marks a split edition `<iso>-m_<rest>`, so it refuses ids like `matumbi` for language mgw). Both arms and the
+    scorer use the same id; the result and the config entry keep the real edition id."""
+    return edition if edition.lower().startswith(iso.lower()) else f"{iso}_{edition}"
+
+
 def run_arm(usj: Path, iso: str, edition: str, out: Path, runs: int, split: Path | None = None, data: Path | None = None,
             source_parts: bool = False) -> None:
     """One arm: align-text on `usj` into `out` (whole words, or by parts with `split`), `runs` runs, no pool; whole source words, or
     source parts with `source_parts` (then the split arm is part to part)."""
-    cmd = [sys.executable, "-m", "lexeme_aligner", "align-text", "--usj", str(usj), "--iso", iso, "--edition", edition,
+    cmd = [sys.executable, "-m", "lexeme_aligner", "align-text", "--usj", str(usj), "--iso", iso, "--edition", run_id(edition, iso),
            *([] if source_parts else ["--no-source-parts"]), "--no-pool", "--runs", str(runs), "--force", *(["--data", str(data)] if data else []),
            "--out", str(out), *(["--split", str(Path(split).resolve())] if split else [])]
     print(f"[split-check] {out.name}: {' '.join(cmd)}", file=sys.stderr, flush=True)
@@ -174,8 +181,9 @@ def score(args) -> int:
     meta = json.loads((out / "split-check-run.json").read_text(encoding="utf-8"))
     rec = json.loads((out / "parts" / "align-text-run.json").read_text(encoding="utf-8"))
     usj = Path(rec["text"]["path"])
-    figs = {"words": measure(meta["edition"], usj, _run_dirs(out / "words")),
-            "parts": measure(meta["edition"], usj, _run_dirs(out / "parts"), _affixes(Path(meta["split"])))}
+    rid = run_id(meta["edition"], meta["iso"])
+    figs = {"words": measure(rid, usj, _run_dirs(out / "words")),
+            "parts": measure(rid, usj, _run_dirs(out / "parts"), _affixes(Path(meta["split"])))}
     v, d = verdict(figs["words"], figs["parts"])
     result = {**meta, "checked": dt.date.today().isoformat(), "figures": figs, "delta": d, "verdict": v, "thresholds": THRESHOLDS}
     (out / RESULT).write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

@@ -189,16 +189,46 @@ def _dump(fp: Path, data, compact_sep: bool = False) -> None:
     fp.write_text(json.dumps(data, ensure_ascii=False, **({"separators": (",", ":")} if compact_sep else {})) + "\n", encoding="utf-8")
 
 
+NT_BOOKS = ("MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV").split()
+
+
+def edition_index(parts_root: Path, iso: str, edition: str) -> tuple[str, str]:
+    """(index folder, unit-id prefix) of an edition, from its manifest entry: `index` and `unit_ids`. An edition aligned against the
+    Greek NT has neither (`_index`, plain word-parts ids); one aligned against another NT source names both (`_index-heb_scg`,
+    `scg:`). An LLM layer folder (`<edition>+llm+<name>`) has an entry of its own."""
+    fp = parts_root / "manifest.json"
+    entry = _load(fp).get("languages", {}).get(iso, {}).get("editions", {}).get(edition, {}) if fp.exists() else {}
+    return entry.get("index") or "_index", entry.get("unit_ids") or ""
+
+
+def check_index(index: dict, book: str, edition: str, unit_ids: str = "") -> None:
+    """Refuse an edition read against another source's unit lists (the book names and verse keys are the same in every index
+    folder, so nothing else would notice). For an NT book: the unit ids start with the entry's `unit_ids` prefix when it has one,
+    and are plain (no namespace) when it has none."""
+    if book not in NT_BOOKS:
+        return
+    for verse in index.values():
+        if verse["units"]:
+            uid = verse["units"][0][0]
+            if not (uid.startswith(unit_ids) if unit_ids else ":" not in uid):
+                raise SystemExit(f"{edition} {book}: this index's unit ids ({uid}) are not the edition's "
+                                 f"({unit_ids + '...' if unit_ids else 'plain word-parts ids'}): read the index folder its manifest "
+                                 "entry names in `index` (absent = _index); the files belong to another NT source")
+            return
+
+
 def fold_edition(parts_root: Path, edition_dir: Path, out_root: Path, fold_rule: str = "fold") -> list[str]:
     """Every book file of one part-alignments edition folder -> compact files at the same relative path under out_root."""
     rel = edition_dir.relative_to(parts_root)
+    folder, unit_ids = edition_index(parts_root, rel.parts[1], rel.parts[2]) if len(rel.parts) >= 3 else ("_index", "")
     done = []
     for fp in sorted(edition_dir.glob("*.json")):
         name = fp.name
         if name.endswith((".meta.json", ".extra.json")) or name.startswith("_"):
             continue
         book = name.split("_", 1)[0]
-        index = _load(parts_root / "_index" / f"{book}_parts.json")
+        index = _load(parts_root / folder / f"{book}_parts.json")
+        check_index(index, book, rel.parts[-1], unit_ids)
         stem = name[:-len(".json")]
         meta_fp, extra_fp = fp.with_name(stem + ".meta.json"), fp.with_name(stem + ".extra.json")
         meta = _load(meta_fp) if meta_fp.exists() else {}

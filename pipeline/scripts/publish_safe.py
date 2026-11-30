@@ -301,6 +301,15 @@ def drop_held(local: dict, held: set[str]) -> dict:
     return out
 
 
+def parts_index_folders(local_root: Path, isos: list[str], held: set[str] = frozenset()) -> set[str]:
+    """The index folders other than `_index` that the selected languages' part-alignments editions name (manifest entry `index`:
+    e.g. `_index-heb_scg` for an edition aligned against the Hebrew NT). Each is published whole with the first edition that needs it."""
+    fp = local_root / "manifest.json"
+    man = json.loads(fp.read_text(encoding="utf-8")) if fp.exists() else {}
+    return {e["index"] for i in isos for ed, e in man.get("languages", {}).get(i, {}).get("editions", {}).items()
+            if e.get("index") and e["index"] != "_index" and ed not in held and (local_root / e["index"]).is_dir()}
+
+
 def selected_files(name: str, kind: str, isos: list[str], local_root: Path, held: set[str] = frozenset()) -> list[str]:
     from lexeme_aligner.export_lex import _COMPANION_RESOURCES
     if kind == "partition":
@@ -312,6 +321,8 @@ def selected_files(name: str, kind: str, isos: list[str], local_root: Path, held
         files += [str(p.relative_to(local_root)) for i in isos for p in (local_root / i[0] / i).rglob("_fingerprints.txt")
                   if p.relative_to(local_root).parts[2] not in held]
         files += [str(p.relative_to(local_root)) for p in (local_root / "_index").glob("*.json")]
+        for folder in sorted(parts_index_folders(local_root, isos, held)):     # an edition aligned against another NT source
+            files += [str(p.relative_to(local_root)) for p in (local_root / folder).iterdir() if p.suffix in (".json", ".tsv")]
         return sorted(files) + [f for f in PARTS_COMPANIONS if (local_root / f).exists()]
     if kind == "fullalign":                                                 # one repo holds a layer's main + meta + _layer.json
         files = [f for f in files if Path(f).parts[2] not in held]          # <iso[0]>/<iso>/<layer id>/...

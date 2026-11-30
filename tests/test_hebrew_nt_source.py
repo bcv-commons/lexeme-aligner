@@ -37,7 +37,20 @@ def test_nt_rows_join_gal_4_27_and_assimilated_articles():
     rows, assim, stats = HNS.nt_rows(words, lvl1, cols)
     assert [(r["verse"], r["idx"], r["key"]) for r in rows] == [(28, 0, "a1"), (28, 1, "b1"), (28, 2, "c1"), (28, 3, "c3")]
     assert [r["is_content"] for r in rows] == [0, 1, 0, 1] and assim == [("GAL", 4, 28, 2)]
-    assert stats["joined_verse_parts"] == 1
+    assert stats["renumbered_verse_parts"] == 1
+    # Greek verse numbers (the default build): the inquit and the quotation both go under the Greek 4:27
+    rows, assim, stats = HNS.nt_rows(words, lvl1, cols, {("GAL", 4, 27): ("GAL", 4, 27), ("GAL", 4, 28): ("GAL", 4, 27)})
+    assert [(r["verse"], r["idx"], r["key"]) for r in rows] == [(27, 0, "a1"), (27, 1, "b1"), (27, 2, "c1"), (27, 3, "c3")]
+    assert assim == [("GAL", 4, 27, 2)]
+
+
+def test_greek_keys_from_the_verse_map(tmp_path):
+    d = tmp_path / "heb_scg"
+    d.mkdir()
+    (d / "verse_map.tsv").write_text("book\tchapter\tverse\tgreek_verses\tkind\tnote\n"
+                                     "GAL\t4\t27\tGAL 4:27\tsplit\t\nGAL\t4\t28\tGAL 4:27\tshifted\t\nGAL\t4\t29\tGAL 4:28\tshifted\t\n"
+                                     "JHN\t8\t1\tJHN 7:53 JHN 8:1\tjoined\t\nMAT\t17\t21\t\tno_greek\t\n", encoding="utf-8")
+    assert HNS.greek_keys(tmp_path, "heb_scg") == {("GAL", 4, 28): ("GAL", 4, 27), ("GAL", 4, 29): ("GAL", 4, 28)}
 
 
 def test_carrier_flag_wins_over_kind():

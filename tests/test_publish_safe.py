@@ -255,3 +255,22 @@ def test_part_alignments_llm_layers_follow_hold_and_licence(tmp_path):
         (root / "h" / "heb" / ed / "MRK_00000000.json").write_text("[]")
     files = ps.selected_files("part-alignments", "parts", ["heb"], root, set(held))
     assert files == ["h/heb/heb_scg+llm+jev-v4/MRK_00000000.json"]
+
+
+def test_an_editions_own_index_folder_is_published_with_it(tmp_path):
+    """An edition aligned against another NT source names its index folder in its manifest entry: that folder goes out with it."""
+    root = tmp_path / "pa"
+    for ed in ("swh_x", "swh-h_x"):
+        (root / "s" / "swh" / ed).mkdir(parents=True)
+        (root / "s" / "swh" / ed / "MRK_00000000.json").write_text("[]")
+    for folder, names in (("_index", ["MRK_parts.json"]), ("_index-heb_scg", ["MRK_parts.json", "_source.json", "verse_keys.tsv"])):
+        (root / folder).mkdir()
+        for n in names:
+            (root / folder / n).write_text("{}")
+    man = {"languages": {"swh": {"editions": {"swh_x": {}, "swh-h_x": {"index": "_index-heb_scg"}}}, "fra": {"editions": {"fra_x": {}}}}}
+    (root / "manifest.json").write_text(json.dumps(man))
+    assert ps.parts_index_folders(root, ["swh"]) == {"_index-heb_scg"} and ps.parts_index_folders(root, ["fra"]) == set()
+    assert ps.parts_index_folders(root, ["swh"], {"swh-h_x"}) == set()                    # a held edition brings nothing along
+    files = ps.selected_files("part-alignments", "parts", ["swh"], root)
+    assert {"_index-heb_scg/MRK_parts.json", "_index-heb_scg/_source.json", "_index-heb_scg/verse_keys.tsv", "_index/MRK_parts.json"} <= set(files)
+    assert not [f for f in ps.selected_files("part-alignments", "parts", ["fra"], root) if f.startswith("_index-heb_scg")]

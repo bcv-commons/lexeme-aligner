@@ -95,6 +95,9 @@ publish/part-alignments/_index/
 publish/part-alignments/*.py
 publish/part-alignments/*.mjs
 publish/part-alignments/*.js
+# bantu-noun-classes (2026-11-30): tables rebuilt by pipeline/work/bantu-research/publish-drafts/build_release.py; README + manifest tracked
+publish/bantu-noun-classes/*/
+publish/bantu-noun-classes/*.tsv
 # The SHARED per-book lexeme indices live (and are tracked) at publish/compact-alignments/_index/ —
 # that is compact_align's --index-root CLI default. `config/canonical_index/` is only the library-level
 # fallback in publish_compact()'s signature, so a direct in-process call that doesn't pass index_root

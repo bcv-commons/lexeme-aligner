@@ -49,14 +49,18 @@ DATASETS = {                                   # local dir name -> (HF repo, kin
     "full-alignments-manual": ("bcv-commons/full-alignments-manual", "fullalign"),         # Clear / HELFI (CC BY 4.0), ChiUns (PD), BSB tables (CC0)
     "full-alignments-manual-sa": ("bcv-commons/full-alignments-manual-sa", "fullalign"),   # Door43 (CC BY-SA 4.0)
     "full-alignments-llm": ("bcv-commons/full-alignments-llm", "fullalign"),               # LLM-checked layers (fullalign_build --llm-cell; 2026-10-21)
+    # Bantu noun classes (owner 2026-11-30): plain tsv tables, built by pipeline/work/bantu-research/publish-drafts/build_release.py.
+    # Explicit --datasets only. Shared files hold every language's rows, so a publish must cover ALL its languages (see publish_dataset).
+    "bantu-noun-classes": ("bcv-commons/bantu-noun-classes", "tables"),
 }
+TABLES_SHARED = ["README.md", "editions.tsv", "languages.tsv", "grambank_noun_class.tsv", "bibliography.tsv"]   # + family/**/*.tsv
 DEFAULT = ["lexeme-alignments", "senses_attested", "part-alignments"]
 # owner 2026-11-23: compact-alignments is frozen (no further publishes); part-alignments replaces it, published once after the parts fleet re-run, and compact is removed one week after that publish, and
 # fold.py / fold.mjs make the compact files from it. A frozen dataset is refused unless --allow-frozen names it.
 FROZEN = {"compact-alignments": "frozen 2026-11-23, removed one week after part-alignments is published: publish part-alignments instead"}
 PARTS_COMPANIONS = ("README.md", "fold.py", "fold.mjs", "read_verse.py", "read_verse.mjs", "bcv_tokenize.py", "tokenize.js",
                     "pipeline_decisions.json")
-NO_LEDGER = {"senses_attested", "full-alignments-manual", "full-alignments-manual-sa", "full-alignments-llm"}   # repos that carry no pipeline_decisions.json; do not add one
+NO_LEDGER = {"senses_attested", "full-alignments-manual", "full-alignments-manual-sa", "full-alignments-llm", "bantu-noun-classes"}   # repos that carry no pipeline_decisions.json; do not add one
 STAGING = REPO / "pipeline/work/publish-staging"
 FA_PUBLISH = REPO / "config/fullalign_publish.json"            # which full-align layers may be published (open text licence, hold list)
 STALE_BEFORE = time.mktime(time.strptime("2026-09-28", "%Y-%m-%d"))
@@ -315,6 +319,10 @@ def selected_files(name: str, kind: str, isos: list[str], local_root: Path, held
     if kind == "partition":
         return [f"iso={i}/{n}" for i in isos for n in ("data.parquet", "top.json") if (local_root / f"iso={i}/{n}").exists()] + \
                [f for f in ["README.md", *_COMPANION_RESOURCES] if (local_root / f).exists()]
+    if kind == "tables":                                                    # <iso>/<edition>/*.tsv + the shared files
+        files = [str(p.relative_to(local_root)) for i in isos for p in (local_root / i).rglob("*.tsv")]
+        files += [str(p.relative_to(local_root)) for p in (local_root / "family").rglob("*.tsv")]
+        return sorted(files) + [f for f in TABLES_SHARED if (local_root / f).exists()]
     files = [str(p.relative_to(local_root)) for i in isos for p in (local_root / i[0] / i).rglob("*.json")]
     if kind == "parts":                                                     # sidecars go to part-alignments-meta / -extra (publish_layer)
         files = [f for f in files if compact_layers.layer_of(f, "part-alignments") == "main" and Path(f).parts[2] not in held]
@@ -503,8 +511,11 @@ def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch:
     if not isos:
         print(f"[publish_safe] {name}: none of the selected languages has a local entry — nothing to do", file=sys.stderr)
         return {"dataset": name, "pushed": []}
+    if kind == "tables" and (left := sorted(set(local["languages"]) - set(isos))):
+        raise SystemExit(f"[publish_safe] {name}: REFUSING a partial publish — its shared files (editions.tsv, family/) hold every "
+                         f"language's rows; {len(left)} local language(s) are not in this publish or did not pass preflight (e.g. {left[:8]})")
     create = False
-    if kind in ("fullalign", "parts"):
+    if kind in ("fullalign", "parts", "tables"):
         from huggingface_hub import HfApi
         api = HfApi()                                          # a repo created empty beforehand (to set it public) has no manifest yet
         create = not api.repo_exists(repo, repo_type="dataset") or not api.file_exists(repo, "manifest.json", repo_type="dataset")
@@ -520,6 +531,8 @@ def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch:
                          f"at once (--schema-change {name}, every language ready){': ' + scope if scope else ''}.")
     merged = merge_manifest(hf, local, isos)
     merged.update(merged_top_level(hf, local, kind))
+    if kind == "tables":                                       # whole-dataset publishes only: the top level is local's
+        merged.update({k: v for k, v in local.items() if k != "languages"})
     if conflict:                                               # whole-dataset schema change: the top level is local's
         merged.update({k: v for k, v in local.items() if k != "languages"})
         print(f"[publish_safe] {name}: SCHEMA CHANGE — {conflict}; all {len(isos)} languages go out together", file=sys.stderr)
@@ -548,7 +561,7 @@ def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch:
                 sha = getattr(getattr(info, "lfs", None), "sha256", None)
                 if sha and sha != sha256_file(local_root / f"iso={i}/data.parquet"):
                     bad.append(f"{i} (partition sha differs on HF)")
-        if kind in ("fullalign", "parts"):                     # every pushed file present with the local byte size
+        if kind in ("fullalign", "parts", "tables"):           # every pushed file present with the local byte size
             from huggingface_hub import HfApi
             infos = paths_info_batched(HfApi(), repo, [f for f in files if f != "manifest.json"], batch=200)
             bad += [f for f in files if f != "manifest.json" and (f not in infos or getattr(infos[f], "size", None) != (stage / f).stat().st_size)]

@@ -798,3 +798,8 @@ bcv-commons/hebrew-nt-source v0.1 (bcv-query, 2026-11-29; HF revision 96d4eaca15
 config/nt_variants_local.json (2026-11-29): local NT numbering variant GAL4-32 (Salkinson GAL 4 has 32 verses; found by bcv-query),
   read after bcv-commons/bibles' nt-variants.json by versification.nt_variant_table. Asked of bibles
   (pipeline/work/gal4-fix/request-bibles-gal4-32.md); drop ours once their release has it.
+
+pipeline/vendor/grambank/sources.bib (2026-11-30): Grambank's reference list, cldf/sources.bib at the commit grambank_fetch.py pins
+  (9e0f34194224204fa6a2058a2c12d43923e8715f), 3,043,696 bytes, sha256 b4891bea9f39d8ceda0c68d3d040d329e046e8b83aabffc3fe1142a362b36378.
+  CC BY 4.0 (Skirgård et al. 2023, Grambank v1.0). Git-ignored. Read by pipeline/work/bantu-research/publish-drafts/build_facts.py for
+  the per-language bibliography of the Bantu noun-class facts (owner's yes 2026-11-30 to publishing schema, cited facts, bibliography).

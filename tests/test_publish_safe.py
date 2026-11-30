@@ -184,7 +184,8 @@ def test_default_datasets_use_the_ubs_senses_not_the_legacy_ones():
     assert ps.DEFAULT == ["lexeme-alignments", "senses_attested", "part-alignments"]     # compact frozen 2026-11-23
     assert ps.DATASETS["senses_attested"] == ("bcv-commons/senses-attested", "partition")
     assert ps.DATASETS["senses_attested_bhsa"][0] == "bcv-commons/senses-attested-bhsa" and "senses_attested_bhsa" not in ps.DEFAULT          # legacy still reachable, only explicitly
-    assert ps.NO_LEDGER == {"senses_attested", "full-alignments-manual", "full-alignments-manual-sa", "full-alignments-llm"}
+    assert ps.NO_LEDGER == {"senses_attested", "full-alignments-manual", "full-alignments-manual-sa", "full-alignments-llm",
+                            "bantu-noun-classes"}
 
 
 def test_ubs_partition_selection_has_no_ledger_when_the_root_has_none(tmp_path):
@@ -274,3 +275,28 @@ def test_an_editions_own_index_folder_is_published_with_it(tmp_path):
     files = ps.selected_files("part-alignments", "parts", ["swh"], root)
     assert {"_index-heb_scg/MRK_parts.json", "_index-heb_scg/_source.json", "_index-heb_scg/verse_keys.tsv", "_index/MRK_parts.json"} <= set(files)
     assert not [f for f in ps.selected_files("part-alignments", "parts", ["fra"], root) if f.startswith("_index-heb_scg")]
+
+
+def _tables_root(tmp_path):
+    root = tmp_path / "publish" / "bantu-noun-classes"
+    for rel in ("swh/swh_ulb/classes.tsv", "swh/swh_ulb/nouns.tsv", "nde/nde_bib/nouns.tsv", "family/rows.tsv",
+                "family/bantu/classes.tsv", "editions.tsv", "README.md"):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text("x")
+    (root / "manifest.json").write_text(json.dumps({"schema": "bantu-noun-classes/1", "languages": {"swh": {}, "nde": {}}}))
+    return root
+
+
+def test_bantu_noun_classes_is_explicit_only_and_carries_editions_plus_shared_tables(tmp_path):
+    assert ps.DATASETS["bantu-noun-classes"] == ("bcv-commons/bantu-noun-classes", "tables")
+    assert "bantu-noun-classes" not in ps.DEFAULT and "bantu-noun-classes" in ps.NO_LEDGER
+    got = ps.selected_files("bantu-noun-classes", "tables", ["swh"], _tables_root(tmp_path))
+    assert got == ["family/bantu/classes.tsv", "family/rows.tsv", "swh/swh_ulb/classes.tsv", "swh/swh_ulb/nouns.tsv",
+                   "README.md", "editions.tsv"]                         # another language's edition files are not selected
+
+
+def test_bantu_noun_classes_refuses_a_partial_publish(tmp_path, monkeypatch):
+    _tables_root(tmp_path)
+    monkeypatch.setattr(ps, "REPO", tmp_path)
+    with pytest.raises(SystemExit, match="REFUSING a partial publish"):
+        ps.publish_dataset("bantu-noun-classes", ["swh"], False, 200, tmp_path / "scratch")

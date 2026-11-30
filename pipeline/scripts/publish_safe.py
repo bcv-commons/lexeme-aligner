@@ -162,6 +162,18 @@ def parts_problems(iso: str, comp: dict, pa: dict, root: Path | None = None) -> 
         got = {f.name.split("_")[0] for f in d.glob("*.json") if not f.name.endswith((".meta.json", ".extra.json"))} if d.is_dir() else set()
         if set(p.get("books", [])) - got:
             why.append(f"part-alignments edition {ed} is missing book files {sorted(set(p['books']) - got)[:3]}")
+    # an edition only part-alignments has (an NT aligned against a Hebrew NT, mark `h`: no compact edition): its files and its index
+    comp_eds = set(comp.get("languages", {}).get(iso, {}).get("editions", {}))
+    for ed, p in have.items():
+        if ed in comp_eds or "+llm+" in ed:
+            continue
+        d = root / iso[0] / iso / ed
+        got = {f.name.split("_")[0] for f in d.glob("*.json") if not f.name.endswith((".meta.json", ".extra.json"))} if d.is_dir() else set()
+        if not p.get("books") or set(p["books"]) - got:
+            why.append(f"part-alignments edition {ed} is missing book files {sorted(set(p.get('books') or ['all']) - got)[:3]}")
+        idx = p.get("index")
+        if idx and not (root / idx / "_source.json").exists():
+            why.append(f"part-alignments edition {ed} reads {idx}, which has no _source.json")
     return why
 
 

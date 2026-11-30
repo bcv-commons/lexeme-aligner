@@ -300,3 +300,18 @@ def test_bantu_noun_classes_refuses_a_partial_publish(tmp_path, monkeypatch):
     monkeypatch.setattr(ps, "REPO", tmp_path)
     with pytest.raises(SystemExit, match="REFUSING a partial publish"):
         ps.publish_dataset("bantu-noun-classes", ["swh"], False, 200, tmp_path / "scratch")
+
+
+def test_preflight_checks_an_edition_only_part_alignments_has(tmp_path):
+    root = tmp_path / "pa"
+    ed = root / "s" / "swh" / "swh-h_x"
+    ed.mkdir(parents=True)
+    (ed / "MRK_0000abcd.json").write_text("[]")
+    comp = {"languages": {"swh": {"editions": {}}}}
+    ok = {"languages": {"swh": {"editions": {"swh-h_x": {"books": ["MRK"], "index": "_index-heb_scg"}}}}}
+    (root / "_index-heb_scg").mkdir()
+    assert ps.parts_problems("swh", comp, ok, root) == ["part-alignments edition swh-h_x reads _index-heb_scg, which has no _source.json"]
+    (root / "_index-heb_scg" / "_source.json").write_text("{}")
+    assert ps.parts_problems("swh", comp, ok, root) == []
+    short = {"languages": {"swh": {"editions": {"swh-h_x": {"books": ["MRK", "LUK"], "index": "_index-heb_scg"}}}}}
+    assert any("LUK" in w for w in ps.parts_problems("swh", comp, short, root))

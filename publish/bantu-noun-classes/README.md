@@ -28,7 +28,7 @@ For each Bantu Bible edition, the noun classes the edition itself shows: which a
 each noun is cut (augment / class prefix / stem) and the class number we give it. 122 editions of 102 languages. Every form in these
 files was found in the editions; no class table, agreement form or sound rule is copied from a grammar.
 
-Made by bcv-commons/lexeme-aligner from its alignments (bcv-commons/lexeme-alignments). Run of 2026-11-30 (run 5d).
+Made by bcv-commons/lexeme-aligner from its alignments (bcv-commons/lexeme-alignments). Run of 2026-11-30 (run 6).
 
 ## Files
 
@@ -89,7 +89,8 @@ Every value is from a closed list; no prose and no form from a book is in these 
    differs at the front is a candidate prefix pair.
 3. **Agreement.** Next to each noun we collect the words that agree with it: demonstratives, 'of', possessives, quantifiers, and the
    verb's subject marker (the verb that has the noun as its subject in the Hebrew or Greek). The front of those words is the
-   agreement form. An 'of' form that never pairs with a possessive is set aside (Swahili `na` 'and, with' is not an 'of').
+   agreement form. An 'of' form that never pairs with a possessive is set aside when its nouns show that it does not agree
+   (Swahili `na` 'and, with' stands with nouns of every class); with too little evidence it is kept.
 4. **Patterns.** Nouns are grouped by the agreement forms they take. A group is a pattern. A noun written alike in both numbers is
    read as two entries, singular and plural, when each number has enough evidence (8 'of' / possessive forms) and the two differ.
    Two ways to key the patterns are tried on two halves of the text; an edition keeps its earlier choice unless the other is clearly better.
@@ -97,7 +98,8 @@ Every value is from a closed list; no prose and no form from a book is in these 
    prefixes, and how its forms compare with the shapes each class number takes across Bantu. Those shapes come from the comparative
    literature; they guide the choice and never appear in the output. Among patterns that fit a class about equally, the largest takes
    it, unless it fits another class clearly better; a pattern whose 'of' and possessive forms differ from the class's own pattern does
-   not take that class. Where this does not decide, the number is left empty or given as candidates.
+   not take that class. A noun is counted singular or plural by its pattern only where the pattern is clearly of one number;
+   otherwise by its own number in the source. Where this does not decide, the number is left empty or given as candidates.
 6. **Checks without a gold standard.** The text is cut into two halves by verse; a noun should get the same class in both
    (split-half). The same noun form in two editions of one language should get the same class. Per-edition figures are in `editions.tsv`.
 7. **Known answers.** For Swahili and Ndebele the result is compared with independent answer keys (counts only; the keys are not published).
@@ -106,13 +108,13 @@ No step copies a form from a grammar. Books guided where to look (that the front
 recur on a short list of stems); they are credited in `bibliography.tsv` and `family/sources.tsv`.
 
 ## Quality, honestly
-- Split-half, nouns whose class rests on both agreement and prefix: median .92 for the 13 whole Bibles, .79 for the 109 New Testaments
-  and partial Bibles. Over all nouns with a class: .86 and .77. Same noun form in two editions of a language: same class .82 (18 languages).
+- Split-half, nouns whose class rests on both agreement and prefix: median .93 for the 13 whole Bibles, .80 for the 109 New Testaments
+  and partial Bibles. Over all nouns with a class: .86 and .77. Same noun form in two editions of a language: same class .84 (18 languages).
 - Words with a class: median .78 of noun words (whole Bibles), .68 (New Testaments).
-- Known answers (nouns with a class that the key also has): Swahili (swh_ulb) 907 right, 85 wrong (.91); Ndebele (nde_bib) 349 right,
+- Known answers (nouns with a class that the key also has): Swahili (swh_ulb) 910 right, 83 wrong (.92); Ndebele (nde_bib) 349 right,
   29 wrong (.92). Person nouns that agree like class 1/2 are counted right.
 - The weakest step is 5: the number given to a pattern can change between runs; the pattern itself is more stable.
-- Known gaps: animate plurals in ma- (Swahili mabwana) come out as class 6; possessives of kin terms (Swahili mama yangu) follow their
+- Known gaps: animate plurals in ma- with no agreement seen (Swahili mafarisayo) come out as class 6; possessives of kin terms (Swahili mama yangu) follow their
   own rule and are not separated; editions with few verses have few patterns (some none).
 - Classes 9/10 often show no separable prefix (the nasal is part of the stem); class 5 is often marked by a change at the start of the
   stem. Both are visible in the `separable` column.

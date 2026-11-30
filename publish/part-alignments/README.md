@@ -85,6 +85,39 @@ files with the fold library (`fold.py` / `fold.mjs`, below).
 **Editions still on whole words.** 17 editions (of 2,378) are still `"grain": "word"`; `manifest.json` marks each one. They will be
 re-run on the parts, and each entry is replaced when that happens.
 
+## Editions aligned against the Hebrew New Testament
+
+Most editions link their New Testament to the Greek text. An edition whose id carries the mark `h` after the language code
+(`swh-hm_ulb`; `m` = by word parts) links it to a Hebrew New Testament instead: Salkinson-Ginsburg (`heb_scg`), as analysed in
+[`bcv-commons/hebrew-nt-source`](https://huggingface.co/datasets/bcv-commons/hebrew-nt-source) (CC BY 4.0). The same translation can
+have both: `swh_ulb` (Greek) and `swh-hm_ulb` (Hebrew) are two editions of one text. Editions so far: `swh-hm_ulb`
+(Swahili), `zin-hm_wbt` (Zinza).
+
+Such an edition has its own source index, because its units are Hebrew parts, not Greek ones:
+
+```
+_index-heb_scg/<BOOK>_parts.json   the 27 NT books: units [part id, kind, text, token] and tokens [key, lexeme, content, carrier]
+_index-heb_scg/_source.json        the hebrew-nt-source pin (tag, revision, sha256 of its files) and the rules below
+_index-heb_scg/verse_keys.tsv      every Hebrew verse that stands under a key other than its own number
+```
+
+Its manifest entry says so: `"index": "_index-heb_scg"`, `"unit_ids": "scg:"` and `nt_source` (the pin). An entry without `index`
+reads `_index`. `fold.py`, `fold.mjs` and the readers follow the entry, and refuse an edition whose index holds the other source's
+unit ids: the book names and verse keys are the same in both folders, so nothing else would notice.
+
+- **Unit ids** are `scg:BBCCCVVVWWWNM`: book, chapter and verse as Salkinson numbers them, `WWW` = the word (the tokenizer's 0-based
+  position + 1; position 0 is the edition's verse-number token), `N` = the part within the written word (a prefixed preposition, the
+  article, the stem, a suffix pronoun), `M` = the piece within that part (stem, ending). A **token** is one such part (`scg:` + 12
+  digits = a unit id without its last digit); a **unit** is one piece of it.
+- **Lexemes** are written in full: `hbo:1121`, and `hbo:new-12` for words the release adds to the Old Testament's lexemes.
+- **Verse keys are the Greek New Testament's**, so a key means the same verse in both index folders. Where Salkinson divides a
+  verse differently, his verses stand under the Greek verse they render (`verse_keys.tsv`); the unit ids keep his own numbers. The
+  15 verses the Greek text of `_index` lacks (Textus Receptus verses such as MAT 17:21) keep their own key.
+- **Target positions** count the words of ONE verse of the translation: the verse paired with the key, exactly as for a Greek-sourced
+  edition. Two keys hold two Hebrew verses that most translations also number as two (2CO 13:12 and ACT 19:40): only the first is
+  paired, so the units of the second Hebrew verse have no target words there.
+- Such an edition holds the 27 NT books only. The Old Testament of the same translation is in its regular edition.
+
 ## Files
 
 ```

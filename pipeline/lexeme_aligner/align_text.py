@@ -536,6 +536,9 @@ def main(argv: list[str] | None = None) -> int:
                     "without --max-usd only the cost estimate is made; needs `fetch-inputs --jev` in the data folder")
     ap.add_argument("--max-usd", type=float, default=None, help="with --jev: the most this run may spend; refused when the estimate is above")
     ap.add_argument("--jev-workers", type=int, default=4, help="with --jev: requests in parallel")
+    ap.add_argument("--link", choices=("parts", "stems"), default=None,
+                    help="with --split: what of a divided word is linked: every part (default) or its content parts only (the stem; "
+                         "the Bantu default, target_parts.load_parts)")
     ap.add_argument("--split", default=None, help="align by word parts: a bcv-split words.parquet made for this text, `auto` = the "
                     "language's published split (fetch-inputs --split), or `detect` = generate one from the language's family template and "
                     "use it only if the gold-free check says it helps; output is the morphed edition <iso>-m_<rest>")
@@ -611,6 +614,11 @@ def main(argv: list[str] | None = None) -> int:
         split, split_pin = resolve_split(args.split, args.iso, data, usj)
         if detected:
             split_pin = {**split_pin, "segmenter": detected["segmenter"], "basis": "generated (align-text --split detect)"}
+        if args.link == "stems":
+            os.environ["ALIGNER_TARGET_LINK"] = "stems"                  # read by the parts-view step (target_parts.load_parts)
+            split_pin = {**split_pin, "link": "stems"}
+    elif args.link:
+        raise SystemExit("align-text: --link needs --split")
     if args.runs < 1:
         raise SystemExit("align-text: --runs must be at least 1")
     word_spine = None

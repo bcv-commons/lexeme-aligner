@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import collections
 import json
+import os
 import re
 import unicodedata as ud
 import sys
@@ -61,7 +62,8 @@ def for_edition(tag: str, config: Path = CONFIG, vendor: Path = VENDOR) -> tuple
     return local, entry
 
 
-PIN_KEYS = ("dataset", "revision", "file", "sha256", "format", "segmenter", "numbering", "credit")
+PIN_KEYS = ("dataset", "revision", "file", "sha256", "format", "segmenter", "numbering", "credit", "link", "specification", "delivery")
+LINKS = ("parts", "stems")       # what of a divided word the aligner sees: every part, or its content parts only (the stem)
 
 
 def parts_pin(tag: str, config: Path = CONFIG) -> dict | None:
@@ -97,9 +99,18 @@ def _rows(words_parquet: Path | str) -> list[dict]:
     return rows
 
 
-def load_parts(words_parquet: Path | str, min_p_split: float = 0.9) -> dict[tuple, dict]:
+def load_parts(words_parquet: Path | str, min_p_split: float = 0.9, link: str | None = None) -> dict[tuple, dict]:
     """(book, chapter, verse, i) -> {"token": str, "parts": [(part, letters, lemma, class)]} for every word that splits into at least
-    two parts with letters and that the threshold lets through. Parts without letters are left out (eflomal has nothing to see)."""
+    two parts with letters and that the threshold lets through. Parts without letters are left out (eflomal has nothing to see).
+
+    `link` (config entry `link`, align-text --link; default "parts", or $ALIGNER_TARGET_LINK): "stems" shows a divided word to the
+    aligner as its content parts only (class not in FUNCTION_CLASSES), so nothing is linked to a prefix or suffix; the part numbers
+    stay the split's. Measured 2026-12-01/02 on four Bantu editions against a reference alignment of the New Testament (content
+    links, precision / recall): all parts .874/.820 .802/.761 .849/.768 .853/.789, stems only .867/.845 .806/.794 .847/.792
+    .857/.813, whole words .810/.805 .771/.752 .781/.741 .803/.769 (swh lug nde sna). The Bantu default since 2026-12-02 (owner)."""
+    link = link or os.environ.get("ALIGNER_TARGET_LINK") or "parts"
+    if link not in LINKS:
+        raise SystemExit(f"[target_parts] link {link!r}: one of {LINKS}")
     words: dict[tuple, list] = collections.defaultdict(list)
     for r in _rows(words_parquet):
         words[(r["book"], r["chapter"], r["verse"], r["i"])].append(r)
@@ -116,6 +127,9 @@ def load_parts(words_parquet: Path | str, min_p_split: float = 0.9) -> dict[tupl
             continue
         parts = [(r["part"], _plain(r["text"]), _plain(r["lemma"]), r["class"]) for r in rows if _plain(r["text"])]
         if len(parts) >= 2:
+            if link == "stems":
+                core = [p for p in parts if p[3] not in FUNCTION_CLASSES]
+                parts = core or parts                       # a word of function parts only stays as it is cut
             out[k] = {"token": head["token"], "parts": parts}
     return out
 
@@ -366,9 +380,10 @@ def main(argv: list[str] | None = None) -> int:
         ap.add_argument(f, type=Path)
     ap.add_argument("--tag"); ap.add_argument("--iso"); ap.add_argument("--methods", default="eflomal,gloss,spanext,gapfill,residual,fnrule")
     ap.add_argument("--min-p-split", type=float, default=0.9)
+    ap.add_argument("--link", choices=LINKS, default=None, help="view: every part (default) or the content parts only")
     a = ap.parse_args(argv)
     if a.cmd == "view":
-        maps = write_view(a.usj, a.view, load_parts(a.split, a.min_p_split))
+        maps = write_view(a.usj, a.view, load_parts(a.split, a.min_p_split, a.link))
         print(f"[target_parts] view: {sum(len(v) for v in maps.values())} verses -> {a.view}", file=sys.stderr)
     elif a.cmd == "priors":
         print(f"[target_parts] priors: {dict(content_priors(a.tag, a.iso, a.view_out, a.view, a.split, a.lex_root))}", file=sys.stderr)

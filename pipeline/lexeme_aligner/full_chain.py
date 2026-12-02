@@ -193,7 +193,7 @@ def main() -> int:
     part_tags = {tag: pinned for tag in run_tags if (pinned := target_parts.for_edition(tag))}
     for tag, (analysis, entry) in ([] if args.from_fold else list(part_tags.items())):
         view, vout = target_parts.VIEW_ROOT / tag / "usj", target_parts.VIEW_ROOT / tag / "out"
-        target_parts.write_view(usj_dirs[tag], view, target_parts.load_parts(analysis, entry.get("min_p_split", 0.9)))
+        target_parts.write_view(usj_dirs[tag], view, target_parts.load_parts(analysis, entry.get("min_p_split", 0.9), entry.get("link")))
         venv = dict(penv, ALIGNER_OUT=str(vout.resolve()))       # on source parts: parts spine + word spine (hybrid), as every edition
         common = ("--iso", tag, "--publish-iso", args.iso, "--usj-dir", view, "--out", vout)
         lex_root = target_parts.VIEW_ROOT / tag / "priors"

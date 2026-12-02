@@ -36,5 +36,6 @@ translit = ["uroman"]                     # M4 (2026-09-27) — gloss_align.roma
 lexeme-aligner = "lexeme_aligner.cli:main"   # run | batch | grammar | publish | status | eval | text-strip
 
 [tool.setuptools]
-packages = ["lexeme_aligner", "lexeme_aligner.eval", "lexeme_aligner.generators"]
+packages = ["lexeme_aligner", "lexeme_aligner.eval", "lexeme_aligner.generators",
+            "lexeme_aligner.family_split", "lexeme_aligner.family_split.bantu", "lexeme_aligner.family_split.nouncut"]
 package-dir = { "lexeme_aligner" = "pipeline/lexeme_aligner" }

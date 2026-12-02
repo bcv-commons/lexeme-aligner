@@ -25,9 +25,16 @@ hebrew-nt-analysis words.parquet) pinned per edition in config/target_parts.json
   apply  copy a verdict into config/target_parts.json for an edition that already has an entry there: `chain` true (split) /
          false (words) + a `split_check` record. Never run by `run`/`score`: the production setting changes only when you ask.
 
+The second rule, --rule split-evidence (2026-12-01; the rule for Bantu editions, EVIDENCE_FAMILIES): the verdict is on the split
+itself, from the WORDS arm's links alone (split_evidence below, family_split.verdict): do the cores recur and render the same source
+words, are the other parts a closed class, each against a placebo of shifted cuts, and is enough cut. Its verdicts are "parts",
+"parts, thin" (both: align by parts) and "split needs work" (not applied: the pin stays as it is and the splitter has work to do).
+"words" is not among them: how many parts eflomal links, and how many it drops, is not evidence against a split (owner 2026-12-01).
+The two arms' figures above are still measured and kept in the result as a report (`content_stability`); they decide nothing.
 
-    python -m lexeme_aligner.target_split_check run --usj DIR --split FILE --iso ISO --edition ED --out DIR [--runs 2] [--books MRK,ROM]
-    python -m lexeme_aligner.target_split_check score --out DIR
+
+    python -m lexeme_aligner.target_split_check run --usj DIR --split FILE --iso ISO --edition ED --out DIR [--runs 2] [--books MRK,ROM] [--rule ...]
+    python -m lexeme_aligner.target_split_check score --out DIR [--rule content-stability|split-evidence]
     python -m lexeme_aligner.target_split_check apply --out DIR [--config config/target_parts.json]
 """
 from __future__ import annotations
@@ -48,6 +55,17 @@ CONTENT_GAIN = 0.005       # "split" needs content_stable to rise by at least th
 CONTENT_NOISE = 0.002      # "words" when it rises by less than this
 THRESHOLDS = {"rule": "content-stability-2026-11-28", "content_gain": CONTENT_GAIN, "content_noise": CONTENT_NOISE}
 ARMS = ("words", "parts")
+# The second rule (2026-12-01): the split judged by itself, on the links of the WORDS arm alone (family_split.verdict). It is the
+# rule for the families named here (owner: a Bantu language always aligns by parts; "words" is not a verdict it can get).
+EVIDENCE_RULE = "split-evidence-2026-12-01"
+EVIDENCE_FAMILIES = ("bantu",)
+RULES = ("content-stability", "split-evidence")
+# what a verdict does to `chain` in config/target_parts.json; a verdict not named here ("unclear", "split needs work") is not applied
+CHAIN_OF = {"split": True, "words": False, "parts": True, "parts, thin": True}
+
+
+def rule_for(family: str | None) -> str:
+    return "split-evidence" if family in EVIDENCE_FAMILIES else "content-stability"
 
 
 def verdict(words: dict, parts: dict) -> tuple[str, dict]:
@@ -92,9 +110,10 @@ def run_arm(usj: Path, iso: str, edition: str, out: Path, runs: int, split: Path
         raise SystemExit(f"target_split_check: align-text ({out.name}) failed; see {out / 'run.log'}")
 
 
-def write_meta(out: Path, edition: str, iso: str, usj: Path, split: Path, books, runs: int, source_parts: bool = False) -> None:
+def write_meta(out: Path, edition: str, iso: str, usj: Path, split: Path, books, runs: int, source_parts: bool = False,
+               rule: str | None = None) -> None:
     meta = {"edition": edition, "iso": iso, "usj": str(Path(usj).resolve()), "split": str(Path(split).resolve()), "books": books, "runs": runs,
-            "source_parts": source_parts}
+            "source_parts": source_parts, **({"rule": rule} if rule and rule != RULES[0] else {})}
     (out / "split-check-run.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
 
 
@@ -106,7 +125,7 @@ def run(args) -> int:
         usj = _subset(usj, [b.strip().upper() for b in args.books.split(",") if b.strip()], out / "text")
     for arm, split in (("words", None), ("parts", args.split)):
         run_arm(usj, args.iso, args.edition, out / arm, args.runs, split, args.data, args.source_parts)
-    write_meta(out, args.edition, args.iso, args.usj, args.split, args.books, args.runs, args.source_parts)
+    write_meta(out, args.edition, args.iso, args.usj, args.split, args.books, args.runs, args.source_parts, getattr(args, "rule", None))
     return score(argparse.Namespace(out=out))
 
 
@@ -170,6 +189,48 @@ def measure(edition: str, usj: Path, run_dirs: list[Path], affixes: set | None =
         "function_stable": round(same["function"] / max(1, tot["function"]), 4), "runs": len(runs)}
 
 
+def split_types(split: Path) -> dict:
+    """{word: [part texts]} of a split file (bcv-split words.parquet): every word type's most frequent division, in the plain
+    spelling the word statistics use (lower case, no tone marks). A token whose parts do not rebuild it (a hyphen word numbered by
+    piece) is left out, which the verdict reads as "not divided"."""
+    from lexeme_aligner.family_split import refs
+    from lexeme_aligner.family_split.words import plain
+    toks, word = refs.load(split)
+    by = collections.defaultdict(collections.Counter)
+    for k, parts in toks.items():
+        ps, w = tuple(plain(x) for x in parts if x), plain(word[k] or "")
+        if w and "".join(ps) == w:
+            by[w][ps] += 1
+    return {w: list(max(sorted(c), key=c.get)) for w, c in by.items()}
+
+
+def split_evidence(edition: str, iso: str, usj: Path, links: Path, split: Path, work: Path) -> dict:
+    """The split-evidence verdict (family_split.verdict.judge): "parts" | "parts, thin" | "split needs work", never "words".
+    `links` = a word-view alignment of `usj` (the check's words arm), the only alignment it reads: the cores of a right split
+    recur and render the same source words, its other parts are a closed class, each against a placebo of shifted cuts. The word
+    statistics are the family-neutral ones (no noun cut) and are written to `work` (a verse dump: the edition's text, local only).
+    The placement is judged IN SAMPLE here. That is fair for a split made without these links (a hand split); a split LEARNED
+    from an alignment of the same text is partly right by construction, and its held-out form is family_split's
+    (`family-split verdict --heldout`, the splitter rerun on half the verses): not part of this check yet."""
+    from lexeme_aligner.family_split import verdict as FV, words as FW
+    from lexeme_aligner.family_split.edition import Edition
+    ed = Edition(edition, iso, work=work, usj=usj, out_dir=links)
+    here = Path.cwd()
+    os.chdir(REPO)                                  # the alignment modules read their tables relative to the repository root
+    try:
+        verses = FW.dump(ed, log=None)
+    finally:
+        os.chdir(here)
+    FW.forget(ed)
+    W = FW.generic(ed)
+    S = split_types(Path(split))
+    r = FV.judge(S, W)
+    r.pop("grounded_forms", None)
+    return {**r, "placement": "in sample", "statistics": {"verses": verses, "word_types": len(W), "split_types": len(S),
+                                                           "divided_types": sum(1 for ps in S.values() if len(ps) > 1)},
+            "thresholds": {"rule": EVIDENCE_RULE, "place_margin": FV.PLACE, "amount": FV.AMOUNT}}
+
+
 def _run_dirs(arm_dir: Path) -> list[Path]:
     """the arm's run folders; on source parts each run's word view (OUT/words: parts_fold), which is read on the word spine"""
     ds = [arm_dir] + sorted((arm_dir / "runs").glob("run*")) if (arm_dir / "runs").is_dir() else [arm_dir]
@@ -186,13 +247,25 @@ def score(args) -> int:
             "parts": measure(rid, usj, _run_dirs(out / "parts"), _affixes(Path(meta["split"])))}
     v, d = verdict(figs["words"], figs["parts"])
     result = {**meta, "checked": dt.date.today().isoformat(), "figures": figs, "delta": d, "verdict": v, "thresholds": THRESHOLDS}
+    rule = getattr(args, "rule", None) or meta.get("rule") or RULES[0]
+    ev = None
+    if rule == "split-evidence":
+        ev = split_evidence(rid, meta["iso"], usj, _run_dirs(out / "words")[0], Path(meta["split"]), out / "evidence")
+        result |= {"rule": rule, "verdict": ev["verdict"], "thresholds": ev.pop("thresholds"), "evidence": ev,
+                   "content_stability": {"verdict": v, "thresholds": THRESHOLDS}}
     (out / RESULT).write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for arm in ARMS:
         f = figs[arm]
         print(f"{arm:5} ({f['runs']} runs): content stable {f['content_stable']:.1%}  function stable {f['function_stable']:.1%}  "
               f"| linked content {f['content']:.1%}  function {f['function']:.1%}  old stable {f['stable']:.1%}"
               + (f"  affix own {f['affix_own']:.1%}" if "affix_own" in f else ""))
-    print(f"verdict: {v}  (parts - words: content stable {d['content_stable']:+.3f}, function stable {d['function_stable']:+.3f})")
+    if ev:
+        print(f"verdict: {ev['verdict']}  ({EVIDENCE_RULE}: margins over the placebo: coherence {ev['margin']['coherence']:+.3f}, closed "
+              f"{ev['margin']['closed']:+.3f}" + (f"; {'; '.join(ev['why'])}" if ev["why"] else "") + ")")
+        print(f"report only: content stability would say {v}  (parts - words: content stable {d['content_stable']:+.3f}, function stable "
+              f"{d['function_stable']:+.3f})")
+    else:
+        print(f"verdict: {v}  (parts - words: content stable {d['content_stable']:+.3f}, function stable {d['function_stable']:+.3f})")
     return 0
 
 
@@ -201,17 +274,21 @@ def apply(args) -> int:
     res = json.loads((args.out.resolve() / RESULT).read_text(encoding="utf-8"))
     if res["verdict"] == "unclear":
         raise SystemExit(f"target_split_check: the verdict for {res['edition']} is unclear; decide by hand (figures in {args.out / RESULT})")
+    if res["verdict"] not in CHAIN_OF:
+        raise SystemExit(f"target_split_check: the verdict for {res['edition']} is \"{res['verdict']}\": not applied, its entry stays as it is "
+                         f"({'; '.join(res.get('evidence', {}).get('why', []))}; figures in {args.out / RESULT})")
     cfg = Path(args.config)
     if res["edition"] not in json.loads(cfg.read_text(encoding="utf-8")):
         raise SystemExit(f"target_split_check: {res['edition']} has no entry in {cfg}; add its split pin first (see that file's entries)")
 
     def change(d: dict) -> dict:
         e = d[res["edition"]]
-        e["chain"] = res["verdict"] == "split"
-        e["split_check"] = {k: res[k] for k in ("checked", "verdict", "delta", "figures", "thresholds", "books", "runs")}
+        e["chain"] = CHAIN_OF[res["verdict"]]
+        e["split_check"] = {k: res[k] for k in ("checked", "verdict", "delta", "figures", "thresholds", "books", "runs", "rule", "evidence",
+                                                "content_stability") if k in res}
         return d
     update_json(cfg, change)
-    print(f"{cfg}: {res['edition']} chain = {res['verdict'] == 'split'}")
+    print(f"{cfg}: {res['edition']} chain = {CHAIN_OF[res['verdict']]}")
     return 0
 
 
@@ -228,8 +305,10 @@ def main(argv=None) -> int:
     r.add_argument("--books", default=None, help="only these books (comma-separated), e.g. a sample")
     r.add_argument("--data", type=Path, default=None, help="align-text's data folder (default: its own)")
     r.add_argument("--source-parts", action="store_true", help="both arms on source parts (the split arm is then part to part)")
+    r.add_argument("--rule", choices=RULES, default=None, help="default content-stability; split-evidence: the rule for Bantu editions")
     s = sub.add_parser("score")
     s.add_argument("--out", type=Path, required=True)
+    s.add_argument("--rule", choices=RULES, default=None, help="default: the rule the run was made with")
     a = sub.add_parser("apply")
     a.add_argument("--out", type=Path, required=True)
     a.add_argument("--config", type=Path, default=REPO / "config" / "target_parts.json")

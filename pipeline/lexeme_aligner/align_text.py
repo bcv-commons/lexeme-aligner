@@ -188,7 +188,8 @@ def detect_split(args, usj: Path, out: Path, data: Path | None) -> tuple[dict, s
         os.environ["ALIGNER_GLOTTOLOG_LINEAGE"] = str(lp)
     r = split_detect.check_text(usj, args.iso, args.edition, out / "split-detect", args.detect_books, 2, data, not args.no_source_parts)
     rec = {k: (str(v) if isinstance(v, Path) else v) for k, v in r.items() if k not in ("result", "bundle", "export")}
-    use = r.get("verdict") == "split"
+    from lexeme_aligner.target_split_check import CHAIN_OF
+    use = CHAIN_OF.get(r.get("verdict"), False)            # "split" (and the evidence rule's "parts", "parts, thin")
     rec["used"] = use
     print(f"[align-text] split detect: {r['status']}" + (f", family {r['family']}" if r.get("family") else "")
           + (f", verdict {r['verdict']} (content stable {r['delta']['content_stable']:+.3f})" if "verdict" in r else "")
@@ -342,6 +343,7 @@ def step_env(out: Path, data: Path | None) -> dict:
         env["ALIGNER_PARTS_SPINE_DB"] = str(data / "lexeme-spine-macula-parts-v1.1.db")
         env["ALIGNER_WORD_PARTS"] = str(data / "word-parts" / "v1.1")      # part kinds/texts for the part-alignments index
         env["ALIGNER_PRIOR_PACK"] = str(data / "prior_pack.parquet")
+        env.setdefault("ALIGNER_NT_BRIDGE_ARAMAIC_DIR", str(data / "aramaic-hebrew-equivalents"))   # config/nt_bridge.json `aramaic`
         env["ALIGNER_GRAM_STRUCT"] = str(data / "gram_struct")
         env["ALIGNER_GLOTTOLOG_LINEAGE"] = str(data / "glottolog" / "v5.4" / "lineage.tsv")   # --split detect (fetch-inputs --split)
     return env

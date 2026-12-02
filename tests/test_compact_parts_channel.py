@@ -48,3 +48,36 @@ def test_unmarked_edition_strips_only_a_known_mark():
     assert unmarked_edition("kvg_wbt") == "kvg_wbt"
     assert unmarked_edition("kvg-x_wbt") == "kvg-x_wbt"
     assert unmarked_edition("HEBM95") == "HEBM95"
+
+
+def test_pair_key_is_the_linked_parts_letters_or_the_rendering():
+    toks = ["Wa", "na", "wa", "Israeli"]
+    assert ca.pair_key("Sem", toks, [0]) == "\x00sem"                        # through a part: the part, in a key space of its own
+    assert ca.pair_key(None, toks, [1, 3], frozenset({"na"})) == "israeli"    # whole words: the rendering as `rend` defines it
+    assert ca.pair_key(None, toks, [1], frozenset({"na"})) == "na"            # nothing but stopwords: kept
+
+
+def test_pair_counts_are_per_lexeme_and_target_over_the_build_and_zero_where_withheld():
+    keys = {"GEN 1:1": [("H1", "a"), ("H2", "a"), None], "GEN 1:2": [("H1", "a"), ("H1", "b")], "GEN 1:3": []}
+    assert ca.pair_counts(keys) == {"GEN 1:1": "2 1 0", "GEN 1:2": "2 1", "GEN 1:3": ""}
+
+
+def test_pairs_is_a_part_alignments_channel_only():
+    from lexeme_aligner import part_alignments as pa
+    assert "pairs" in pa.CHANNELS and "pairs" not in ca.SIDECAR_CHANNELS and "pairs" not in pa.SPARSE_IF_USED
+
+
+def test_aramaic_bridge_keys_come_from_the_config_and_an_experiment_can_switch_them(tmp_path):
+    import hashlib
+    import pytest
+    from lexeme_aligner import nt_bridge as nb
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "words.parquet").write_bytes(b"x")
+    cfg = {"aramaic": {"enabled": True, "mode": "list", "dir": "unused", "sha256": {"data/words.parquet": hashlib.sha256(b"x").hexdigest()}}}
+    assert nb.aramaic_setting(cfg, {"ALIGNER_NT_BRIDGE_ARAMAIC_DIR": str(tmp_path)}) == ("list", tmp_path)
+    assert nb.aramaic_setting(cfg, {"ALIGNER_NT_BRIDGE_ARAMAIC": "off"}) is None
+    assert nb.aramaic_setting(cfg, {"ALIGNER_NT_BRIDGE_ARAMAIC": "cognate", "ALIGNER_NT_BRIDGE_ARAMAIC_DIR": "d"})[0] == "cognate"
+    assert nb.aramaic_setting({"aramaic": {"enabled": False}}, {}) is None and nb.aramaic_setting({}, {}) is None
+    (tmp_path / "data" / "words.parquet").write_bytes(b"y")                       # not the pinned file: the run stops
+    with pytest.raises(SystemExit):
+        nb.aramaic_setting(cfg, {"ALIGNER_NT_BRIDGE_ARAMAIC_DIR": str(tmp_path)})

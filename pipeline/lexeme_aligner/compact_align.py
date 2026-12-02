@@ -30,6 +30,7 @@ Two artifacts:
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import json
 import re
@@ -333,6 +334,29 @@ def rend_id(rend_ids: dict[str, dict[str, int]], lexeme: str, raw_toks: list[str
     return ids.setdefault(surface, len(ids) + 1)
 
 
+PAIRS_CHANNEL = "pairs"      # part-alignments only (2026-12-02): dense like `rend`, one integer per aligned entry
+
+
+def pair_key(t_units: str | None, raw_toks: list[str], positions: list[int], stopwords: frozenset[str] = frozenset()) -> str:
+    """The target side of an aligned entry's pair for the `pairs` channel: the linked parts' own letters where the entry is linked
+    through word parts (`t_units`, written by target_parts.fold: on a stems-only run that is the stem), else the rendering as `rend`
+    defines it (the aligned raw words, case-folded, without the language's target-stopwords)."""
+    if t_units:
+        return "\x00" + t_units.casefold()                # its own key space: a part "a" is not the word "a"
+    words = [raw_toks[m].casefold() for m in positions if m < len(raw_toks)]
+    return " ".join([w for w in words if w not in stopwords] or words)
+
+
+def pair_counts(pair_keys: dict[str, list]) -> dict[str, str]:
+    """`pairs` per verse: for each aligned entry, in the entries' order, how many aligned entries of THIS build (the books given,
+    one edition) link the same lexeme to the same target key (pair_key); `0` = withheld under the edition's takedown scope, as in
+    `rend`. A pair linked once is right about half the time, one linked twenty times or more about nine times in ten
+    (make-tanakh-research's count on four Bantu editions against a paid reference, 2026-12-02): a trust signal the reader
+    thresholds itself."""
+    n = collections.Counter(k for ks in pair_keys.values() for k in ks if k is not None)
+    return {ref: " ".join("0" if k is None else str(n[k]) for k in ks) for ref, ks in pair_keys.items()}
+
+
 def write_verse_map(heb, scheme: str, index_root: Path, nt_variants=(), ot_variants=()) -> Path:
     """`_index/_versification_<scheme>.json`: {spine ref: target ref} for every verse where this numbering scheme differs
     from the spine (Hebrew/WLC numbering in the OT), exactly as the aligner paired them. Compact arrays are keyed by
@@ -547,6 +571,8 @@ def _merged_pairs(iso: str, book: str, out_dir: Path, methods=METHODS, contest: 
                 out[h_idx]["fn"] = "a" if win is not mp["fnrule"] else ("d" if alt else "f")
             if win.get("t_parts") is not None:          # target_parts.fold: which part of each token (not in the compact arrays)
                 out[h_idx]["t_parts"] = win["t_parts"]
+            if win.get("t_units"):                      # the linked parts' letters (part-alignments' `pairs` channel)
+                out[h_idx]["t_units"] = win["t_units"]
     return by_verse
 
 
@@ -616,7 +642,8 @@ def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OU
     except SystemExit:
         vocab_scored = {}
     by_ref: dict[str, str] = {}                        # "BOOK C:V" -> compact string, filled as we go
-    side: dict[str, dict[str, str]] = {name: {} for name in (*SIDECAR_CHANNELS, "fn")}    # "fn": part-alignments only (FN_CHANNEL)
+    side: dict[str, dict[str, str]] = {name: {} for name in (*SIDECAR_CHANNELS, "fn", PAIRS_CHANNEL)}   # "fn", "pairs": part-alignments only
+    pair_keys: dict[str, list] = {}                        # ref -> one (lexeme, target key) per aligned entry; None = withheld
     # `rend` (2026-10-05, for bcv-query's hebrew-word-senses): per aligned entry, the n-th DISTINCT rendering of its
     # lexeme in this edition, numbered by first appearance in canonical order (books in order, verses in order,
     # entries in compact-string order). A rendering = the aligned RAW target words, case-folded, minus the language's
@@ -656,6 +683,7 @@ def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OU
                     hit = [raw_spans[t] for t in gone if t < len(raw_spans)]
                     annot_spans = [(ps, pe) for ps, pe in annot_spans if not any(ps <= a and b <= pe for a, b in hit)]
                 parts, meth, conf, contested, bonus, rule, rend, tparts, fn = [], [], [], [], [], [], [], [], []
+                pkeys = []
                 gap_ordinals: list[tuple[int, object]] = []
                 for ordinal, tok in enumerate(anchor_content):
                     rec = pairs.get(tok.idx)
@@ -686,6 +714,8 @@ def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OU
                     r_entry = rend_entry(rend_scope, rec["char"], rend_ids, tok.lexeme or tok.strong, raw_toks, mapped, rend_stop)
                     if r_entry is not None:
                         rend.append(r_entry)
+                        pkeys.append(None if r_entry == "0" else
+                                     (tok.lexeme or tok.strong, pair_key(rec.get("t_units"), raw_toks, mapped, rend_stop)))
                     # The two DENSE channels are one character per aligned token, in the same order as
                     # `parts` — the shape confidence_sidecar() was designed around. Appended in the same
                     # loop as `parts` so they cannot drift out of step with it.
@@ -732,9 +762,11 @@ def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OU
                 side["rend"][ref] = " ".join(rend)
                 side["parts"][ref] = " ".join(tparts)
                 side["fn"][ref] = " ".join(fn)
+                pair_keys[ref] = pkeys
                 for orig_v, _tok in members:
                     if orig_v != anchor_v:
                         by_ref.setdefault(f"{book} {ch}:{orig_v}", "")   # pooled non-anchor member
+    side[PAIRS_CHANNEL] = pair_counts(pair_keys)
     return by_ref, side
 
 

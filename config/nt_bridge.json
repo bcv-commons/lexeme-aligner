@@ -10,5 +10,19 @@
     "enabled": true,
     "weight": 0.5,
     "min_ot_books": 39
+  },
+  "aramaic": {
+    "enabled": true,
+    "mode": "list",
+    "dir": "pipeline/vendor/aramaic-hebrew-equivalents/v0.1.1",
+    "repo": "bcv-commons/aramaic-hebrew-equivalents",
+    "revision": "ad941a926cc0c30fec02343069d0f82a34226e1a",
+    "version": "0.1.1",
+    "licence": "CC BY-SA 4.0",
+    "sha256": {
+      "data/lexemes.parquet": "03256d881cd4a3863e33e716f2838cfb9c0739ebad0638bc1b3688c079b657bd",
+      "data/words.parquet": "90f71ff81c4637fec8a3afe79efecce3c5b7b7732523fe3b587bbc1c87ce2b46"
+    },
+    "_doc": "Aramaic lexemes (DAN, EZR, JER 10:11, GEN 31:47) reach the bridge through their Hebrew equivalents (make-tanakh's dataset; mode `list` = the per-word candidate lists summed per lexeme, kept at >= 0.2 of the best). Measured 2026-11-14 (pipeline/work/aramaic-eq/run6.py; DAN+EZR as a thin OT, pool off, 3 paired runs): chain F1 on Aramaic verses eng +.030, spa +.015, hin +.023, arb +.021, 12 of 12 runs up, precision and recall both; Hebrew verses flat. Bridge reach on Aramaic content words 58% -> 97%. On by the owner's yes 2026-12-02; an edition aligned before keeps its links until it is re-run."
   }
 }

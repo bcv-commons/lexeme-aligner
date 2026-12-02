@@ -81,6 +81,8 @@ def test_view_and_fold(tmp_path):
     assert [(p["t_idx"], p["t_parts"], p["target"]) for p in got] == [
         ([1], [[1, 0]], "ובני"), ([2], [[2, 0], [2, 2]], "לבית"), ([3], [[3, None]], "ביתו")]
     assert got[2]["prior"] == "spanext_noun_before:3"                   # a span-extension prior's unit position becomes a token position
+    # the units as the aligner saw them stay with a link that went through a part (the `pairs` channel counts them)
+    assert [p.get("t_units") for p in got] == ["ו", "ל בית", None]
     assert stats["dropped"] == 1 and stats["gloss"] == 3                # a unit outside the verse is dropped, never guessed
 
 

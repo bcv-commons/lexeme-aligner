@@ -51,6 +51,7 @@ pipeline/vendor/bsb-add-books/
 pipeline/vendor/greek-nt-clause-layout/
 pipeline/vendor/hebrew-clause-layout/
 pipeline/vendor/language-analysis/
+pipeline/vendor/aramaic-hebrew-equivalents/
 # bcv-query word-parts (HF, CC BY 4.0): Greek + Hebrew source parts, pinned by tag + revision + sha256 in config/PROVENANCE.txt
 pipeline/vendor/word-parts/
 # copied-in spine.db / hbo.db — provided out-of-band, never committed
@@ -148,3 +149,7 @@ publish/alignment-conventions/[a-z]*/
 
 # split_detect.py's generated target splits (hold the editions' words: local only, never published); the pin is in config/target_parts.json
 pipeline/generated-splits/
+
+# family-internal tables read by lexeme_aligner.family_split.family_data (class shapes, reflex sets ... of a language family): what
+# was learned from grammars is used by the method and never republished - an out-of-band asset like the spines, never committed
+config/family-internal/

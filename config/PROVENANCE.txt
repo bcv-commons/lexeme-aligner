@@ -803,3 +803,10 @@ pipeline/vendor/grambank/sources.bib (2026-11-30): Grambank's reference list, cl
   (9e0f34194224204fa6a2058a2c12d43923e8715f), 3,043,696 bytes, sha256 b4891bea9f39d8ceda0c68d3d040d329e046e8b83aabffc3fe1142a362b36378.
   CC BY 4.0 (Skirgård et al. 2023, Grambank v1.0). Git-ignored. Read by pipeline/work/bantu-research/publish-drafts/build_facts.py for
   the per-language bibliography of the Bantu noun-class facts (owner's yes 2026-11-30 to publishing schema, cited facts, bibliography).
+
+pipeline/vendor/aramaic-hebrew-equivalents/v0.1.1/ (2026-12-02): bcv-commons/aramaic-hebrew-equivalents (HF dataset, make-tanakh), revision
+  ad941a926cc0c30fec02343069d0f82a34226e1a, version 0.1.1, CC BY-SA 4.0 (built from MACULA Hebrew CC BY 4.0, UBS dictionary senses CC BY-SA 4.0,
+  Strong's 1890 public domain, GLAUx CC BY-SA). SHA256SUMS checked; pins in config/nt_bridge.json `aramaic`
+  (data/lexemes.parquet 03256d881cd4…, data/words.parquet 90f71ff81c46…). Git-ignored. Read by nt_bridge.aramaic_keys: extra keys from an
+  Aramaic lexeme to Greek through its Hebrew equivalents, for the eflomal priors of an edition with a partial OT (owner's yes 2026-12-02;
+  A/B 2026-11-14, pipeline/work/aramaic-eq/). Our use: priors only, like the prior pack; no value or column of the dataset is in a published file.

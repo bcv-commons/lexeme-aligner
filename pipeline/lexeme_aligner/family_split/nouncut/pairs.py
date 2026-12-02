@@ -1,0 +1,164 @@
+"""Step A: singular / plural noun pairs from the source's number, and the prefix pairs that alternate.
+
+    main(base)   reads <base>.pkl.gz (prep's text), <base>.lang.json  -> <base>.pairs.json (and <base>.lang.json when prep left none)
+"""
+import collections
+import gzip
+import json
+import os
+import pickle
+import sys
+
+
+class _Null:
+    """a log that keeps nothing (the stages run on the halves of a text)"""
+    def write(self, s):
+        return len(s)
+
+    def flush(self):
+        pass
+
+
+NULL = _Null()
+
+
+def load(path):
+    with gzip.open(path, "rb") as f:
+        return pickle.load(f)
+
+
+def save(obj, path):
+    with gzip.open(path, "wb") as f:
+        pickle.dump(obj, f)
+
+
+def read_json(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+NUM = {"singular": "sg", "plural": "pl", "dual": "pl"}
+NOT_NOUNS = {"hbo:3605", "hbo:3606"}          # the source's "all": a quantifier, although the word-class list calls it a noun
+
+
+def noun_tokens(V):
+    """Per source noun occurrence: (lexeme, number, verse index, source idx, chosen target token idx)."""
+    assoc, freq = collections.Counter(), collections.Counter()
+    for v in V:
+        for t in v["tgt"]:
+            freq[t.lower()] += 1
+        for s in v["src"]:
+            if s["pos"] == "noun" and s["content"] and s["lex"] not in NOT_NOUNS:
+                for i in v["links"].get(s["i"], ()):
+                    assoc[s["lex"], v["tgt"][i].lower()] += 1
+    out = []
+    for vi, v in enumerate(V):
+        for s in v["src"]:
+            if s["pos"] != "noun" or not s["content"] or s["num"] not in NUM or s["lex"] in NOT_NOUNS:
+                continue
+            ls = v["links"].get(s["i"], ())
+            if not ls:
+                continue
+            best = max(ls, key=lambda i: assoc[s["lex"], v["tgt"][i].lower()] ** 2 / freq[v["tgt"][i].lower()])
+            out.append((s["lex"], NUM[s["num"]], vi, s["i"], best))
+    return out, freq
+
+
+def common_suffix(a, b):
+    n = 0
+    while n < min(len(a), len(b)) and a[-1 - n] == b[-1 - n]:
+        n += 1
+    return n
+
+
+def lexeme_pairs(V, toks, min_n=3, max_pre=3):
+    by = collections.defaultdict(lambda: {"sg": collections.Counter(), "pl": collections.Counter()})
+    for lex, num, vi, si, ti in toks:
+        by[lex][num][V[vi]["tgt"][ti].lower()] += 1
+    pairs = []
+    for lex, d in by.items():
+        ns, np_ = sum(d["sg"].values()), sum(d["pl"].values())
+        if ns < min_n or np_ < min_n:
+            continue
+        best = None
+        for s, cs in d["sg"].most_common(4):
+            for p, cp in d["pl"].most_common(4):
+                if s == p or cs < 2 or cp < 2:
+                    continue
+                if cs / ns <= d["pl"][s] / np_ or cp / np_ <= d["sg"][p] / ns:      # each form typical of its own number
+                    continue
+                k = common_suffix(s, p)
+                if k < 2 or len(s) - k > max_pre or len(p) - k > max_pre:
+                    continue
+                score = (cs / ns) * (cp / np_)
+                if not best or score > best[0]:
+                    best = (score, s, p, k, cs, cp)
+        if best:
+            pairs.append({"lex": lex, "sg": best[1], "pl": best[2], "k": best[3], "n_sg": best[4], "n_pl": best[5], "score": round(best[0], 3)})
+    return pairs, by
+
+
+def regularise(pairs, share=0.85, min_members=4):
+    """Prefix pair by the longest common ending; then move the cut right while (nearly) all members share the next letter."""
+    for p in pairs:
+        p["a"], p["b"], p["stem"] = p["sg"][:len(p["sg"]) - p["k"]], p["pl"][:len(p["pl"]) - p["k"]], p["sg"][len(p["sg"]) - p["k"]:]
+    changed = True
+    while changed:
+        changed = False
+        groups = collections.defaultdict(list)
+        for p in pairs:
+            groups[p["a"], p["b"]].append(p)
+        for (a, b), ms in groups.items():
+            if len(ms) < min_members:
+                continue
+            first = collections.Counter(m["stem"][:1] for m in ms)
+            c, n = first.most_common(1)[0]
+            if c and n / len(ms) >= share and all(len(m["stem"]) > 2 for m in ms if m["stem"][:1] == c):
+                for m in ms:
+                    if m["stem"][:1] == c:
+                        m["a"], m["b"], m["stem"] = m["a"] + c, m["b"] + c, m["stem"][1:]
+                changed = True
+    return pairs
+
+
+VOWELS = set("aeiouáéíóúàèìòùâêîôûãẽĩõũɛɔəɪʊ")
+
+
+def find_pairs(V, toks, vowel_first=None):
+    """Pairs with prefixes up to 5 letters; kept that way only when the language's prefixes start with a vowel (an augment before the
+    class prefix: u-mu-, a-ba-), else redone with the short limit that keeps chance pairs out."""
+    out = None
+    for max_pre in ((5, 3) if vowel_first is None else (5,) if vowel_first else (3,)):
+        pairs, by = lexeme_pairs(V, toks, max_pre=max_pre)
+        seen, uniq = set(), []
+        for p in sorted(pairs, key=lambda p: -p["score"]):      # one row per written pair (several source words may share it)
+            if (p["sg"], p["pl"]) not in seen:
+                seen.add((p["sg"], p["pl"]))
+                uniq.append(p)
+        pairs = regularise(uniq)
+        types = collections.Counter((p["a"], p["b"]) for p in pairs)
+        solid = [p for p in pairs if types[p["a"], p["b"]] >= 3]
+        vowel = sum(1 for p in solid if p["a"][:1] in VOWELS and p["b"][:1] in VOWELS) / max(len(solid), 1)
+        out = (pairs, by, vowel >= 0.5 if vowel_first is None else vowel_first)
+        if vowel >= 0.5:
+            break
+    return out
+
+
+def main(base, log=None):
+    log = log or sys.stdout
+    V = load(base + ".pkl.gz")
+    toks, freq = noun_tokens(V)
+    lang_path = base + ".lang.json"
+    known = read_json(lang_path) if os.path.exists(lang_path) else {}
+    pairs, by, augment = find_pairs(V, toks, known.get("augment") if known.get("by") == "prep" else None)
+    types = collections.Counter((p["a"], p["b"]) for p in pairs)
+    print(len(toks), "noun tokens;", len(by), "noun lexemes;", len(pairs), "with a singular / plural pair; augment language:", augment, file=log)
+    for (a, b), n in types.most_common(30):
+        ex = [f"{p['sg']}/{p['pl']}" for p in pairs if (p["a"], p["b"]) == (a, b)][:5]
+        print(f"  {a or '-':4} / {b or '-':4} {n:4}  {', '.join(ex)}", file=log)
+    print("  other pair types:", sum(1 for n in types.values() if n < 3), "with fewer than 3 nouns", file=log)
+    with open(base + ".pairs.json", "w", encoding="utf-8") as f:
+        json.dump(pairs, f, ensure_ascii=False, indent=0)
+    if known.get("by") != "prep":
+        with open(lang_path, "w", encoding="utf-8") as f:
+            json.dump({"augment": augment}, f)

@@ -124,7 +124,7 @@ unit ids: the book names and verse keys are the same in both folders, so nothing
 _index/<BOOK>_parts.json                  per verse: units [part id, kind, text, token] and tokens [key, lexeme, content, carrier]
 _index/_source.json                       format, the word-parts pin, the parts spine's content pin
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.json        ["srcOrd:span srcOrd:span ...", ...]  one string per index verse, index order
-<iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.meta.json   per entry: method, conf, contested, bonus, rule, rend, parts[, runs]
+<iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.meta.json   per entry: method, conf, contested, bonus, rule, rend, parts[, pairs][, runs]
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.extra.json  the residual layer (links for units the main array leaves out)
 <iso[0]>/<iso>/<edition>/_fingerprints.txt        book and chapter text fingerprints of the aligned text
 <iso[0]>/<iso>/<edition>+llm+<name>/...           an LLM-checked layer, same shape; `srcOrd:_` = checked, renders nothing
@@ -153,6 +153,12 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   = the whole token). Only entries with a part link are listed; an empty string = none in that verse. The edition's `parts` entry in
   `manifest.json` names the split the part numbers refer to (dataset, revision, file, sha256, or a segmenter bundle + numbering rule).
   Editions without a `parts` entry are aligned on whole target words.
+- **Meta `pairs`** (from the next update of each edition; an edition built before 2026-12-02 has none): one integer per linked
+  entry, space-separated, in the entries' order (dense, like `rend`): how many linked entries of this edition join the same source
+  lexeme to the same target. The target is the linked parts' own letters where the entry is linked through word parts, and
+  otherwise the rendering as `rend` defines it. `0` = withheld, as in `rend`. It is a trust signal the reader thresholds: on four
+  Bantu editions checked against an independently produced reference alignment (make-tanakh-research, 2026-12-02), a pair linked once was right about
+  half the time, a pair linked twenty times or more about nine times in ten.
 - **Meta `method` `w`** (from the next update of each edition): a function unit placed by the function-word window rule, a free pass
   after the statistical chain (lexeme-aligner `function_rule.py`, after a rule proposed by bible-song-builder). Between the links of
   the content words around it, the rule takes the unlinked target words this edition's links use most for that source word, when

@@ -42,3 +42,42 @@ def test_apply_only_existing_entries_and_clear_verdicts(tmp_path):
     (out / sc.RESULT).write_text(json.dumps(res | {"edition": "other"}), encoding="utf-8")
     with pytest.raises(SystemExit):
         sc.apply(Namespace(out=out, config=cfg))
+
+
+def test_the_evidence_rule_is_the_bantu_rule_and_never_says_words():
+    assert sc.rule_for("bantu") == "split-evidence" and sc.rule_for("tng") == "content-stability" and sc.rule_for(None) == "content-stability"
+    assert sc.CHAIN_OF["parts"] is True and sc.CHAIN_OF["parts, thin"] is True and "split needs work" not in sc.CHAIN_OF
+
+
+def test_split_types_takes_each_word_types_most_frequent_division(tmp_path):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    rows = []
+
+    def tok(v, i, word, parts):
+        rows.extend({"book": "MRK", "chapter": 1, "verse": v, "i": i, "part": n, "text": t, "word": word} for n, t in enumerate(parts))
+    tok(1, 0, "Tamiluga", ["Ta", "mi", "lug", "a"])
+    tok(2, 0, "tamiluga", ["ta", "mi", "lug", "a"])
+    tok(3, 0, "tamiluga", ["tami", "luga"])
+    tok(1, 1, "pó", ["pó"])
+    tok(1, 2, "zu-lug", ["zu", "lug"])                    # the parts do not rebuild the word: left out
+    pq.write_table(pa.Table.from_pylist(rows), tmp_path / "words.parquet")
+    assert sc.split_types(tmp_path / "words.parquet") == {"tamiluga": ["ta", "mi", "lug", "a"], "po": ["po"]}
+
+
+def test_apply_with_the_evidence_rule(tmp_path):
+    cfg = tmp_path / "target_parts.json"
+    cfg.write_text(json.dumps({"x_ed": {"format": "bcv-split", "chain": False}}), encoding="utf-8")
+    out = tmp_path / "check"
+    out.mkdir()
+    res = {"edition": "x_ed", "checked": "2026-12-01", "verdict": "parts, thin", "delta": {}, "figures": {}, "books": "MRK", "runs": 2,
+           "rule": "split-evidence", "thresholds": {"rule": sc.EVIDENCE_RULE}, "evidence": {"why": ["verb_divided 0.70 < 0.8"]},
+           "content_stability": {"verdict": "words", "thresholds": sc.THRESHOLDS}}
+    (out / sc.RESULT).write_text(json.dumps(res), encoding="utf-8")
+    sc.apply(Namespace(out=out, config=cfg))
+    e = json.loads(cfg.read_text(encoding="utf-8"))["x_ed"]
+    assert e["chain"] is True and e["split_check"]["rule"] == "split-evidence" and e["split_check"]["content_stability"]["verdict"] == "words"
+    (out / sc.RESULT).write_text(json.dumps(res | {"verdict": "split needs work"}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="not applied"):
+        sc.apply(Namespace(out=out, config=cfg))
+    assert json.loads(cfg.read_text(encoding="utf-8"))["x_ed"]["chain"] is True          # the entry stays as it was

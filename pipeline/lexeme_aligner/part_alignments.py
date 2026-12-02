@@ -5,7 +5,10 @@ Format: internal-docs/part-alignments-format-draft-2026-11-22.md (owner 2026-11-
     _index/<BOOK>_parts.json                {"BOOK C:V": ["<part id>[+<part id>]", ...]}   every source unit, text order; once per book
     _index/_source.json                     format, the word-parts pin, the parts spine's content pin
     <i>/<iso>/<edition>/<BOOK>_<fp8>.json   ["srcOrd:span ...", ...]  one string per index verse, in index order
-    <i>/<iso>/<edition>/<BOOK>_<fp8>.meta.json   compact's channels (method, conf, contested, rule; parts = target parts)
+    <i>/<iso>/<edition>/<BOOK>_<fp8>.meta.json   compact's channels (method, conf, contested, rule; parts = target parts);
+                                                 `pairs` (since 2026-12-02; an edition built before has none) = per aligned entry,
+                                                 how many entries of the edition link the same lexeme to the same target
+                                                 (the linked parts' letters, else the rendering as in `rend`)
     <i>/<iso>/<edition>+llm+<name>/...      the same for an LLM (Jev) layer; `srcOrd:_` = checked, no rendering (Jev: none)
     manifest.json
 
@@ -28,7 +31,7 @@ import sys
 from pathlib import Path
 
 FORMAT = "part-alignments/0.1"
-CHANNELS = ("method", "conf", "contested", "bonus", "rule", "rend", "parts", "fn")   # compact_align.SIDECAR_CHANNELS + FN_CHANNEL, per unit
+CHANNELS = ("method", "conf", "contested", "bonus", "rule", "rend", "pairs", "parts", "fn")   # compact_align.SIDECAR_CHANNELS + pairs + fn
 SPARSE_IF_USED = ("parts", "fn")                 # written only when a book uses them
 NONE = "_"
 
@@ -187,7 +190,9 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
         extra = [layer.get(r, "") for r in refs]
         if any(extra):
             (edir / f"{book}_{digest}.extra.json").write_text(json.dumps(extra, ensure_ascii=False) + "\n", encoding="utf-8")
-        meta = {c: [side[c].get(r, "") for r in refs] for c in CHANNELS if not (c == "rend" and takedown.rend_scope(tag) == "none")}
+        meta = {c: [side[c].get(r, "") for r in refs] for c in CHANNELS
+                if not (c in ("rend", "pairs") and takedown.rend_scope(tag) == "none")       # `pairs` follows `rend`'s takedown scope
+                and not (c == "pairs" and llm_cell)}          # a layer is built a book at a time: no edition-wide count
         meta = {c: v for c, v in meta.items() if c not in SPARSE_IF_USED or any(v)}   # every channel; `parts` / `fn` only when used
         if any(any(v) for v in meta.values()):
             (edir / f"{book}_{digest}.meta.json").write_text(json.dumps(meta, ensure_ascii=False) + "\n", encoding="utf-8")

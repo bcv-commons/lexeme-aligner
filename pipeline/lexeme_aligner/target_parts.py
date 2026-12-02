@@ -212,7 +212,7 @@ def fold(tag: str, view_out: Path, out: Path, view_dir: Path, usj_dir: Path, met
          "gapfill", "residual", "fnrule"), trefs: dict | None = None) -> collections.Counter:
     """Map every align_<method>_<tag>_<BOOK>.jsonl(.gz) a parts-view run wrote into `view_out` back to the edition's real tokens,
     written to `out` under the same names: `t_idx` = the tokens the units belong to, `t_parts` = [[token, part], ...] (part None =
-    whole word), `target` re-rendered from the real tokens, a span-extension prior's target position (`spanext_x:<n>`) mapped too.
+    whole word), `t_units` = the linked units' own letters where a part is among them, `target` re-rendered from the real tokens, a span-extension prior's target position (`spanext_x:<n>`) mapped too.
     Every existing align_<method>_<tag>_* file of these methods in `out` (either spelling) is removed first: a book a method wrote
     nothing for in the view must not keep an older whole-word file beside the folded ones (align_files.unlink_stale_gz)."""
     import gzip
@@ -257,8 +257,11 @@ def fold(tag: str, view_out: Path, out: Path, view_dir: Path, usj_dir: Path, met
                                 stats["dropped"] += 1
                                 continue
                             units = [tuple(umap[u]) for u in p["t_idx"]]
+                            through_part = any(pt is not None for _t, pt in units)
                             p = dict(p, t_idx=sorted({t for t, _ in units}),
                                      t_parts=sorted([t, pt] for t, pt in units),
+                                     # the units as the aligner saw them (the parts' letters): what `pairs` counts (part_alignments)
+                                     **({"t_units": p["target"]} if through_part and isinstance(p.get("target"), str) else {}),
                                      target=" ".join(toks[t] for t in sorted({t for t, _ in units})))
                             if isinstance(p.get("prior"), str) and p["prior"].startswith("spanext") and (mm := _PRIOR_POS.search(p["prior"])):
                                 u = int(mm.group(1))

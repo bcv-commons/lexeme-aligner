@@ -26,6 +26,31 @@ def load_config(path: Path = CONFIG) -> dict:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"enabled": False}
 
 
+def aramaic_setting(cfg: dict, env=None) -> tuple[str, Path] | None:
+    """(mode, folder) of the Aramaic-Hebrew equivalents used as extra bridge keys, or None. config `aramaic` {enabled, mode, dir,
+    sha256}; ALIGNER_NT_BRIDGE_ARAMAIC = cognate | list | off and _ARAMAIC_DIR override it (experiments). A configured folder that is
+    missing, or whose files are not the pinned ones, stops the run: the same edition must not align differently on two machines."""
+    import os
+    env = os.environ if env is None else env
+    mode, d = env.get("ALIGNER_NT_BRIDGE_ARAMAIC"), env.get("ALIGNER_NT_BRIDGE_ARAMAIC_DIR")
+    if mode == "off":
+        return None
+    if mode:
+        return mode, Path(d)
+    a = cfg.get("aramaic") or {}
+    if not a.get("enabled"):
+        return None
+    folder = Path(d) if d else _REPO_ROOT / a["dir"]
+    for rel, want in (a.get("sha256") or {}).items():
+        fp = folder / rel
+        if not fp.exists():
+            raise SystemExit(f"[nt_bridge] {fp} is missing (config/nt_bridge.json `aramaic`; see config/PROVENANCE.txt)")
+        import hashlib
+        if hashlib.sha256(fp.read_bytes()).hexdigest() != want:
+            raise SystemExit(f"[nt_bridge] {fp} is not the file config/nt_bridge.json pins")
+    return a.get("mode", "list"), folder
+
+
 def usj_books(usj_dir: str | Path) -> set[str]:
     """Book codes present in an ingested USJ folder (files `NN-BOOK.json`)."""
     return {f.stem[3:] for f in Path(usj_dir).glob("*.json")}
@@ -89,7 +114,7 @@ def _lexeme_num(lx: str | None) -> int | None:
 
 
 def aramaic_keys(mode: str, data_dir: Path, hebrew_lexemes) -> dict[int, list[tuple[str, float]]]:
-    """Experiment (ALIGNER_NT_BRIDGE_ARAMAIC=cognate|list, _DIR = a download of bcv-commons/aramaic-hebrew-equivalents): an Aramaic
+    """(aramaic_setting: config `aramaic`, or ALIGNER_NT_BRIDGE_ARAMAIC=cognate|list, _DIR = a download of bcv-commons/aramaic-hebrew-equivalents): an Aramaic
     lexeme's number -> [(Hebrew lexeme, weight)], extra keys into the bridge. `cognate`: the `lexemes` table's cognate (basis strongs or
     consonants), weight 1. `list`: the `words` lists summed per Aramaic lexeme (the priors are per type): each word's candidate scores
     over its best, averaged over the lexeme's words, kept at >= 0.2 of the best."""
@@ -266,8 +291,8 @@ def build_priors(recs, tag: str, out_dir: Path, cfg: dict | None = None) -> list
                         best[(t.strong, w)] = max(best.get((t.strong, w), 0), pw * k / tot)
         if os.environ.get("ALIGNER_NT_BRIDGE_POOL_ONLY"):
             return [(s, w, v * scale) for (s, w), v in best.items()]
-    ar_mode = os.environ.get("ALIGNER_NT_BRIDGE_ARAMAIC")
-    ar = aramaic_keys(ar_mode, Path(os.environ["ALIGNER_NT_BRIDGE_ARAMAIC_DIR"]), br) if ar_mode else {}
+    ar_set = aramaic_setting(cfg)                         # on by config since 2026-12-02 (owner's yes), `list` mode
+    ar = aramaic_keys(ar_set[0], ar_set[1], br) if ar_set else {}
     for r in recs:
         for t in r.heb:
             if not (t.is_content and t.strong):

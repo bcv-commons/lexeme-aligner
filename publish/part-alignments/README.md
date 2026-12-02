@@ -102,7 +102,8 @@ Most editions link their New Testament to the Greek text. An edition whose id ca
 (`swh-hm_ulb`; `m` = by word parts) links it to a Hebrew New Testament instead: Salkinson-Ginsburg (`heb_scg`), as analysed in
 [`bcv-commons/hebrew-nt-source`](https://huggingface.co/datasets/bcv-commons/hebrew-nt-source) (CC BY 4.0). The same translation can
 have both: `swh_ulb` (Greek) and `swh-hm_ulb` (Hebrew) are two editions of one text. Editions so far: `swh-hm_ulb`
-(Swahili), `zin-hm_wbt` (Zinza).
+(Swahili), `lug-hm_bib` (Ganda), `zin-hm_wbt` (Zinza). The Swahili and Ganda ones link the stems of divided words only (their `parts`
+pin has `link` = `stems`), as their Greek-sourced editions do.
 
 Such an edition has its own source index, because its units are Hebrew parts, not Greek ones:
 

@@ -172,6 +172,12 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   otherwise the rendering as `rend` defines it. `0` = withheld, as in `rend`. It is a trust signal the reader thresholds: on four
   Bantu editions checked against an independently produced reference alignment (make-tanakh-research, 2026-12-02), a pair linked once was right about
   half the time, a pair linked twenty times or more about nine times in ten.
+- **Meta `runs`** (only in an edition whose manifest entry has `runs` = N, N > 1): the statistical aligner samples, so two runs on the
+  same text differ; such an edition was run N times. The links are those of run 1; `runs` has one digit per linked entry (dense,
+  like `conf`): in how many of the N runs (run 1 included, so 1..N) the IDENTICAL entry stands, same source unit and the same
+  whole target span. It is not counted per target word: `7:4-5` in run 1 and `7:4` in run 2 count as different. In the first two
+  editions built so (`swh-hm_ulb`, `lug-hm_bib`, three runs): 76 % and 67 % of the entries stand in all three runs, 12 % and 16 %
+  in run 1 alone. An edition without `runs` in its entry is one run.
 - **Meta `method` `w`** (from the next update of each edition): a function unit placed by the function-word window rule, a free pass
   after the statistical chain (lexeme-aligner `function_rule.py`, after a rule proposed by bible-song-builder). Between the links of
   the content words around it, the rule takes the unlinked target words this edition's links use most for that source word, when

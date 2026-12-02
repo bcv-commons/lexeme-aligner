@@ -80,3 +80,28 @@ def test_load_rend_stopwords_reads_the_published_list_and_hashes_it(tmp_path):
     import hashlib
     assert sha == hashlib.sha256((tmp_path / "zz.txt").read_bytes()).hexdigest()
     assert ca.load_rend_stopwords("nolist", tmp_path) == (frozenset(), None)        # no list: nothing is dropped
+
+
+def test_part_alignments_entry_carries_the_verse_numbering_and_writes_the_map(tmp_path, monkeypatch):
+    import lexeme_aligner.part_alignments as pa
+
+    class Heb:
+        def chapters(self, b):
+            return [3] if b == "PSA" else []
+
+        def verses(self, b, ch):
+            return [1, 2]
+    monkeypatch.setattr(vf, "edition_scheme", lambda tag, usj: "eng")
+    monkeypatch.setattr(vf, "edition_nt_variants", lambda tag, usj: ("REV12-17",))
+    monkeypatch.setattr(vf, "edition_ot_variants", lambda tag, usj: None)
+    monkeypatch.setattr(pa, "index_folder", lambda spine_db: "_index")
+    got = pa.verse_numbering("xxx_one", tmp_path / "usj", tmp_path, tmp_path / "spine.db", heb=Heb())
+    assert got == {"versification": "eng", "versification_nt": ["REV12-17"], "verse_map": "_versification_eng+REV12-17.json"}
+    assert set(got) <= set(pa.NUMBERING_KEYS)
+    doc = json.loads((tmp_path / "_index" / got["verse_map"]).read_text(encoding="utf-8"))
+    assert doc["map"]["PSA 3:2"] == "PSA 3:1"
+    # another NT source: the keys are the Greek NT's, the same map serves; a file that is there is never rewritten from that spine
+    monkeypatch.setattr(pa, "index_folder", lambda spine_db: "_index-heb_scg")
+    (tmp_path / "_index" / got["verse_map"]).write_text("kept", encoding="utf-8")
+    assert pa.verse_numbering("xxx_one", tmp_path / "usj", tmp_path, tmp_path / "spine.db", heb=Heb()) == got
+    assert (tmp_path / "_index" / got["verse_map"]).read_text(encoding="utf-8") == "kept"

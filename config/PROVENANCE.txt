@@ -810,3 +810,16 @@ pipeline/vendor/aramaic-hebrew-equivalents/v0.1.1/ (2026-12-02): bcv-commons/ara
   (data/lexemes.parquet 03256d881cd4…, data/words.parquet 90f71ff81c46…). Git-ignored. Read by nt_bridge.aramaic_keys: extra keys from an
   Aramaic lexeme to Greek through its Hebrew equivalents, for the eflomal priors of an edition with a partial OT (owner's yes 2026-12-02;
   A/B 2026-11-14, pipeline/work/aramaic-eq/). Our use: priors only, like the prior pack; no value or column of the dataset is in a published file.
+
+pipeline/vendor/hebrew-nt-source/v0.3/heb_scg/split.parquet (2026-12-02): bcv-commons/hebrew-nt-source (bcv-query), tag v0.3, revision
+  509a40af578a471e8e1d624d0ff6379b2ac099e9, CC BY 4.0; sha256 90c9ab7de6ac3c6ac3f2df1b781b98617076ee98137e1a2346fce6368da75e68. Git-ignored.
+  The mended Salkinson table's level-1 parts in the bcv-split shape with token, lemma, source (added at our request; v0.2
+  2a8ef2a5288a had the file without them). Pinned in config/target_parts.json `heb_scg`: the target parts of the heb_scg edition.
+  Checked equal to our own export of v0.1's parts.parquet through target_parts.load_parts (58,067 divided words, 0 differ).
+
+pipeline/vendor/hebrew-nt-pieces-model/v0.3/ (2026-12-02): bcv-commons/hebrew-nt-pieces-model (bcv-query), tag v0.3, revision
+  5dc0720c1b325c698ebf3d66be7ec58c5129ea85, CC BY 4.0; SHA256SUMS all OK (piece_rule.parquet 578482e93bea0ac7…,
+  rule_links/heb_scg/rule_links.parquet 2376dd41ecff6f5c…). Git-ignored. Applied to the published paid Salkinson layer
+  (publish/part-alignments/h/heb/heb_scg+llm+jev-v4) by pipeline/work/heb-scg-carryover/apply_pieces_v03.py: the piece rule's 990
+  Salkinson rows on hebrew-nt-source ids (872 entries changed, 69 dropped) and the 106 rule links of GAL 4:27-31; named in the
+  edition's manifest entry `links_from`. Its tables/heb_scg/words.parquet is the level-2 cut the layer's `parts` numbers count.

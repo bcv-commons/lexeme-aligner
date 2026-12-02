@@ -55,6 +55,17 @@ f/fra/fra_lsg/MRK_<fp8>.json   [..., "0:0 2:1-2 3:3 4:3-4 5:5 6:6 7:6 8:7 9:8 10
 `0:0` = unit 0 (Ἀρχ) links target word 0 (*Commencement*); `4:3-4` = unit 4 (the ending ου) links words 3-4 (*Évangile de*).
 Target positions count the verse's words as `bcv_tokenize.py` / `tokenize.js` (in this repo) cut them: `l’Évangile` is two words.
 
+**Which verse of the translation?** The keys are the source text's verse numbers (Hebrew numbering in the Old Testament). A
+translation often numbers differently: a Psalm's superscription is no verse of its own, a chapter breaks one verse later. The
+edition's manifest entry says how: `versification` (a [bcv-commons/bibles](https://huggingface.co/datasets/bcv-commons/bibles)
+scheme code: eng, org, orgw, catm, lxx, vul, rso), `versification_nt` and `versification_ot` (the variants this edition has, by their
+names in bibles' `nt-variants.json` / `ot-variants.json`; `versification_ot` only where it has one) and `verse_map`, the file to
+read: `_index/_versification_<scheme>[+<variant>...].json`. Its `map` holds every key whose verse has another number in the edition:
+`"PSA 3:2": "PSA 3:1"` = the units of key PSA 3:2 link words of the edition's PSA 3:1; `"PSA 3:1": "PSA 3:title"` = the edition
+leaves that verse unnumbered (a superscription), so it has no words to link. A key that is not in the map has the same number in
+the edition. Without the map the positions of such a verse are read against the wrong verse. (Entries published before 2026-12-02
+lacked these keys; they are the same keys and files as compact-alignments'.)
+
 ## Where the files live: three repos, one path scheme
 
 As compact-alignments did, the dataset is split so no repo passes Hugging Face's recommended 100,000 files:
@@ -114,7 +125,7 @@ unit ids: the book names and verse keys are the same in both folders, so nothing
   verse differently, his verses stand under the Greek verse they render (`verse_keys.tsv`); the unit ids keep his own numbers. The
   15 verses the Greek text of `_index` lacks (Textus Receptus verses such as MAT 17:21) keep their own key.
 - **Target positions** count the words of ONE verse of the translation: the verse paired with the key, exactly as for a Greek-sourced
-  edition. Two keys hold two Hebrew verses that most translations also number as two (2CO 13:12 and ACT 19:40): only the first is
+  edition. The edition's `verse_map` (in `_index/`) applies in the same way, since the keys are the Greek verse numbers. Two keys hold two Hebrew verses that most translations also number as two (2CO 13:12 and ACT 19:40): only the first is
   paired, so the units of the second Hebrew verse have no target words there.
 - Such an edition holds the 27 NT books only. The Old Testament of the same translation is in its regular edition.
 
@@ -123,6 +134,7 @@ unit ids: the book names and verse keys are the same in both folders, so nothing
 ```
 _index/<BOOK>_parts.json                  per verse: units [part id, kind, text, token] and tokens [key, lexeme, content, carrier]
 _index/_source.json                       format, the word-parts pin, the parts spine's content pin
+_index/_versification_<scheme>[+...].json  key -> the edition's verse, where the numbers differ (manifest entry `verse_map`)
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.json        ["srcOrd:span srcOrd:span ...", ...]  one string per index verse, index order
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.meta.json   per entry: method, conf, contested, bonus, rule, rend, parts[, pairs][, runs]
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.extra.json  the residual layer (links for units the main array leaves out)

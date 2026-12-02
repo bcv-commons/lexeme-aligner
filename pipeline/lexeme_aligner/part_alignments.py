@@ -279,6 +279,26 @@ def write_companions(dest: Path) -> list[str]:
     return done
 
 
+NUMBERING_KEYS = ("versification", "versification_nt", "versification_ot", "verse_map")
+
+
+def verse_numbering(tag: str, usj_dir: Path, dest: Path, spine_db: Path, heb=None) -> dict:
+    """The manifest keys that say which verse of the edition stands under a key, with compact-alignments' names and meaning:
+    `versification` (a bcv-commons/bibles scheme code), `versification_nt` / `versification_ot` (the variants this edition has; the
+    latter only when it has one) and `verse_map`, the file under `_index/` that maps every key whose edition verse has another number
+    (compact_align.write_verse_map: the same file, name and content). An edition aligned against another NT source has the Greek NT's
+    verse numbers as keys, so the same map serves it: its file stands in `_index/` too and is never rewritten from that source's spine."""
+    from lexeme_aligner.compact_align import write_verse_map
+    from lexeme_aligner.hebrew_source import HebrewSource
+    from lexeme_aligner.versification import edition_nt_variants, edition_ot_variants, edition_scheme, verse_map_name
+    scheme = edition_scheme(tag, str(usj_dir))
+    nt, ot = edition_nt_variants(tag, str(usj_dir)) or (), edition_ot_variants(tag, str(usj_dir)) or ()
+    name = verse_map_name(scheme, nt, ot)
+    if index_folder(spine_db) == "_index" or not (dest / "_index" / name).exists():
+        write_verse_map(heb or HebrewSource(spine_db=spine_db), scheme, dest / "_index", nt, ot)
+    return {"versification": scheme, "versification_nt": list(nt), **({"versification_ot": sorted(ot)} if ot else {}), "verse_map": name}
+
+
 def update_manifest(dest: Path, iso: str, edition: str, entry: dict, spine_db: Path) -> None:
     from lexeme_aligner.manifest_io import update_json
     from lexeme_aligner.usj_source import TOKENIZER_VERSION
@@ -335,7 +355,8 @@ def main(argv=None) -> int:
         for b in books:                                   # one cell per book
             files.update(write_edition(a.iso, a.publish_iso, a.usj_dir, a.out_dir, a.dest, [b], lid, [f"llm:{a.llm_cell.format(BOOK=b)}"],
                                        SPINE_DB, llm_cell=a.llm_cell))
-        entry = {"tag": a.iso, "source": "llm", "name": a.llm_name, "cell": a.llm_cell, "books": files}
+        entry = {"tag": a.iso, "source": "llm", "name": a.llm_name, "cell": a.llm_cell, "books": files,
+                 **verse_numbering(a.iso, a.usj_dir, a.dest, SPINE_DB)}
         if a.entry_extra:
             entry.update(json.loads(a.entry_extra.read_text(encoding="utf-8")))
         update_manifest(a.dest, a.publish_iso, lid, entry, SPINE_DB)
@@ -351,7 +372,8 @@ def main(argv=None) -> int:
         used = _has_parts_channel({b: edir / f for b, f in files.items()})     # a config entry alone is not a parts run (align-text, words)
         nts = spine_nt_source(SPINE_DB)
         entry = {"tag": a.iso, "methods": methods, "books": files, "source": sources.get(a.iso, {}),   # the text's licence pointer
-                 **({"parts": pin} if pin and used else {}), **({"nt_source": nts} if nts else {})}
+                 **({"parts": pin} if pin and used else {}), **({"nt_source": nts} if nts else {}),
+                 **verse_numbering(a.iso, a.usj_dir, a.dest, SPINE_DB)}
         if a.entry_extra:                                 # align-text --split: the split's pin (not in config/target_parts.json)
             entry.update(json.loads(a.entry_extra.read_text(encoding="utf-8")))
         update_manifest(a.dest, a.publish_iso, edition, entry, SPINE_DB)

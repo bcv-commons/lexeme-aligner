@@ -315,3 +315,24 @@ def test_preflight_checks_an_edition_only_part_alignments_has(tmp_path):
     assert ps.parts_problems("swh", comp, ok, root) == []
     short = {"languages": {"swh": {"editions": {"swh-h_x": {"books": ["MRK", "LUK"], "index": "_index-heb_scg"}}}}}
     assert any("LUK" in w for w in ps.parts_problems("swh", comp, short, root))
+
+
+def test_carry_entry_keys_adds_the_numbering_to_the_same_build_only():
+    local = {"languages": {
+        "aaa": {"editions": {"aaa_x": {"tag": "aaa_x", "books": {"GEN": "GEN_1.json"}, "versification": "eng", "verse_map": "_versification_eng.json"}}},
+        "bbb": {"editions": {"bbb_x": {"tag": "bbb_x", "books": {"GEN": "GEN_NEW.json"}, "versification": "org", "verse_map": "_versification_org.json"}}},
+        "ccc": {"editions": {"ccc_x": {"tag": "ccc_x", "books": {"GEN": "GEN_3.json"}, "versification": "eng", "verse_map": "_versification_eng.json"}}},
+        "ddd": {"editions": {"ddd_x": {"tag": "ddd_x", "books": {}, "versification": "eng", "verse_map": "_versification_eng.json"}}}}}
+    merged = {"languages": {
+        "aaa": {"editions": {"aaa_x": {"tag": "aaa_x", "books": {"GEN": "GEN_1.json"}, "methods": ["m"]}}},        # the same build: carried
+        "bbb": {"editions": {"bbb_x": {"tag": "bbb_x", "books": {"GEN": "GEN_OLD.json"}}}},                        # another build: left
+        "ccc": {"editions": {"ccc_x": {"tag": "ccc_x", "books": {"GEN": "GEN_3.json"}, "versification": "vul"}}},  # another value: left
+        "ddd": {"editions": {"ddd_x": {"tag": "ddd_x", "books": {}}}},                                             # in this publish: not ours
+        "eee": {"editions": {"eee_x": {"tag": "eee_x", "books": {}}}}}}                                            # not local: untouched
+    got = ps.carry_entry_keys(merged, local, ["ddd"])
+    assert got["carried"] == 1 and set(got["left"]) == {"bbb/bbb_x", "ccc/ccc_x"}
+    assert merged["languages"]["aaa"]["editions"]["aaa_x"] == {"tag": "aaa_x", "books": {"GEN": "GEN_1.json"}, "methods": ["m"],
+                                                                "versification": "eng", "verse_map": "_versification_eng.json"}
+    assert "versification" not in merged["languages"]["bbb"]["editions"]["bbb_x"] and "versification" not in merged["languages"]["ddd"]["editions"]["ddd_x"]
+    assert merged["languages"]["ccc"]["editions"]["ccc_x"]["versification"] == "vul"
+    assert ps.carry_entry_keys(merged, local, ["ddd"])["carried"] == 0                    # a second pass changes nothing

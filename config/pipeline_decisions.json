@@ -6027,7 +6027,6 @@
   "articles": {
    "direction": "before",
    "pos": [
-    "name",
     "noun"
    ],
    "source": "grambank:GB020,GB022",
@@ -6036,7 +6035,6 @@
   "case_marking": {
    "direction": "before",
    "pos": [
-    "name",
     "noun"
    ],
    "source": "grambank:GB074",
@@ -7063,6 +7061,22 @@
   }
  },
  "kne": {
+  "articles": {
+   "direction": "before",
+   "pos": [
+    "name"
+   ],
+   "source": "grambank:GB020,GB021,GB022",
+   "value": true
+  },
+  "case_marking": {
+   "direction": "before",
+   "pos": [
+    "name"
+   ],
+   "source": "grambank:GB070,GB072,GB074",
+   "value": true
+  },
   "nt_bridge": {
    "editions": [
     "knepkf"
@@ -8215,6 +8229,30 @@
   }
  },
  "lug": {
+  "articles": {
+   "direction": "after",
+   "pos": [
+    "name"
+   ],
+   "source": "grambank:GB020,GB023",
+   "value": true
+  },
+  "case_marking": {
+   "direction": "before",
+   "pos": [
+    "name"
+   ],
+   "source": "grambank:GB074",
+   "value": true
+  },
+  "subject_indexing": {
+   "gated_source": "audit finding only: no alignment mechanism implements this risk",
+   "pos": [
+    "verb"
+   ],
+   "source": "grambank:GB089",
+   "value": false
+  },
   "target_normalization": {
    "source": "self-derived (target_morph.py tokens/type=7.54)",
    "value": "stem"
@@ -13323,6 +13361,22 @@
   }
  },
  "swh": {
+  "case_marking": {
+   "direction": "before",
+   "pos": [
+    "noun"
+   ],
+   "source": "grambank:GB074",
+   "value": true
+  },
+  "possession_affix": {
+   "direction": "after",
+   "pos": [
+    "noun"
+   ],
+   "source": "grambank:GB430,GB433",
+   "value": true
+  },
   "target_normalization": {
    "source": "self-derived (target_morph.py tokens/type=8.99)",
    "value": "stem"

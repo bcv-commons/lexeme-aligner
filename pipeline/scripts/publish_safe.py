@@ -80,6 +80,33 @@ def merge_manifest(hf: dict, local: dict, isos: list[str]) -> dict:
     return out
 
 
+NUMBERING_KEYS = ("versification", "versification_nt", "versification_ot", "verse_map")
+
+
+def carry_entry_keys(merged: dict, local: dict, isos: list[str], keys=NUMBERING_KEYS) -> dict:
+    """Additive keys of an edition entry for the languages that are NOT in this publish: where the entry on Hugging Face describes the
+    same text as the local one (same `tag`, same `books`: a book file's name carries the text's fingerprint) and holds none of `keys`
+    with another value, it gets the local entry's `keys`. Nothing else of the entry changes, and no file is involved. -> {"carried": editions, "left": {edition: why}}; `merged`
+    is changed in place. (2026-12-02: the verse numbering, which the part-alignments builder did not write before.)"""
+    carried, left = 0, {}
+    for iso, lang in merged.get("languages", {}).items():
+        if iso in isos:
+            continue
+        loc = local.get("languages", {}).get(iso, {}).get("editions", {})
+        for ed, e in lang.get("editions", {}).items():
+            new = {k: loc[ed][k] for k in keys if k in loc.get(ed, {})}
+            if not new or all(e.get(k) == v for k, v in new.items()):
+                continue
+            if e.get("tag") != loc[ed].get("tag") or e.get("books") != loc[ed].get("books"):
+                left[f"{iso}/{ed}"] = "the entry on Hugging Face is of another text than the local one"
+            elif any(k in e and e[k] != v for k, v in new.items()):
+                left[f"{iso}/{ed}"] = "the entry on Hugging Face holds another value"
+            else:
+                lang["editions"][ed] = {**e, **new}
+                carried += 1
+    return {"carried": carried, "left": left}
+
+
 def schema_conflict(hf: dict, local: dict, kind: str = "partition") -> str | None:
     """None when a partial publish cannot mix schemas; else a description.
     `partition` datasets (parquet): the column list must be IDENTICAL — an extra column changes the file schema, so it goes out for ALL
@@ -496,7 +523,8 @@ def refresh_language_maps(isos: list[str], repo: Path = REPO) -> int:
     return n
 
 
-def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch: Path, schema_change: bool = False) -> dict:
+def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch: Path, schema_change: bool = False,
+                    carry_numbering: bool = False) -> dict:
     from lexeme_aligner.hf_bulk_publish import publish_chunked
     repo, kind = DATASETS[name]
     if kind == "compact":
@@ -548,6 +576,10 @@ def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch:
     if conflict:                                               # whole-dataset schema change: the top level is local's
         merged.update({k: v for k, v in local.items() if k != "languages"})
         print(f"[publish_safe] {name}: SCHEMA CHANGE — {conflict}; all {len(isos)} languages go out together", file=sys.stderr)
+    if carry_numbering and kind == "parts":                    # the verse numbering of the languages that are not in this publish
+        got = carry_entry_keys(merged, local, isos)
+        print(f"[publish_safe] {name}: verse numbering carried to {got['carried']} edition entr(ies) of other languages; "
+              f"{len(got['left'])} left as they are {dict(list(got['left'].items())[:5])}", file=sys.stderr)
     stage = STAGING / name
     rel = selected_files(name, kind, isos, local_root, held)
     stage_links(local_root, stage, rel)
@@ -561,7 +593,7 @@ def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch:
     if push:
         after = hf_manifest(repo, scratch / f"{name}-after")
         bad = [i for i in isos if after["languages"].get(i) != local["languages"][i]]
-        moved = [i for i in hf["languages"] if i not in isos and after["languages"].get(i) != hf["languages"][i]]
+        moved = [i for i in hf["languages"] if i not in isos and after["languages"].get(i) != merged["languages"][i]]
         if kind == "partition":
             from huggingface_hub import HfApi
             infos = paths_info_batched(HfApi(), repo, [f"iso={i}/data.parquet" for i in isos])
@@ -667,6 +699,10 @@ def main() -> int:
     ap.add_argument("--ready-file", type=Path, help="JSON list of languages (e.g. pipeline/work/logs/publish_ready_latest.json)")
     ap.add_argument("--datasets", default=",".join(DEFAULT))
     ap.add_argument("--include-mwe", action="store_true", help="also publish aligned_mwe (schema guard still applies)")
+    ap.add_argument("--carry-numbering", action="store_true",
+                    help="part-alignments: also give the edition entries of the languages NOT in this publish their verse numbering keys "
+                         "(versification, versification_nt, versification_ot, verse_map) from the local manifest, where the entry on "
+                         "Hugging Face is of the same text (same tag and book files); additive, no file of those languages is touched")
     ap.add_argument("--schema-change", default="", metavar="DATASET",
                     help="allow a schema change for this one dataset; refused unless every language on HF and local is in the publish")
     ap.add_argument("--allow-stale", action="store_true", help="also publish languages unchanged since 14 Sept")
@@ -731,7 +767,8 @@ def main() -> int:
         print(f"[publish_safe] refreshed the shipped ledger copy from config/pipeline_decisions.json in: {[p.name for p in synced]}", file=sys.stderr)
     if "compact-alignments" in names and (js := sync_js()):
         print(f"[publish_safe] refreshed {js} from the vendored bibles verse-text JS", file=sys.stderr)
-    results = [publish_dataset(n, ok, args.push, args.chunk_size, scratch, schema_change=(n == args.schema_change)) for n in names]
+    results = [publish_dataset(n, ok, args.push, args.chunk_size, scratch, schema_change=(n == args.schema_change),
+                               carry_numbering=args.carry_numbering) for n in names]
     for ds in ("compact-alignments", "part-alignments"):       # the two optional sidecar layers live in their own repos
         if ds in names:
             results += [publish_layer(layer, ok, args.push, args.chunk_size, ds) for layer in compact_layers.LAYERS_OF[ds]]

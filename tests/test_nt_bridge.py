@@ -83,7 +83,7 @@ def test_build_priors_pools_full_ot_editions(tmp_path, monkeypatch):
     pq.write_table(pa.table({"surface": [r[0] for r in rows], "lexeme": ["hbo:0430"] * 4, "method": ["eflomal"] * 4,
                              "base_text": [r[1] for r in rows], "count": [r[2] for r in rows]}), lex / "iso=bel/data.parquet")
     monkeypatch.setattr(nt_bridge, "LEX_ROOT", lex)
-    monkeypatch.setattr(nt_bridge, "COMPACT_MANIFEST", MAN)
+    monkeypatch.setattr(nt_bridge, "EDITIONS_MANIFEST", MAN)
     tok = SimpleNamespace(is_content=True, strong="H0430", lexeme="hbo:0430")
     out = dict(((s, w), a) for s, w, a in nt_bridge.build_priors([SimpleNamespace(heb=[tok])], "bel_njo", tmp_path, POOL))
     assert out == {("H0430", "бог"): pytest.approx(2.0), ("H0430", "госпад"): pytest.approx(0.8)}   # bridge 1.0, pool 0.5 x 0.8, x scale 2

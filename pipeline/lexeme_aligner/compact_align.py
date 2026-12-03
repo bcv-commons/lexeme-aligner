@@ -335,6 +335,10 @@ def rend_id(rend_ids: dict[str, dict[str, int]], lexeme: str, raw_toks: list[str
 
 
 PAIRS_CHANNEL = "pairs"      # part-alignments only (2026-12-02): dense like `rend`, one integer per aligned entry
+LEXN_CHANNEL = "lexn"        # part-alignments only (2026-12-03, owner): beside `pairs`, the lexeme's aligned entries in the build
+DOM_CHANNEL = "dom"          # part-alignments only (2026-12-03, owner): 1 = the entry's pair is its lexeme's dominant pair
+PAIR_TRUST_DEFAULT = {"min_links": 2, "min_share": 0.5}   # dominant = links >= min_links and share >= min_share; a family file's
+                                                          # `pair_trust` (config/split_families/<family>.json) overrides it
 
 
 def pair_key(t_units: str | None, raw_toks: list[str], positions: list[int], stopwords: frozenset[str] = frozenset()) -> str:
@@ -355,6 +359,42 @@ def pair_counts(pair_keys: dict[str, list]) -> dict[str, str]:
     thresholds itself."""
     n = collections.Counter(k for ks in pair_keys.values() for k in ks if k is not None)
     return {ref: " ".join("0" if k is None else str(n[k]) for k in ks) for ref, ks in pair_keys.items()}
+
+
+def lexeme_counts(pair_keys: dict[str, list]) -> dict[str, str]:
+    """`lexn` per verse: for each aligned entry, in the entries' order, how many aligned entries of THIS build link the same source
+    lexeme (to any target); `0` = withheld, as in `pairs`. `pairs / lexn` = the pair's share of its lexeme: a pair holding half or
+    more of its lexeme's links (dominant) was right in .88 / .85 (Swahili / Ganda) from its second link on and .98 / .97 from its
+    fifth, against .87 / .81 for a non-dominant pair linked five times or more (make-tanakh-research's count against a paid
+    reference, 2026-12-03). A trust signal the reader thresholds; it changes no link."""
+    n = collections.Counter(k[0] for ks in pair_keys.values() for k in ks if k is not None)
+    return {ref: " ".join("0" if k is None else str(n[k[0]]) for k in ks) for ref, ks in pair_keys.items()}
+
+
+def pair_trust(iso: str | None) -> dict:
+    """The dominance thresholds for a language: its family file's `pair_trust` (split_gen.family_of), else PAIR_TRUST_DEFAULT."""
+    if iso:
+        try:
+            from lexeme_aligner import split_gen
+            fam = split_gen.family_of(iso)
+        except Exception:                                 # no Glottolog table on this box: the default
+            fam = None
+        if fam:
+            got = json.loads((split_gen.FAMILIES / f"{fam}.json").read_text(encoding="utf-8")).get("pair_trust")
+            if got:
+                return {**PAIR_TRUST_DEFAULT, **{k: v for k, v in got.items() if k in PAIR_TRUST_DEFAULT}}
+    return dict(PAIR_TRUST_DEFAULT)
+
+
+def dominant_flags(pair_keys: dict[str, list], min_links: int = 2, min_share: float = 0.5) -> dict[str, str]:
+    """`dom` per verse: for each aligned entry, in the entries' order, `1` when its pair (lexeme, target key) has min_links or more
+    entries in this build AND holds min_share or more of its lexeme's entries (`pairs` >= min_links, `pairs / lexn` >= min_share),
+    else `0` (also where withheld). The thresholds are the language family's (pair_trust)."""
+    pc = collections.Counter(k for ks in pair_keys.values() for k in ks if k is not None)
+    lc = collections.Counter(k[0] for ks in pair_keys.values() for k in ks if k is not None)
+    def dom(k):
+        return k is not None and pc[k] >= min_links and pc[k] / lc[k[0]] >= min_share
+    return {ref: " ".join("1" if dom(k) else "0" for k in ks) for ref, ks in pair_keys.items()}
 
 
 def write_verse_map(heb, scheme: str, index_root: Path, nt_variants=(), ot_variants=()) -> Path:
@@ -642,7 +682,7 @@ def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OU
     except SystemExit:
         vocab_scored = {}
     by_ref: dict[str, str] = {}                        # "BOOK C:V" -> compact string, filled as we go
-    side: dict[str, dict[str, str]] = {name: {} for name in (*SIDECAR_CHANNELS, "fn", PAIRS_CHANNEL)}   # "fn", "pairs": part-alignments only
+    side: dict[str, dict[str, str]] = {name: {} for name in (*SIDECAR_CHANNELS, "fn", PAIRS_CHANNEL, LEXN_CHANNEL, DOM_CHANNEL)}   # "fn", "pairs": part-alignments only
     pair_keys: dict[str, list] = {}                        # ref -> one (lexeme, target key) per aligned entry; None = withheld
     # `rend` (2026-10-05, for bcv-query's hebrew-word-senses): per aligned entry, the n-th DISTINCT rendering of its
     # lexeme in this edition, numbered by first appearance in canonical order (books in order, verses in order,
@@ -767,6 +807,8 @@ def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OU
                     if orig_v != anchor_v:
                         by_ref.setdefault(f"{book} {ch}:{orig_v}", "")   # pooled non-anchor member
     side[PAIRS_CHANNEL] = pair_counts(pair_keys)
+    side[LEXN_CHANNEL] = lexeme_counts(pair_keys)
+    side[DOM_CHANNEL] = dominant_flags(pair_keys, **pair_trust(cross_edition_iso or iso.split("_")[0]))
     return by_ref, side
 
 

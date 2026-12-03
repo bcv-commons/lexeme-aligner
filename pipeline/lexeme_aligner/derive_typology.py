@@ -100,7 +100,7 @@ from lexeme_aligner.refs import encode
 from lexeme_aligner.run_pilot import NT_BOOKS, OT_BOOKS, build_corpus
 from lexeme_aligner.versification import remapper
 
-_COMPACT_MANIFEST = Path("publish/compact-alignments/manifest.json")
+_EDITIONS_MANIFEST = Path("publish/part-alignments/manifest.json")    # read through edition_registry (the compact manifest until 2026-12-03)
 _LEXEME_MANIFEST = Path("publish/lexeme-alignments/manifest.json")
 _FULLALIGN_MANIFEST = Path("publish/full-align/manifest.json")
 _FULLALIGN_INTERNAL_MANIFEST = Path("pipeline/work/full-align/manifest.json")
@@ -123,7 +123,7 @@ def _content_sha256(doc: dict) -> str:
 
 
 def editions_of(iso: str, compact_manifest: dict) -> list[tuple[str, str, list[str]]]:
-    """[(tag, edition_code, books), ...] for every edition of `iso` that has compact-alignments AND is in the statistics pool, sorted by tag.
+    """[(tag, edition_code, books), ...] for every edition of `iso` in the edition registry that is in the statistics pool, sorted by tag.
     There is no privileged edition: each one is analysed on its own and `combine_language` folds the verdicts
     together (see `edition_vote`). This replaced `primary_edition()`, which picked one edition by OT-book count
     with ties settled by manifest order — effectively first-come, and blind to the other editions."""
@@ -1228,7 +1228,8 @@ def combine_language(iso: str, docs: dict[str, dict]) -> dict:
 
 def build(isos: list[str] | None = None, out_dir: Path = OUT_DIR, aligner_out: Path = OUT,
          with_diagnose: bool = True) -> dict:
-    compact_manifest = _load_json(_COMPACT_MANIFEST).get("languages", {})
+    from lexeme_aligner import edition_registry
+    compact_manifest = edition_registry.load(_load_json(_EDITIONS_MANIFEST)).get("languages", {})
     if isos is None:
         isos = sorted(_load_json(_LEXEME_MANIFEST).get("languages", {}))
     out_dir.mkdir(parents=True, exist_ok=True)

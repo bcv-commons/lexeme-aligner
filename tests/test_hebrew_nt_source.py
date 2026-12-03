@@ -79,3 +79,37 @@ def test_plan_marks_the_edition_h(tmp_path):
 
 def test_grc_needs_no_spines():
     assert align_text.nt_source_env("grc", None) == ({}, {"used": "grc", "what": "Greek NT (MACULA Nestle 1904)"})
+
+
+def test_each_hebrew_nt_edition_has_its_own_pin():
+    from lexeme_aligner import hebrew_nt_source as HNS
+    assert set(HNS.EDITIONS) == set(HNS.PINS) == {"heb_scg", "heb_mod"}
+    assert HNS.pin_of("heb_scg") is HNS.PIN and HNS.pin_of("heb_scg")["tag"] == "v0.1"
+    assert HNS.pin_of("heb_mod")["tag"] != HNS.PIN["tag"] and "unpublished" in HNS.pin_of("heb_mod")["revision"]
+    import pytest
+    with pytest.raises(SystemExit):
+        HNS.pin_of("heb_xyz")
+
+
+def test_unit_id_prefix_is_the_releases_own(tmp_path):
+    import json, sqlite3
+    from lexeme_aligner import part_alignments as pa
+    for ed, want in (("heb_scg", "scg:"), ("heb_mod", "del:")):
+        db = tmp_path / f"{ed}.db"
+        con = sqlite3.connect(db)
+        con.execute("CREATE TABLE spine_meta (key TEXT PRIMARY KEY, value TEXT)")
+        con.execute("INSERT INTO spine_meta VALUES ('nt_source', ?)", (json.dumps({"edition": ed}),))
+        con.commit(); con.close()
+        assert pa.source_record(db)["id_prefix"] == want
+
+
+def test_a_local_tag_is_opt_in(monkeypatch):
+    from lexeme_aligner import hebrew_nt_source as HNS
+    import pytest
+    monkeypatch.delenv("ALIGNER_NT_SOURCE_TAG", raising=False)
+    assert HNS.pin_of("heb_scg")["tag"] == "v0.1"
+    monkeypatch.setenv("ALIGNER_NT_SOURCE_TAG", "v0.4-local")
+    assert HNS.pin_of("heb_scg")["tag"] == "v0.4-local" and HNS.pin_of("heb_mod")["tag"] == "v0.4-local"
+    monkeypatch.setenv("ALIGNER_NT_SOURCE_TAG", "v9")
+    with pytest.raises(SystemExit):
+        HNS.pin_of("heb_scg")

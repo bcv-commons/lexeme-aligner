@@ -8,7 +8,11 @@ Format: internal-docs/part-alignments-format-draft-2026-11-22.md (owner 2026-11-
     <i>/<iso>/<edition>/<BOOK>_<fp8>.meta.json   compact's channels (method, conf, contested, rule; parts = target parts);
                                                  `pairs` (since 2026-12-02; an edition built before has none) = per aligned entry,
                                                  how many entries of the edition link the same lexeme to the same target
-                                                 (the linked parts' letters, else the rendering as in `rend`)
+                                                 (the linked parts' letters, else the rendering as in `rend`);
+                                                 `lexn` (since 2026-12-03) = per aligned entry, how many entries of the edition
+                                                 link the same lexeme (to any target): pairs / lexn = the pair's share;
+                                                 `dom` (since 2026-12-03) = 1 where the pair is dominant (the family's
+                                                 pair_trust thresholds; default pairs >= 2 and share >= .5)
     <i>/<iso>/<edition>+llm+<name>/...      the same for an LLM (Jev) layer; `srcOrd:_` = checked, no rendering (Jev: none)
     manifest.json
 
@@ -31,7 +35,7 @@ import sys
 from pathlib import Path
 
 FORMAT = "part-alignments/0.1"
-CHANNELS = ("method", "conf", "contested", "bonus", "rule", "rend", "pairs", "parts", "fn")   # compact_align.SIDECAR_CHANNELS + pairs + fn
+CHANNELS = ("method", "conf", "contested", "bonus", "rule", "rend", "pairs", "lexn", "dom", "parts", "fn")   # compact_align.SIDECAR_CHANNELS + pairs, lexn, dom, fn
 SPARSE_IF_USED = ("parts", "fn")                 # written only when a book uses them
 NONE = "_"
 
@@ -191,8 +195,8 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
         if any(extra):
             (edir / f"{book}_{digest}.extra.json").write_text(json.dumps(extra, ensure_ascii=False) + "\n", encoding="utf-8")
         meta = {c: [side[c].get(r, "") for r in refs] for c in CHANNELS
-                if not (c in ("rend", "pairs") and takedown.rend_scope(tag) == "none")       # `pairs` follows `rend`'s takedown scope
-                and not (c == "pairs" and llm_cell)}          # a layer is built a book at a time: no edition-wide count
+                if not (c in ("rend", "pairs", "lexn", "dom") and takedown.rend_scope(tag) == "none")   # `pairs`, `lexn` follow `rend`'s takedown
+                and not (c in ("pairs", "lexn", "dom") and llm_cell)}          # a layer is built a book at a time: no edition-wide count
         meta = {c: v for c, v in meta.items() if c not in SPARSE_IF_USED or any(v)}   # every channel; `parts` / `fn` only when used
         if any(any(v) for v in meta.values()):
             (edir / f"{book}_{digest}.meta.json").write_text(json.dumps(meta, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -213,7 +217,9 @@ def source_record(spine_db: Path) -> dict:
                            "units": int(meta["words"]) if meta.get("words") else None}}
     nts = json.loads(meta.get("nt_source") or meta.get("source_parts_extra") or "null")
     if nts:                                             # the NT books are another source than the Greek NT
-        prefix = str(nts.get("edition", "")).split("_")[-1] + ":"
+        from lexeme_aligner.hebrew_nt_source import EDITIONS as NT_EDITIONS   # heb_scg -> scg:, heb_mod -> del: (the release's ids)
+        ed = str(nts.get("edition", ""))
+        prefix = NT_EDITIONS.get(ed, ed.split("_")[-1]) + ":"
         rec["nt_source"] = nts
         rec["id_prefix"] = prefix
         rec["nt_books"] = {
@@ -341,6 +347,10 @@ def main(argv=None) -> int:
     ap.add_argument("--entry-extra", type=Path, default=None,
                     help="JSON object merged into the LLM layer's manifest entry (e.g. `parts`: what the parts channel's part numbers "
                          "refer to, `links_from`: other producers of the links)")
+    ap.add_argument("--not-in-statistics-pool", action="store_true",
+                    help="mark this edition's manifest entry statistics_pool=false: it is aligned and published like every edition, "
+                         "but the pooled datasets and the typology / cross-edition votes do not count it (a near copy of an edition "
+                         "already counted; the same flag as compact_align's, read through edition_registry)")
     a = ap.parse_args(argv)
     books = [b.upper() for b in a.book] if a.book else [b for b in ALL_BOOKS if any(a.usj_dir.glob(f"*-{b}.json"))]
     sources = json.loads(a.sources.read_text(encoding="utf-8")) if a.sources.exists() else {}
@@ -374,6 +384,8 @@ def main(argv=None) -> int:
         entry = {"tag": a.iso, "methods": methods, "books": files, "source": sources.get(a.iso, {}),   # the text's licence pointer
                  **({"parts": pin} if pin and used else {}), **({"nt_source": nts} if nts else {}),
                  **verse_numbering(a.iso, a.usj_dir, a.dest, SPINE_DB)}
+        if a.not_in_statistics_pool:
+            entry["statistics_pool"] = False
         if a.entry_extra:                                 # align-text --split: the split's pin (not in config/target_parts.json)
             entry.update(json.loads(a.entry_extra.read_text(encoding="utf-8")))
         update_manifest(a.dest, a.publish_iso, edition, entry, SPINE_DB)

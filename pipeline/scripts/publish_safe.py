@@ -15,10 +15,14 @@ a local cache and, pointed at a subset, would delete the languages left out. Thi
   * DRY-RUN unless `--push`; after a push it VERIFIES: HF manifest entries == local for the pushed languages and unchanged for all others,
     and each pushed partition's SHA-256 on HF == the local file.
   * aligned_mwe is excluded unless `--include-mwe` (its base_text schema is not on HF yet: the schema guard would refuse anyway).
+  * STAMPS (2026-12-03): after a verified push, publish/<dataset>/published.json (tracked in git, never uploaded) records per language
+    the HF revision and the sha256 of the entry as pushed (sidecar repos under `layers`); `--drift` shows offline which local builds
+    are ahead of HF. The edition list is edition_registry (the part-alignments manifest; compact-alignments, frozen, until then).
 
     .venv/bin/python pipeline/scripts/publish_safe.py --iso tgl,ind                       # dry run: shows exactly what would happen
     .venv/bin/python pipeline/scripts/publish_safe.py --iso tgl,ind --push                # publish (needs `hf auth login` / HF_TOKEN)
     .venv/bin/python pipeline/scripts/publish_safe.py --ready-file pipeline/work/logs/publish_ready_latest.json --push
+    .venv/bin/python pipeline/scripts/publish_safe.py --drift                              # what is on HF, per dataset
 """
 from __future__ import annotations
 
@@ -34,7 +38,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "pipeline"))
-from lexeme_aligner import compact_layers  # noqa: E402
+from lexeme_aligner import compact_layers, edition_registry  # noqa: E402
 from lexeme_aligner import text_fingerprint as tf  # noqa: E402
 
 DATASETS = {                                   # local dir name -> (HF repo, kind)
@@ -204,8 +208,36 @@ def parts_problems(iso: str, comp: dict, pa: dict, root: Path | None = None) -> 
     return why
 
 
-def preflight(iso: str, ledger: dict, busy: set[str], lex: dict, comp: dict, allow_stale: bool, pa: dict | None = None) -> list[str]:
-    """Reasons this language must NOT be published now (empty = fine). `pa`: the local part-alignments manifest, when it is published."""
+def edition_file_problems(iso: str, eds: dict, root: Path, label: str) -> list[str]:
+    """Every edition of the registry has its book files under `root` (part-alignments; compact-alignments only when that frozen
+    dataset is published), named with the fingerprint of the edition's current text."""
+    why = []
+    for ed, info in eds.items():
+        if not info.get("books"):
+            why.append(f"{label} edition {ed} has 0 books")
+            continue
+        d = root / iso[0] / iso / ed
+        got = {p.name.split("_")[0] for p in d.glob("*.json")} if d.is_dir() else set()
+        if set(info["books"]) - got:
+            why.append(f"{label} edition {ed} is missing book files {sorted(set(info['books']) - got)[:3]}")
+    if eds and not why:
+        cache_fp = REPO / "pipeline/work/fp-cache.json"                   # 'path|size|mtime|versions' -> file hash; a re-run reads no unchanged book
+        cache = json.loads(cache_fp.read_text()) if cache_fp.exists() else {}
+        n = len(cache)
+        why += fingerprint_problems(iso, eds, cache, root, label)
+        if len(cache) != n:
+            cache_fp.parent.mkdir(parents=True, exist_ok=True)
+            tmp = cache_fp.with_name(f".{cache_fp.name}.{os.getpid()}.tmp")
+            tmp.write_text(json.dumps(cache), encoding="utf-8")
+            os.replace(tmp, cache_fp)
+    return why
+
+
+def preflight(iso: str, ledger: dict, busy: set[str], lex: dict, comp: dict, allow_stale: bool, pa: dict | None = None,
+              compact: bool = False) -> list[str]:
+    """Reasons this language must NOT be published now (empty = fine). `comp`: the edition registry (edition_registry.load(): the
+    part-alignments manifest's main editions; the compact manifest until 2026-12-03). `pa`: the local part-alignments manifest, when it
+    is published. `compact`: the frozen compact-alignments is published too, so its files are checked as well."""
     why = []
     e = lex.get("languages", {}).get(iso)
     if not e:
@@ -230,30 +262,110 @@ def preflight(iso: str, ledger: dict, busy: set[str], lex: dict, comp: dict, all
     have = {norm(x.get("tag", "")) for x in eds.values()} | {norm(k) for k in eds}
     miss = [t for t in e.get("base_texts", []) if norm(t) not in have]
     if miss:
-        why.append(f"no compact-alignments for edition(s) {miss}")
-    for ed, info in eds.items():
-        if not info.get("books"):
-            why.append(f"compact edition {ed} has 0 books")
-            continue
-        d = REPO / "publish/compact-alignments" / iso[0] / iso / ed
-        got = {p.name.split("_")[0] for p in d.glob("*.json")} if d.is_dir() else set()
-        if set(info["books"]) - got:
-            why.append(f"compact edition {ed} is missing book files {sorted(set(info['books']) - got)[:3]}")
-    if eds and not why:
-        cache_fp = REPO / "pipeline/work/fp-cache.json"                   # 'path|size|mtime|versions' -> file hash; a re-run reads no unchanged book
-        cache = json.loads(cache_fp.read_text()) if cache_fp.exists() else {}
-        n = len(cache)
-        why += fingerprint_problems(iso, eds, cache)
-        if len(cache) != n:
-            cache_fp.parent.mkdir(parents=True, exist_ok=True)
-            tmp = cache_fp.with_name(f".{cache_fp.name}.{os.getpid()}.tmp")
-            tmp.write_text(json.dumps(cache), encoding="utf-8")
-            os.replace(tmp, cache_fp)
+        why.append(f"no published edition (part-alignments) for edition(s) {miss}")
+    why += edition_file_problems(iso, eds, REPO / "publish/part-alignments", "part-alignments")
+    if compact and not why:
+        ceds = json.loads((REPO / "publish/compact-alignments/manifest.json").read_text(encoding="utf-8")).get("languages", {}) \
+            .get(iso, {}).get("editions", {})
+        why += edition_file_problems(iso, ceds, REPO / "publish/compact-alignments", "compact")
     if pa is not None:
         why += parts_problems(iso, comp, pa)
     if not allow_stale and f.stat().st_mtime < STALE_BEFORE:
         why.append("stale (unchanged since the 14 Sept publish and about to be rewritten by the fleet refresh)")
     return why
+
+
+# ---- what is on Hugging Face: the published stamps (owner 2026-12-03) ----------------------------------------------------------
+# publish/<dataset>/published.json, beside the manifest, tracked in git and never uploaded (selected_files names root files
+# explicitly): per language the HF revision, the date and the sha256 of the manifest entry as pushed; a sidecar layer (-meta,
+# -extra) per language its repo's revision. The manifest itself records the LOCAL build; an entry whose sha differs from its stamp
+# is ahead of Hugging Face (built, not pushed). `--drift` lists that offline; `--seed-stamps` stamps, once, the entries that equal
+# the HF manifest now.
+STAMPS_NAME = "published.json"
+
+
+def entry_sha(entry: dict) -> str:
+    return hashlib.sha256(json.dumps(entry, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def read_stamps(local_root: Path) -> dict:
+    fp = local_root / STAMPS_NAME
+    return json.loads(fp.read_text(encoding="utf-8")) if fp.exists() else {}
+
+
+def write_stamps(local_root: Path, repo: str, revision: str, date: str, entries: dict[str, dict | None], layer: str | None = None,
+                 seeded: bool = False) -> dict:
+    """Record a verified push (or, `seeded`, an entry found equal on HF) for the languages in `entries` ({iso: manifest entry as
+    pushed; None for a sidecar layer, which has no manifest of its own}). Returns the new stamps document."""
+    doc = read_stamps(local_root) or {"format": "published/1", "repo": repo, "languages": {},
+                                      "_doc": "what is on Hugging Face per language (publish_safe writes it after a verified push): "
+                                              "revision, date, entry_sha256 = sha256 of the manifest entry as pushed (sorted keys); "
+                                              "`layers`: the sidecar repos' revisions. Not uploaded."}
+    if layer:
+        box = doc.setdefault("layers", {}).setdefault(layer, {"repo": repo, "languages": {}})
+        box["repo"] = repo
+        langs = box["languages"]
+    else:
+        doc["repo"] = repo
+        langs = doc.setdefault("languages", {})
+    for iso, entry in entries.items():
+        langs[iso] = {"revision": revision, "date": date, **({"entry_sha256": entry_sha(entry)} if entry is not None else {}),
+                      **({"seeded": True} if seeded else {})}
+    fp = local_root / STAMPS_NAME
+    tmp = fp.with_name(f".{fp.name}.{os.getpid()}.tmp")
+    tmp.write_text(stamps_text(doc), encoding="utf-8")
+    os.replace(tmp, fp)
+    return doc
+
+
+def stamps_text(doc: dict) -> str:
+    """JSON with one line per language (a push changes the lines of the pushed languages only)."""
+    one = lambda o: json.dumps(o, sort_keys=True, ensure_ascii=False)                    # noqa: E731
+    def langs(d: dict, pad: str) -> str:
+        return "{\n" + ",\n".join(f'{pad}  {one(k)}: {one(v)}' for k, v in sorted(d.items())) + f"\n{pad}}}" if d else "{}"
+    parts = []
+    for k in sorted(doc):
+        if k == "languages":
+            parts.append(f'  "languages": {langs(doc[k], "  ")}')
+        elif k == "layers":
+            inner = ",\n".join(f'    {one(name)}: {{"languages": {langs(box.get("languages", {}), "    ")}, "repo": {one(box.get("repo"))}}}'
+                                for name, box in sorted(doc[k].items()))
+            parts.append('  "layers": {\n' + inner + "\n  }")
+        else:
+            parts.append(f"  {one(k)}: {one(doc[k])}")
+    return "{\n" + ",\n".join(parts) + "\n}\n"
+
+
+def drift(local: dict, stamps: dict) -> dict[str, list[str]]:
+    """{"in_step": [...], "ahead": [...], "never": [...]}: languages of a (publishable) local manifest whose entry equals what was
+    stamped as pushed, differs from it (a local build not on HF), or was never stamped."""
+    out = {"in_step": [], "ahead": [], "never": []}
+    st = stamps.get("languages", {})
+    for iso, entry in sorted(local.get("languages", {}).items()):
+        s = st.get(iso)
+        out["never" if s is None else "in_step" if s.get("entry_sha256") == entry_sha(entry) else "ahead"].append(iso)
+    return out
+
+
+def publishable(name: str, local_root: Path, local: dict) -> tuple[dict, dict[str, str]]:
+    """(the local manifest as a push would send it, {held layer: why}): full-alignment and part-alignments LLM layers that must stay
+    local are dropped, the same rules as publish_dataset."""
+    kind = DATASETS[name][1]
+    if kind == "fullalign":
+        cfg = json.loads(FA_PUBLISH.read_text(encoding="utf-8"))
+        comp = edition_registry.load(REPO / "publish/part-alignments/manifest.json")["languages"]
+        tag_of = {ed: info.get("tag", ed) for e in comp.values() for ed, info in e.get("editions", {}).items()}
+        why = unpublishable_layers(local, cfg, tag_of)
+        return drop_held(local, set(why)), why
+    if kind == "parts":
+        why = _parts_held(local_root)
+        return pa_drop_held(local, set(why)), why
+    return local, {}
+
+
+def hf_revision(repo: str) -> str:
+    from huggingface_hub import HfApi
+    return HfApi().dataset_info(repo).sha
 
 
 # ---- publishing ---------------------------------------------------------------------------------------------------------------
@@ -327,7 +439,7 @@ def pa_drop_held(local: dict, held: set[str]) -> dict:
 
 def _parts_held(local_root: Path) -> dict[str, str]:
     cfg = json.loads(FA_PUBLISH.read_text(encoding="utf-8"))
-    comp = json.loads((REPO / "publish/compact-alignments/manifest.json").read_text(encoding="utf-8"))["languages"]
+    comp = edition_registry.load(REPO / "publish/part-alignments/manifest.json")["languages"]
     tag_of = {ed: info.get("tag", ed) for e in comp.values() for ed, info in e.get("editions", {}).items()}
     return pa_held_layers(json.loads((local_root / "manifest.json").read_text(encoding="utf-8")), cfg, tag_of)
 
@@ -447,14 +559,15 @@ def sync_js(root: Path = REPO / "publish" / "compact-alignments", src: Path = JS
     return changed
 
 
-def fingerprint_problems(iso: str, eds: dict, cache: dict) -> list[str]:
-    """Every compact book file must be named with the fingerprint of the edition's CURRENT ingested text, and there must be exactly one per
+def fingerprint_problems(iso: str, eds: dict, cache: dict, root: Path | None = None, label: str = "compact") -> list[str]:
+    """Every book file (part-alignments or compact) must be named with the fingerprint of the edition's CURRENT ingested text, and there must be exactly one per
     book: a stale name would publish an alignment no client text can reach (2026-10-21, text fingerprint v1). `cache` maps
     'path|size|mtime|tokenizer.fingerprint versions' -> file hash so a re-run does not re-read unchanged books."""
     from lexeme_aligner import text_fingerprint as tf
     why = []
+    root = root or REPO / "publish/compact-alignments"
     for ed, info in eds.items():
-        d = REPO / "publish/compact-alignments" / iso[0] / iso / ed
+        d = root / iso[0] / iso / ed
         usj = REPO / "pipeline/work/ingest-cache" / f"usj-{info.get('tag', ed)}"
         mains: dict[str, list[str]] = {}
         for p in d.glob("*.json") if d.is_dir() else ():
@@ -473,9 +586,9 @@ def fingerprint_problems(iso: str, eds: dict, cache: dict) -> list[str]:
             if cache[key] not in hs:
                 bad.append(f"{book}_{hs[0]} (text says {cache[key]})")
         if many:
-            why.append(f"compact edition {ed} has several files for {sorted(many)[:3]}")
+            why.append(f"{label} edition {ed} has several files for {sorted(many)[:3]}")
         if bad:
-            why.append(f"compact edition {ed} has book files not named with their text fingerprint: {bad[:3]}")
+            why.append(f"{label} edition {ed} has book files not named with their text fingerprint: {bad[:3]}")
     return why
 
 
@@ -531,22 +644,10 @@ def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch:
         print(f"[publish_safe] {name}: language maps refreshed ({refresh_language_maps(isos)} full-alignment-only line(s))", file=sys.stderr)
     local_root = REPO / "publish" / name
     local = json.loads((local_root / "manifest.json").read_text(encoding="utf-8"))
-    held: set[str] = set()
-    if kind == "fullalign":
-        cfg = json.loads(FA_PUBLISH.read_text(encoding="utf-8"))
-        comp = json.loads((REPO / "publish/compact-alignments/manifest.json").read_text(encoding="utf-8"))["languages"]
-        tag_of = {ed: info.get("tag", ed) for e in comp.values() for ed, info in e.get("editions", {}).items()}
-        why = unpublishable_layers(local, cfg, tag_of)
-        for lid, w in sorted(why.items()):
-            print(f"[publish_safe] {name}: NOT published {lid} — {w} ({FA_PUBLISH.name})", file=sys.stderr)
-        held = set(why)
-        local = drop_held(local, held)
-    if kind == "parts":                                        # its LLM layers: the same hold / licence rules as full-alignments
-        why = _parts_held(local_root)
-        for lid, w in sorted(why.items()):
-            print(f"[publish_safe] {name}: NOT published {lid} — {w} ({FA_PUBLISH.name})", file=sys.stderr)
-        held = set(why)
-        local = pa_drop_held(local, held)
+    local, why = publishable(name, local_root, local)          # full-align / part-alignments LLM layers that must stay local
+    for lid, w in sorted(why.items()):
+        print(f"[publish_safe] {name}: NOT published {lid} — {w} ({FA_PUBLISH.name})", file=sys.stderr)
+    held = set(why)
     isos = [i for i in isos if i in local.get("languages", {})]
     if not isos:
         print(f"[publish_safe] {name}: none of the selected languages has a local entry — nothing to do", file=sys.stderr)
@@ -612,6 +713,11 @@ def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch:
         result.update(verified=not bad and not moved, entry_mismatch=bad, other_entries_changed=moved)
         print(f"[publish_safe] {name}: VERIFY {'OK' if not bad and not moved else 'FAILED'} — mismatching {bad[:5]}, other entries changed {moved[:5]}",
               file=sys.stderr)
+        if result["verified"]:                                 # what HF now holds, per language (published.json, not uploaded)
+            rev = hf_revision(repo)
+            write_stamps(local_root, repo, rev, time.strftime("%Y-%m-%d"), {i: local["languages"][i] for i in isos})
+            result["revision"] = rev
+            print(f"[publish_safe] {name}: stamped {len(isos)} language(s) at {rev[:12]} ({local_root.name}/{STAMPS_NAME})", file=sys.stderr)
     return result
 
 
@@ -667,6 +773,10 @@ def publish_layer(layer: str, isos: list[str], push: bool, chunk: int, dataset: 
             print(f"[publish_safe] {name}: {len(bad)} file(s) failed verification — forgot {forget} cache entr(ies); re-run the same command to upload them",
                   file=sys.stderr)
         result.update(verified=not bad, entry_mismatch=bad[:50], mismatch_count=len(bad), other_entries_changed=[])
+        if not bad:                                            # the sidecar repo's revision, beside the main dataset's stamps
+            rev = hf_revision(repo)
+            write_stamps(local_root, repo, rev, time.strftime("%Y-%m-%d"), {i: None for i in isos}, layer=layer)
+            result["revision"] = rev
         print(f"[publish_safe] {name}: VERIFY {'OK' if not bad else 'FAILED'} — {len(files) - len(bad)}/{len(files)} files present with the right size"
               f"{'; first problems ' + str(bad[:5]) if bad else ''}", file=sys.stderr)
     return result
@@ -689,6 +799,41 @@ def tag_repo(repo: str, tag: str, push: bool, ok_: bool = True) -> dict:
     api.create_tag(repo, tag=tag, repo_type="dataset", tag_message=f"{repo.split('/')[-1]} {tag}")
     print(f"[publish_safe] tagged {repo} {tag}", file=sys.stderr)
     return {"tag": tag, "repo": repo, "tagged": True}
+
+
+def print_drift(names: list[str] | None = None) -> int:
+    for name in names or list(DATASETS):
+        local_root = REPO / "publish" / name
+        fp = local_root / "manifest.json"
+        if not fp.exists():
+            continue
+        local, _held = publishable(name, local_root, json.loads(fp.read_text(encoding="utf-8")))
+        stamps = read_stamps(local_root)
+        d = drift(local, stamps)
+        frozen = f"  [{FROZEN[name].split(',')[0]}]" if name in FROZEN else ""
+        print(f"{name:26} in step {len(d['in_step']):5d}  ahead {len(d['ahead']):5d}  never stamped {len(d['never']):5d}{frozen}")
+        if d["ahead"]:
+            print(f"{'':26} ahead: {' '.join(d['ahead'][:20])}{' ...' if len(d['ahead']) > 20 else ''}")
+        for layer, box in sorted(stamps.get("layers", {}).items()):
+            revs = sorted({v["revision"][:12] for v in box.get("languages", {}).values()})
+            print(f"{'':26} layer {layer}: {len(box.get('languages', {}))} language(s) stamped, revisions {revs[-3:]}")
+    return 0
+
+
+def seed_stamps(names: list[str]) -> int:
+    scratch = REPO / "pipeline/work/publish-scratch"
+    for name in names:
+        repo, _kind = DATASETS[name]
+        local_root = REPO / "publish" / name
+        local, _held = publishable(name, local_root, json.loads((local_root / "manifest.json").read_text(encoding="utf-8")))
+        hf = hf_manifest(repo, scratch / f"{name}-seed")
+        rev = hf_revision(repo)
+        same = {i: e for i, e in local.get("languages", {}).items() if hf.get("languages", {}).get(i) == e}
+        if same:
+            write_stamps(local_root, repo, rev, time.strftime("%Y-%m-%d"), same, seeded=True)
+        print(f"[publish_safe] {name}: {len(same)} of {len(local.get('languages', {}))} local entries equal HF at {rev[:12]} -> stamped "
+              f"(seeded); {len(local.get('languages', {})) - len(same)} differ or are not on HF", file=sys.stderr)
+    return 0
 
 
 def main() -> int:
@@ -714,12 +859,22 @@ def main() -> int:
                          "write the ready list to --ready-out")
     ap.add_argument("--ready-out", type=Path, default=REPO / "pipeline/work/logs/publish_ready_latest.json")
     ap.add_argument("--chunk-size", type=int, default=int(os.environ.get("ALIGNER_HF_CHUNK_SIZE", "200")))
+    ap.add_argument("--drift", action="store_true",
+                    help="no publishing, no network: per dataset with a local manifest, which languages are in step with what was "
+                         "pushed (published.json), ahead of it (built, not pushed) or never stamped")
+    ap.add_argument("--seed-stamps", action="store_true",
+                    help="no publishing: read each --datasets repo's manifest on HF and stamp (published.json, `seeded`) the languages "
+                         "whose local entry equals it; for datasets pushed before the stamps existed")
     args = ap.parse_args()
+    if args.drift:
+        return print_drift()
+    if args.seed_stamps:
+        return seed_stamps([n.strip() for n in args.datasets.split(",") if n.strip()])
     if args.list_ready:
         ledger = json.loads((REPO / "config/pipeline_decisions.json").read_text())
         busy = running_isos(subprocess.run(["ps", "-eo", "cmd"], capture_output=True, text=True).stdout)
         lex = json.loads((REPO / "publish/lexeme-alignments/manifest.json").read_text())
-        comp = json.loads((REPO / "publish/compact-alignments/manifest.json").read_text())
+        comp = edition_registry.load(REPO / "publish/part-alignments/manifest.json")
         ready, blocked = ready_report(sorted(lex.get("languages", {})), ledger, busy, lex, comp, args.allow_stale)
         args.ready_out.parent.mkdir(parents=True, exist_ok=True)
         args.ready_out.write_text(json.dumps(ready), encoding="utf-8")
@@ -747,12 +902,12 @@ def main() -> int:
     ledger = json.loads((REPO / "config/pipeline_decisions.json").read_text())
     busy = running_isos(subprocess.run(["ps", "-eo", "cmd"], capture_output=True, text=True).stdout)
     lex = json.loads((REPO / "publish/lexeme-alignments/manifest.json").read_text())
-    comp = json.loads((REPO / "publish/compact-alignments/manifest.json").read_text())
+    comp = edition_registry.load(REPO / "publish/part-alignments/manifest.json")    # the published editions (compact until 2026-12-03)
     pa_fp = REPO / "publish/part-alignments/manifest.json"
     pa = json.loads(pa_fp.read_text()) if "part-alignments" in names and pa_fp.exists() else None
     ok, skipped = [], {}
     for iso in isos:
-        why = preflight(iso, ledger, busy, lex, comp, args.allow_stale, pa)
+        why = preflight(iso, ledger, busy, lex, comp, args.allow_stale, pa, compact="compact-alignments" in names)
         (skipped.__setitem__(iso, why) if why else ok.append(iso))
     print(f"[publish_safe] {len(isos)} requested -> {len(ok)} pass preflight, {len(skipped)} left out", file=sys.stderr)
     for iso, why in list(skipped.items())[:15]:

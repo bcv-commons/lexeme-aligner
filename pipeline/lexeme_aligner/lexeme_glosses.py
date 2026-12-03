@@ -8,7 +8,7 @@ Counted once per source-word occurrence, from the chain's FINAL decision per wor
 publishes (compact_align._resolve: span extension first, then the eflomal/gloss contest rule, then gap fill), read from the
 edition's align_<method>_<tag>_<BOOK>.jsonl(.gz). Function tokens (prefixes, the article, אֵת ...) are counted too: the aligners
 link them although the compact main array leaves them out. A rendering = the linked target words, lowercased, in text order, one
-space between (a multi-word rendering stays one form). All editions of the language in the compact-alignments manifest are pooled
+space between (a multi-word rendering stays one form). All editions of the language in the edition registry are pooled
 (`sources`). Trim per lexeme: most frequent first, at most 8 forms, forms seen once or under 5% of the lexeme's count dropped, but
 the commonest form is always kept. `function` lists the lexemes that are function tokens (the aligner's `content: false`) in at
 least half of their counted occurrences (FUNCTION_SHARE; until 2026-11-09 a single one was enough, so Psalm-heading occurrences,
@@ -30,13 +30,14 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from lexeme_aligner import edition_registry
 from lexeme_aligner.align_files import tag_files
 from lexeme_aligner.compact_align import _resolve, edition_tags, load_contest_rule
 from lexeme_aligner.config import OUT
 
 REPO = Path(__file__).resolve().parents[2]
 LEX_ROOT = REPO / "publish/lexeme-alignments"
-COMPACT_MANIFEST = REPO / "publish/compact-alignments/manifest.json"
+EDITIONS_MANIFEST = edition_registry.MANIFEST                 # the published editions (edition_registry; was the compact manifest)
 METHODS = ("spanext", "eflomal", "gloss", "gapfill")          # = full_chain._METHODS, the compact main array's priority
 FORMAT = "lexeme-glosses/1"
 MAX_FORMS, MIN_SHARE = 8, 0.05
@@ -95,8 +96,8 @@ def trim(counts: collections.Counter) -> dict[str, list[list]]:
 
 
 def editions_of(iso: str) -> list[tuple[str, str]]:
-    """[(published edition id, align tag)] of the language in the compact-alignments manifest (compact_align.edition_tags)."""
-    return sorted(edition_tags(iso, COMPACT_MANIFEST).items())
+    """[(published edition id, align tag)] of the language in the edition registry (compact_align.edition_tags)."""
+    return sorted(edition_tags(iso, edition_registry.load(EDITIONS_MANIFEST)).items())
 
 
 def revision() -> str:
@@ -141,11 +142,11 @@ def main(argv: list[str] | None = None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sel = ap.add_mutually_exclusive_group(required=True)
     sel.add_argument("--iso", action="append", help="language (repeatable)")
-    sel.add_argument("--all", action="store_true", help="every language in the compact-alignments manifest")
+    sel.add_argument("--all", action="store_true", help="every language in the edition registry")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--out", type=Path, default=OUT, help="where the align jsonl files are")
     a = ap.parse_args(argv)
-    isos = a.iso or sorted(json.loads(COMPACT_MANIFEST.read_text(encoding="utf-8"))["languages"])
+    isos = a.iso or sorted(edition_registry.load(EDITIONS_MANIFEST)["languages"])
     rev = revision()
     if a.workers > 1:
         with ProcessPoolExecutor(a.workers) as ex:

@@ -254,7 +254,8 @@ def main(argv=None) -> int:
     if not a.build:
         ap.error("pass --tag or --build")
     from lexeme_aligner.derive_typology import editions_of, resolve_tag
-    manifest = json.loads(Path("publish/compact-alignments/manifest.json").read_text(encoding="utf-8"))["languages"]
+    from lexeme_aligner import edition_registry
+    manifest = edition_registry.load(Path("publish/part-alignments/manifest.json"))["languages"]
     prior = json.loads(OUT_FILE.read_text(encoding="utf-8")) if OUT_FILE.exists() else {"languages": {}}
     langs = prior.setdefault("languages", {})
     for n, iso in enumerate(sorted(manifest), 1):

@@ -76,7 +76,7 @@ def _world(tmp_path, monkeypatch, rows=3, manifest_rows=3, books=("GEN",), files
     part = tmp_path / "publish/lexeme-alignments/iso=xx"
     part.mkdir(parents=True)
     pq.write_table(pa.table({"a": list(range(rows))}), part / "data.parquet")
-    ed = tmp_path / "publish/compact-alignments/x/xx/ED1"
+    ed = tmp_path / "publish/part-alignments/x/xx/ED1"           # the registry's files (compact-alignments until 2026-12-03)
     ed.mkdir(parents=True)
     for f in files:
         (ed / f).write_text("{}")
@@ -97,15 +97,15 @@ def test_preflight_catches_each_unsafe_condition(tmp_path, monkeypatch):
     lex, comp = _world(tmp_path / "w2", monkeypatch, books=("GEN", "EXO"))
     assert any("missing book files" in w for w in ps.preflight("xx", {"xx": {}}, set(), lex, comp, allow_stale=True))
     lex["languages"]["xx"]["base_texts"] = ["ED1", "ED2"]
-    assert any("no compact-alignments for edition" in w for w in ps.preflight("xx", {"xx": {}}, set(), lex, comp, allow_stale=True))
+    assert any("no published edition (part-alignments) for edition" in w for w in ps.preflight("xx", {"xx": {}}, set(), lex, comp, allow_stale=True))
 
 
 def test_preflight_matches_a_hyphenated_edition_code_to_its_slugged_tag(tmp_path, monkeypatch):
     lex, comp = _world(tmp_path, monkeypatch)
     lex["languages"]["xx"]["base_texts"] = ["OGCB-GUJ"]                       # the edition code, as the pooled export names it
     comp["languages"]["xx"]["editions"] = {"xx_OGCB-GUJ": {"tag": "ogcb_guj", "books": ["GEN"]}}
-    (tmp_path / "publish/compact-alignments/x/xx/xx_OGCB-GUJ").mkdir(parents=True)
-    assert not any("no compact-alignments" in w for w in ps.preflight("xx", {"xx": {}}, set(), lex, comp, allow_stale=True))
+    (tmp_path / "publish/part-alignments/x/xx/xx_OGCB-GUJ").mkdir(parents=True)
+    assert not any("no published edition" in w for w in ps.preflight("xx", {"xx": {}}, set(), lex, comp, allow_stale=True))
 
 
 def test_preflight_leaves_out_a_language_unchanged_since_the_last_publish(tmp_path, monkeypatch):
@@ -336,3 +336,35 @@ def test_carry_entry_keys_adds_the_numbering_to_the_same_build_only():
     assert "versification" not in merged["languages"]["bbb"]["editions"]["bbb_x"] and "versification" not in merged["languages"]["ddd"]["editions"]["ddd_x"]
     assert merged["languages"]["ccc"]["editions"]["ccc_x"]["versification"] == "vul"
     assert ps.carry_entry_keys(merged, local, ["ddd"])["carried"] == 0                    # a second pass changes nothing
+
+
+def test_preflight_reads_the_part_alignments_files_and_the_compact_files_only_when_compact_is_published(tmp_path, monkeypatch):
+    """Since 2026-12-03 the edition list is the edition registry and the book files checked are part-alignments'; the frozen
+    compact-alignments (no longer rebuilt) is checked only when a run publishes it."""
+    lex, comp = _world(tmp_path, monkeypatch)
+    assert ps.preflight("xx", {"xx": {}}, set(), lex, comp, allow_stale=True) == []
+    (tmp_path / "publish/compact-alignments").mkdir(parents=True)
+    (tmp_path / "publish/compact-alignments/manifest.json").write_text(json.dumps(
+        {"languages": {"xx": {"editions": {"ED1": {"tag": "ed1", "books": ["GEN"]}}}}}))
+    assert any("compact edition ED1 is missing book files" in w
+               for w in ps.preflight("xx", {"xx": {}}, set(), lex, comp, allow_stale=True, compact=True))
+
+
+def test_published_stamps_record_a_push_and_drift_tells_in_step_from_ahead(tmp_path):
+    """owner 2026-12-03: what is on HF per language, beside the manifest (published.json, never uploaded)."""
+    local = {"languages": {"aa": {"rows": 1}, "bb": {"rows": 2}, "cc": {"rows": 3}}}
+    ps.write_stamps(tmp_path, "o/r", "rev1", "2026-12-03", {"aa": local["languages"]["aa"], "bb": local["languages"]["bb"]})
+    ps.write_stamps(tmp_path, "o/r-meta", "rev2", "2026-12-03", {"aa": None}, layer="meta")
+    local["languages"]["bb"]["rows"] = 5                                     # rebuilt, not pushed
+    st = ps.read_stamps(tmp_path)
+    assert ps.drift(local, st) == {"in_step": ["aa"], "ahead": ["bb"], "never": ["cc"]}
+    assert st["languages"]["aa"]["revision"] == "rev1" and st["layers"]["meta"]["languages"]["aa"] == {"revision": "rev2", "date": "2026-12-03"}
+    assert ps.STAMPS_NAME not in ps.selected_files("lexeme-alignments", "partition", ["aa"], tmp_path)
+
+
+def test_stamps_are_written_one_line_per_language():
+    doc = {"format": "published/1", "repo": "o/r", "languages": {"aa": {"revision": "r1"}, "bb": {"revision": "r2"}},
+           "layers": {"meta": {"repo": "o/m", "languages": {"aa": {"revision": "q"}}}}}
+    text = ps.stamps_text(doc)
+    assert json.loads(text) == doc
+    assert sum('"aa": {"revision": "r1"}' in line for line in text.splitlines()) == 1

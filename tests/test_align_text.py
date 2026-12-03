@@ -136,3 +136,16 @@ def test_split_detect_without_a_family_template_keeps_whole_words(tmp_path, monk
     args = argparse.Namespace(iso="eng", edition="eng_web", data=None, detect_books=None, no_source_parts=False)
     det, split = align_text.detect_split(args, tmp_path, tmp_path, None)
     assert split is None and det["record"] == {"status": "no family template", "lineage": ["indo1319"], "used": False}
+
+
+def test_plan_parts_prior_file_reaches_every_eflomal_step(tmp_path):
+    pf = tmp_path / "prior.tsv"
+    plain = align_text.plan_parts(tmp_path / "usj", "zin_wbt", "zin", tmp_path, "--nt", False, None, tmp_path / "w.parquet")
+    assert not any("--eflomal-prior-file" in c for _n, c, *_ in plain)
+    steps = align_text.plan_parts(tmp_path / "usj", "zin_wbt", "zin", tmp_path, "--nt", False, None, tmp_path / "w.parquet",
+                                  prior_file=pf)
+    efl = [c for n, c, *_ in steps if n.startswith("eflomal")]
+    assert efl and all(c[c.index("--eflomal-prior-file") + 1] == str(pf) for c in efl)
+    assert sum("--eflomal-prior-file" in c for _n, c, *_ in steps) == len(efl)
+    bridged = align_text.plan_parts(tmp_path / "usj", "zin_wbt", "zin", tmp_path, "", True, None, tmp_path / "w.parquet", prior_file=pf)
+    assert sum("--eflomal-prior-file" in c for _n, c, *_ in bridged) == 2

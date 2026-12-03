@@ -24,7 +24,9 @@ edition-discovery logic, no risk of drift between the two.
   6. export (final)                      re-aggregates eflomal+gloss+spanext+gapfill -> same partition
   7. aligned_mwe                         multi-word expressions (EVERY edition pooled, rows tagged by base_text)
   8. senses_attested                     OT/Hebrew sense attestation keyed on UBS sense ids (degrades to a no-op off-OT); the legacy BHSA-numbered scheme is retired
-  9. compact-alignments                  per-book, content-addressed (one run per EDITION, all of them) —
+  9. compact-alignments                  ONLY with --compact or --no-source-parts (owner 2026-12-03: frozen, not rebuilt;
+                                          part-alignments (9d) is the per-edition output and edition_registry the edition list)
+                                          per-book, content-addressed (one run per EDITION, all of them) —
                                           MAIN array includes spanext (compact_align.py's _resolve()
                                           fixed 2026-09-23 to let it win unconditionally, never
                                           relitigated by the eflomal/gloss contest rule)
@@ -104,6 +106,10 @@ def main() -> int:
     ap.add_argument("--from-fold", action="store_true",
                     help="with --source-parts: reuse the parts run already in PARTS_OUT (no ingest, no alignment) and start at step 5c "
                          "(fold), e.g. after a change to the fold, part-alignments or compact")
+    ap.add_argument("--compact", action="store_true",
+                    help="also rebuild compact-alignments (step 9). Off by default since 2026-12-03 (owner: compact is frozen and is not "
+                         "rebuilt by the batches; part-alignments is the per-edition output). Always on with --no-source-parts, where "
+                         "compact is the only per-edition output.")
     ap.add_argument("--no-function-rule", action="store_true",
                     help="skip step 5d (function_rule.py, the free function-word window rule)")
     ap.add_argument("--no-ledger", action="store_true",
@@ -312,15 +318,20 @@ def main() -> int:
     # step 9 on source parts: part-alignments FIRST (part_alignments.py, from the parts run's own files, keyed by word-parts ids; local
     # write), then compact = its fold (compact_align --from-parts -> pa_fold; owner 2026-11-23). If part-alignments fails, compact resolves
     # the folded word view in OUT as before, with a warning.
+    # Since 2026-12-03 (owner) compact runs only with --compact or on the word route (--no-source-parts): it is frozen and no reader
+    # needs it (the edition list is edition_registry, read from the part-alignments manifest).
     pa_ok = set()
     if args.source_parts:
         for tag in fold_tags:
             if _run("part_alignments", "--iso", tag, "--publish-iso", args.iso, "--usj-dir", usj_dirs[tag], "--out-dir", PARTS_OUT,
-                    "--dest", PART_ALIGNMENTS_ROOT, "--methods", _RESOLVE_METHODS, env=penv, soft=True):
+                    "--dest", PART_ALIGNMENTS_ROOT, "--methods", _RESOLVE_METHODS,
+                    *(() if tag in stat_tags else ("--not-in-statistics-pool",)), env=penv, soft=True):
                 pa_ok.add(tag)
             else:
-                print(f"[full_chain] WARNING: {tag}: part-alignments failed — compact from the word view", file=sys.stderr)
-    for tag in run_tags:
+                print(f"[full_chain] WARNING: {tag}: part-alignments failed"
+                      f"{' — compact from the word view' if args.compact else ' (compact is off: no per-edition output; --compact builds it from the word view)'}",
+                      file=sys.stderr)
+    for tag in (run_tags if args.compact or not args.source_parts else []):    # owner 2026-12-03: compact is frozen, not rebuilt
         _run("compact_align", "--iso", tag, "--publish-iso", args.iso, "--usj-dir", usj_dirs[tag],
              "--methods", _RESOLVE_METHODS, *(() if tag in stat_tags else ("--not-in-statistics-pool",)),
              *(("--from-parts", PART_ALIGNMENTS_ROOT) if tag in pa_ok else ()), env=env, soft=True)

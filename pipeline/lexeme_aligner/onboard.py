@@ -265,13 +265,14 @@ def _drop_near_duplicates(seen: dict[str, dict], classification: dict[str, list[
     return [v for k, v in seen.items() if k not in dropped]
 
 
-_COMPACT_MANIFEST = Path("publish/compact-alignments/manifest.json")
+_EDITIONS_MANIFEST = Path("publish/part-alignments/manifest.json")    # read through edition_registry (the compact manifest until 2026-12-03)
 
 
-def _published_tags(iso: str, manifest_path: Path = _COMPACT_MANIFEST) -> set[str]:
-    """Slugged tags of the editions of `iso` we already publish (compact-alignments manifest), lower-case. Empty if unknown."""
+def _published_tags(iso: str, manifest_path: Path = _EDITIONS_MANIFEST) -> set[str]:
+    """Slugged tags of the editions of `iso` we already publish (edition_registry), lower-case. Empty if unknown."""
+    from lexeme_aligner import edition_registry
     try:
-        langs = json.loads(Path(manifest_path).read_text(encoding="utf-8")).get("languages", {})
+        langs = edition_registry.load(manifest_path).get("languages", {})
     except (OSError, ValueError):
         return set()
     slug = lambda x: "".join(c if c.isalnum() else "_" for c in x.lower())          # noqa: E731
@@ -283,11 +284,12 @@ def _published_tags(iso: str, manifest_path: Path = _COMPACT_MANIFEST) -> set[st
     return out
 
 
-def _known_language_name(iso: str, pins_dir: Path = Path("config/pins"), manifest_path: Path = _COMPACT_MANIFEST) -> str | None:
+def _known_language_name(iso: str, pins_dir: Path = Path("config/pins"), manifest_path: Path = _EDITIONS_MANIFEST) -> str | None:
     """The language name from an edition we already hold, for a language whose current editions carry none (the catalog's `o` source has
     no language name in its pin): any pin of one of the language's published editions that has one. None if nothing is known."""
     try:
-        editions = json.loads(Path(manifest_path).read_text(encoding="utf-8")).get("languages", {}).get(iso, {}).get("editions", {})
+        from lexeme_aligner import edition_registry
+        editions = edition_registry.load(manifest_path).get("languages", {}).get(iso, {}).get("editions", {})
     except (OSError, ValueError):
         return None
     for key, e in editions.items():

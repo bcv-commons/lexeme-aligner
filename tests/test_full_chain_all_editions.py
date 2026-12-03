@@ -1,4 +1,4 @@
-"""full_chain has no privileged edition: compact-alignments runs once per edition and aligned_mwe pools them all."""
+"""full_chain has no privileged edition: compact-alignments (word route, or --compact) runs once per edition and aligned_mwe pools them all."""
 import sys
 from pathlib import Path
 
@@ -142,24 +142,30 @@ def test_parts_route_without_a_thin_ot_runs_eflomal_once(monkeypatch, tmp_path):
     assert len(ef) == 1 and "--all" in ef[0] and "--nt-bridge" not in ef[0]
 
 
-def test_source_parts_route(monkeypatch, tmp_path):
-    """--source-parts: steps 2-5b on the parts spine into PARTS_OUT, folded per edition into OUT before the word-level steps, and
-    part-alignments written per edition from the parts run."""
-    from lexeme_aligner.config import OUT, PARTS_OUT
+def _source_parts_chain(monkeypatch, tmp_path, extra=(), editions=("AAA", "BBB"), stat=None):
     spine = tmp_path / "parts.db"
     spine.write_bytes(b"")
     calls = []
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(fc, "_run", lambda mod, *a, env, **k: (calls.append((mod, [str(v) for v in a], env)), True)[1])
     monkeypatch.setattr(fc, "allowed_testaments", lambda iso, exclusions: {"nt", "ot"})
-    monkeypatch.setattr(fc, "editions_for", lambda iso, testaments, cfg: [{"edition_code": "AAA"}, {"edition_code": "BBB"}])
-    monkeypatch.setattr(sys, "argv", ["full_chain", "--iso", "xyz", "--skip-ingest", "--source-parts", str(spine)])
-    tags = [fc._tag("xyz", e, is_primary=(i == 0)) for i, e in enumerate(["AAA", "BBB"])]
+    monkeypatch.setattr(fc, "editions_for", lambda iso, testaments, cfg: [
+        {"edition_code": e, **({"statistics": stat[i]} if stat else {})} for i, e in enumerate(editions)])
+    monkeypatch.setattr(sys, "argv", ["full_chain", "--iso", "xyz", "--skip-ingest", "--source-parts", str(spine), *extra])
+    tags = [fc._tag("xyz", e, is_primary=(i == 0)) for i, e in enumerate(editions)]
     for t in tags:
         d = tmp_path / "pipeline/work/ingest-cache" / f"usj-{t}"
         d.mkdir(parents=True)
         (d / "01-GEN.json").write_text("{}")
     assert fc.main() == 0
+    return calls, tags, spine
+
+
+def test_source_parts_route(monkeypatch, tmp_path):
+    """--source-parts: steps 2-5b on the parts spine into PARTS_OUT, folded per edition into OUT before the word-level steps, and
+    part-alignments written per edition from the parts run. compact-alignments is NOT rebuilt (owner 2026-12-03: frozen)."""
+    from lexeme_aligner.config import OUT, PARTS_OUT
+    calls, tags, spine = _source_parts_chain(monkeypatch, tmp_path)
     mods = [m for m, _, _ in calls]
     parts_env = {"onboard", "run_pilot", "span_extension", "gapfill", "residual_align", "function_rule", "part_alignments"}
     for m, _, env in calls:
@@ -173,9 +179,22 @@ def test_source_parts_route(monkeypatch, tmp_path):
     assert max(i for i, m in enumerate(mods) if m == "residual_align") < mods.index("parts_fold") < mods.index("export_lex")
     pa = [a for m, a, _ in calls if m == "part_alignments"]
     assert [_arg(a, "--iso") for a in pa] == tags and all(_arg(a, "--out-dir") == str(PARTS_OUT) for a in pa)
+    assert "compact_align" not in mods
+
+
+def test_compact_is_rebuilt_only_when_asked_for(monkeypatch, tmp_path):
+    calls, tags, _ = _source_parts_chain(monkeypatch, tmp_path, extra=("--compact",))
+    mods = [m for m, _, _ in calls]
     compact = [a for m, a, _ in calls if m == "compact_align"]
+    assert [_arg(a, "--iso") for a in compact] == tags
     assert all(_arg(a, "--from-parts") == str(fc.PART_ALIGNMENTS_ROOT) for a in compact)
     assert max(i for i, m in enumerate(mods) if m == "part_alignments") < mods.index("compact_align")
+
+
+def test_an_edition_outside_the_statistics_pool_is_marked_in_part_alignments(monkeypatch, tmp_path):
+    calls, tags, _ = _source_parts_chain(monkeypatch, tmp_path, stat=(True, False))
+    pa = {_arg(a, "--iso"): a for m, a, _ in calls if m == "part_alignments"}
+    assert "--not-in-statistics-pool" not in pa[tags[0]] and "--not-in-statistics-pool" in pa[tags[1]]
 
 
 def test_from_fold_skips_ingest_and_alignment(monkeypatch, tmp_path):
@@ -192,7 +211,7 @@ def test_from_fold_skips_ingest_and_alignment(monkeypatch, tmp_path):
     (d / "01-GEN.json").write_text("{}")
     assert fc.main() == 0
     assert not {"onboard", "run_pilot", "span_extension", "gapfill", "residual_align"} & set(calls)
-    assert calls[0] == "parts_fold" and "compact_align" in calls
+    assert calls[0] == "parts_fold" and "part_alignments" in calls and "compact_align" not in calls
 
 
 def test_source_parts_is_the_default(monkeypatch, tmp_path):

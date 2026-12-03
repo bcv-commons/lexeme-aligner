@@ -206,5 +206,10 @@
  ],
  "vote": true,
  "seeds_credit": "make-tanakh-research lab/training/grammar/swh.json (MIT), closed lists from Ashton 1944 / Mohammed 2001; plus common Proto-Bantu concords and tense/negative forms (after Meeussen 1967, Bantu Grammatical Reconstructions)",
- "text_forms": false
+ "text_forms": false,
+ "pair_trust": {
+  "min_links": 2,
+  "min_share": 0.5,
+  "_doc": "dominant pair (part-alignments meta `dom`): links >= min_links and share of its lexeme >= min_share. Measured 2026-12-03 by make-tanakh-research on swh_ulb / lug_bib (Hebrew NT, against their paid reference): dominant from 2 links right .88/.85, from 5 links .98/.97; non-dominant 5+ links .87/.81."
+ }
 }

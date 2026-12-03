@@ -186,8 +186,8 @@ def test_build_analyses_every_edition_and_replaces_old_single_edition_entries(tm
     import sys
     from lexeme_aligner import derive_typology as dt
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "publish/compact-alignments").mkdir(parents=True)
-    (tmp_path / "publish/compact-alignments/manifest.json").write_text(json.dumps({"languages": {
+    (tmp_path / "publish/part-alignments").mkdir(parents=True)
+    (tmp_path / "publish/part-alignments/manifest.json").write_text(json.dumps({"languages": {
         "xx": {"editions": {"E1": {"tag": "xx_a", "books": ["GEN"]}, "E2": {"tag": "xx_b", "books": ["GEN"]}}},
         "yy": {"editions": {"E1": {"tag": "yy_a", "books": ["GEN"]}}}}}))
     out_file = tmp_path / "article_bound.json"

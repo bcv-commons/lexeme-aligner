@@ -19,7 +19,7 @@ from pathlib import Path
 from lexeme_aligner.config import LEX_ROOT, PRIOR_PACK, _REPO_ROOT
 
 CONFIG = _REPO_ROOT / "config" / "nt_bridge.json"
-COMPACT_MANIFEST = _REPO_ROOT / "publish" / "compact-alignments" / "manifest.json"
+EDITIONS_MANIFEST = _REPO_ROOT / "publish" / "part-alignments" / "manifest.json"   # read through edition_registry (was the compact manifest)
 
 
 def load_config(path: Path = CONFIG) -> dict:
@@ -162,16 +162,16 @@ def pool_renderings(partition: Path, exclude: set[str], lexemes: set[str], keep=
 
 
 def pool_sources(tag: str, cfg: dict, manifest: Path | dict | None = None) -> tuple[str, set[str]] | None:
-    """(language iso, compact edition ids to pool from) for edition `tag`: the language's OTHER editions in the compact-alignments
-    manifest with at least pool.min_ot_books OT books (an edition with a thin OT of its own has weak OT renderings to lend). None when
-    the pool is off, the tag is in no language, or no such edition exists."""
+    """(language iso, edition ids to pool from) for edition `tag`: the language's OTHER editions in the edition registry
+    (edition_registry: the part-alignments manifest's main editions; the compact manifest until 2026-12-03) with at least
+    pool.min_ot_books OT books (an edition with a thin OT of its own has weak OT renderings to lend). None when the pool is off,
+    the tag is in no language, or no such edition exists."""
     from lexeme_aligner.run_pilot import OT_BOOKS
     pc = cfg.get("pool") or {}
     if not pc.get("enabled"):
         return None
-    manifest = COMPACT_MANIFEST if manifest is None else manifest
-    doc = manifest if isinstance(manifest, dict) else (json.loads(Path(manifest).read_text(encoding="utf-8"))
-                                                       if Path(manifest).exists() else {})
+    from lexeme_aligner import edition_registry
+    doc = edition_registry.load(EDITIONS_MANIFEST if manifest is None else manifest)
     for iso, e in doc.get("languages", {}).items():
         eds = e.get("editions", {})
         if not any((v.get("tag") or ed).lower() == tag.lower() for ed, v in eds.items()):

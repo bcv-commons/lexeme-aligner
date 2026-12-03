@@ -36,10 +36,38 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-EDITIONS = {"heb_scg": "scg"}
+EDITIONS = {"heb_scg": "scg", "heb_mod": "del"}     # heb_mod = Delitzsch (2026-12-03: one local, unpublished run, owner's yes)
 PIN = {"dataset": "bcv-commons/hebrew-nt-source", "tag": "v0.1", "revision": "96d4eaca15f4441f057d283858603fec0cbe5c03",
        "licence": "CC BY 4.0",
        "part_ids": "mended table (hebrew-nt-source v0.1); from the older hebrew-nt-analysis table (words bf6aebcc) via its heb_scg/id_map.tsv"}
+PINS = {"heb_scg": PIN,
+        # LOCAL, UNPUBLISHED (bcv-query 2026-12-03: their user publishes nothing until the end of the current plan): read in place
+        "heb_mod": {"dataset": "bcv-commons/hebrew-nt-source", "tag": "v0.4-local", "licence": "CC BY 4.0",
+                    "revision": "local, unpublished: bcv-query releases-2026-12-03/hebrew-nt-source-v0.4 (code 0922adf+uncommitted)",
+                    "part_ids": "Delitzsch's mended table (export-next-2026-11-28); ids del:BBCCCVVVWWWN, positions from 0 (no verse "
+                                "number token)"}}
+
+
+# opt-in local builds of a release that is not published yet ($ALIGNER_NT_SOURCE_TAG=<tag>; the spines go to work/hebrew-nt-source/<tag>)
+LOCAL_PINS = {("heb_scg", "v0.4-local"): {**PINS["heb_mod"], "part_ids": "Salkinson's mended table, ids and cuts = v0.1-v0.3; v0.4 "
+                                          "gives 1,583 words / 3,721 parts a Tanakh lexeme instead of a minted key (`lexeme_basis`)"},
+              ("heb_mod", "v0.4-local"): PINS["heb_mod"]}
+
+
+def pin_of(edition: str, tag: str | None = None) -> dict:
+    """The hebrew-nt-source pin of a Hebrew NT edition (heb_scg: published v0.1; heb_mod: the local v0.4 build). `tag` (or
+    $ALIGNER_NT_SOURCE_TAG) picks a LOCAL_PINS build instead, e.g. heb_scg on the unpublished v0.4 (2026-12-03, prepared for the end)."""
+    import os
+    tag = tag or os.environ.get("ALIGNER_NT_SOURCE_TAG")
+    if tag and (edition, tag) in LOCAL_PINS:
+        return LOCAL_PINS[(edition, tag)]
+    if tag and tag != PINS.get(edition, {}).get("tag"):
+        raise SystemExit(f"hebrew_nt_source: no {tag!r} build of {edition!r} (local: {sorted(LOCAL_PINS)})")
+    if edition not in PINS:
+        raise SystemExit(f"hebrew_nt_source: no pin for {edition!r} (known: {sorted(PINS)})")
+    return PINS[edition]
+
+
 FILES = {"words": "words.parquet", "parts": "parts.parquet", "verse_map": "verse_map.tsv", "new_lexemes": "new_lexemes.tsv"}
 CONTENT = {"noun", "verb", "adj"}
 NEW_BASE = 900000
@@ -184,8 +212,8 @@ def build(src: Path, out: Path, edition: str = "heb_scg", macula: Path | None = 
     acols = [r[1] for r in con.execute("PRAGMA table_info(spine_assimilated_articles)")]
     if acols == ["book", "chapter", "verse", "after_idx"]:
         con.executemany("INSERT INTO spine_assimilated_articles VALUES (?, ?, ?, ?)", assim)
-    pin = {**PIN, "edition": edition, "verse_keys": verse_keys, "units": "tokens = level-1 parts, units = level-2 pieces", **{k: _sha(src / edition / f) for k, f in FILES.items() if (src / edition / f).exists()}}
-    meta = {"nt_source": json.dumps(pin), "source_greek": f"none: NT = {edition} (bcv-commons/hebrew-nt-source {PIN['tag']})",
+    pin = {**pin_of(edition), "edition": edition, "verse_keys": verse_keys, "units": "tokens = level-1 parts, units = level-2 pieces", **{k: _sha(src / edition / f) for k, f in FILES.items() if (src / edition / f).exists()}}
+    meta = {"nt_source": json.dumps(pin), "source_greek": f"none: NT = {edition} (bcv-commons/hebrew-nt-source {pin_of(edition)['tag']})",
             "words": str(con.execute("SELECT COUNT(*) FROM spine_words").fetchone()[0]),
             "base_spine": macula.name, "base_spine_sha256": _sha(macula)}
     con.execute("DELETE FROM spine_meta WHERE key IN ('spine_content_sha256', 'macula_spine_sha256')")

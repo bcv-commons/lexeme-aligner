@@ -54,7 +54,7 @@ def test_function_list_needs_mostly_function_occurrences(tmp_path, monkeypatch):
         _pair(3, "hbo:0853", "med", [3], content=False)]}])
     man = tmp_path / "manifest.json"
     man.write_text(json.dumps({"languages": {"dan": {"editions": {"dan_a": {}}}}}))
-    monkeypatch.setattr(lg, "COMPACT_MANIFEST", man)
+    monkeypatch.setattr(lg, "EDITIONS_MANIFEST", man)
     lg.build("dan", out, tmp_path / "lex", rev="abc")
     assert json.loads((tmp_path / "lex/iso=dan/top.json").read_text())["function"] == ["hbo:0853"]
 
@@ -66,7 +66,7 @@ def test_build_pools_editions(tmp_path, monkeypatch):
         _write(out / f"align_eflomal_{tag}_RUT.jsonl", [{"chapter": 1, "verse": 1, "pairs": [_pair(0, "hbo:0430", word, [0])]}])
     man = tmp_path / "manifest.json"
     man.write_text(json.dumps({"languages": {"dan": {"editions": {"dan_a": {}, "DANB": {"tag": "danb"}, "dan_c": {}}}}}))
-    monkeypatch.setattr(lg, "COMPACT_MANIFEST", man)
+    monkeypatch.setattr(lg, "EDITIONS_MANIFEST", man)
     rep = lg.build("dan", out, tmp_path / "lex", rev="abc")
     doc = json.loads((tmp_path / "lex/iso=dan/top.json").read_text())
     assert doc["format"] == lg.FORMAT and doc["revision"] == "abc"

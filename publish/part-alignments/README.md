@@ -172,6 +172,13 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   otherwise the rendering as `rend` defines it. `0` = withheld, as in `rend`. It is a trust signal the reader thresholds: on four
   Bantu editions checked against an independently produced reference alignment (make-tanakh-research, 2026-12-02), a pair linked once was right about
   half the time, a pair linked twenty times or more about nine times in ten.
+- **Meta `lexn` and `dom`** (from the next update of each edition): `lexn` = one integer per linked entry, like `pairs`: how many
+  linked entries of this edition join the same source lexeme to any target, so `pairs / lexn` is the pair's share of its lexeme.
+  `dom` = `1` where the pair is its lexeme's dominant rendering: linked at least twice and holding at least half of the lexeme's
+  entries (the thresholds are set per language family; these are the Bantu and default values), else `0`. Checked against the same
+  independent reference on the Swahili and Ganda New Testaments: a dominant pair linked two to four times was right in 88 % / 85 %
+  of its links, one linked five times or more in 98 % / 97 %, against 87 % / 81 % for a non-dominant pair linked five times or more.
+  Both are trust signals for the reader; they change no link. `0` in `lexn` = withheld, as in `pairs`.
 - **Meta `runs`** (only in an edition whose manifest entry has `runs` = N, N > 1): the statistical aligner samples, so two runs on the
   same text differ; such an edition was run N times. The links are those of run 1; `runs` has one digit per linked entry (dense,
   like `conf`): in how many of the N runs (run 1 included, so 1..N) the IDENTICAL entry stands, same source unit and the same

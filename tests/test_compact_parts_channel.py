@@ -81,3 +81,25 @@ def test_aramaic_bridge_keys_come_from_the_config_and_an_experiment_can_switch_t
     (tmp_path / "data" / "words.parquet").write_bytes(b"y")                       # not the pinned file: the run stops
     with pytest.raises(SystemExit):
         nb.aramaic_setting(cfg, {"ALIGNER_NT_BRIDGE_ARAMAIC_DIR": str(tmp_path)})
+
+
+def test_lexn_and_dom_channels_from_the_pair_keys():
+    keys = {"GEN 1:1": [("H1", "a"), ("H2", "a"), None], "GEN 1:2": [("H1", "a"), ("H1", "b")], "GEN 1:3": [("H1", "a")]}
+    assert ca.lexeme_counts(keys) == {"GEN 1:1": "4 1 0", "GEN 1:2": "4 4", "GEN 1:3": "4"}
+    # H1 -> a: 3 of 4 links, dominant; H1 -> b: once; H2 -> a: once (a lexeme's only pair is not dominant below two links)
+    assert ca.dominant_flags(keys) == {"GEN 1:1": "1 0 0", "GEN 1:2": "1 0", "GEN 1:3": "1"}
+    assert ca.dominant_flags(keys, min_links=4) == {"GEN 1:1": "0 0 0", "GEN 1:2": "0 0", "GEN 1:3": "0"}
+    assert ca.dominant_flags(keys, min_share=0.8) == {"GEN 1:1": "0 0 0", "GEN 1:2": "0 0", "GEN 1:3": "0"}
+
+
+def test_pair_trust_thresholds_come_from_the_family_file(monkeypatch):
+    from lexeme_aligner import split_gen
+    monkeypatch.setattr(split_gen, "family_of", lambda iso: "bantu" if iso == "swh" else None)
+    assert ca.pair_trust("swh") == {"min_links": 2, "min_share": 0.5}
+    assert ca.pair_trust("xyz") == ca.PAIR_TRUST_DEFAULT and ca.pair_trust(None) == ca.PAIR_TRUST_DEFAULT
+
+
+def test_lexn_and_dom_are_part_alignments_channels():
+    from lexeme_aligner import part_alignments as pa
+    assert "lexn" in pa.CHANNELS and "dom" in pa.CHANNELS
+    assert "lexn" not in ca.SIDECAR_CHANNELS and "dom" not in ca.SIDECAR_CHANNELS

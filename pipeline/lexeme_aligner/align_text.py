@@ -130,24 +130,27 @@ PARTS = "parts"                              # OUT/parts/{usj,out,priors}: the p
 
 
 def plan_parts(usj: Path, edition: str, iso: str, out: Path, scope: str, bridge: bool, lang_name: str | None,
-               split: Path, index_root: Path | None = None, word_spine: Path | None = None, mark: str = "") -> list[tuple[str, list[str], dict]]:
+               split: Path, index_root: Path | None = None, word_spine: Path | None = None, mark: str = "",
+               prior_file: Path | None = None) -> list[tuple[str, list[str], dict]]:
     """[(step name, [module, args...], extra env)] for alignment by word parts — pure, the tests call it. `index_root`: as in plan().
     `word_spine` (part to part, 2026-11-29): the steps run on SOURCE parts too (the run's env carries the parts spine, as full_chain's
     target-parts route on source parts): the view's links are folded to the edition's tokens in OUT (source positions stay parts-spine
     positions), then to the word view in OUT/words (parts_fold); OUT/part-alignments is written from OUT (source part -> target part,
-    both first-class) and compact is its fold, on the word spine."""
+    both first-class) and compact is its fold, on the word spine. `prior_file` (align-text --eflomal-prior-file, experimental): extra
+    eflomal LEX priors for the eflomal step(s), run_pilot's TSV (source strong, target part, weight), e.g. a first pass's sure pairs."""
     view, vout, priors = out / PARTS / "usj", out / PARTS / "out", out / PARTS / "priors"
     venv = {"ALIGNER_OUT": str(vout)}
     common = ["--iso", edition, "--publish-iso", iso, "--usj-dir", str(view), "--out", str(vout)]
     name = ["--lang-name", lang_name] if lang_name else []
     pilot = ["lexeme_aligner.run_pilot", *common, *name]
+    efl = ["--eflomal-prior-file", str(prior_file)] if prior_file else []
     steps: list[tuple[str, list[str], dict]] = [
         ("parts-view", ["lexeme_aligner.target_parts", "view", "--usj", str(usj), "--split", str(split), "--view", str(view)], {})]
     if bridge:
-        steps += [("eflomal-nt", [*pilot, "--method", "eflomal", "--nt"], venv),
-                  ("eflomal-ot", [*pilot, "--method", "eflomal", "--ot", "--nt-bridge"], venv)]
+        steps += [("eflomal-nt", [*pilot, "--method", "eflomal", "--nt", *efl], venv),
+                  ("eflomal-ot", [*pilot, "--method", "eflomal", "--ot", "--nt-bridge", *efl], venv)]
     else:
-        steps += [("eflomal", [*pilot, "--method", "eflomal", scope], venv)]
+        steps += [("eflomal", [*pilot, "--method", "eflomal", scope, *efl], venv)]
     steps += [
         ("part-priors", ["lexeme_aligner.target_parts", "priors", "--tag", edition, "--iso", iso, "--view-out", str(vout), "--view", str(view),
                          "--split", str(split), "--lex-root", str(priors)], venv),
@@ -355,14 +358,15 @@ def nt_source_env(nt_source: str, data: Path | None) -> tuple[dict, dict]:
     if nt_source == "grc":
         return {}, {"used": "grc", "what": "Greek NT (MACULA Nestle 1904)"}
     from lexeme_aligner import hebrew_nt_source as HNS
-    d = (data / "hebrew-nt-source" / HNS.PIN["tag"]) if data else REPO / "pipeline" / "work" / "hebrew-nt-source" / HNS.PIN["tag"]
+    pin = HNS.pin_of(nt_source)
+    d = (data / "hebrew-nt-source" / pin["tag"]) if data else REPO / "pipeline" / "work" / "hebrew-nt-source" / pin["tag"]
     word, parts = d / HNS.word_spine_name(nt_source), d / HNS.parts_spine_name(nt_source)
     if not (word.is_file() and parts.is_file()):
         raise SystemExit(f"align-text: no {nt_source} spines in {d}: run lexeme-aligner fetch-inputs --nt-source {nt_source}"
                          + ("" if data else f" (or python -m lexeme_aligner.hebrew_nt_source --out {d})"))
     return ({"ALIGNER_SPINE_DB": str(word), "ALIGNER_PARTS_SPINE_DB": str(parts)},
-            {"used": nt_source, "what": f"Hebrew NT {nt_source} (bcv-commons/hebrew-nt-source {HNS.PIN['tag']}, {HNS.PIN['licence']})",
-             "pin": HNS.PIN, "word_spine": _file_entry(word), "parts_spine": _file_entry(parts), "mark": "h"})
+            {"used": nt_source, "what": f"Hebrew NT {nt_source} (bcv-commons/hebrew-nt-source {pin['tag']}, {pin['licence']})",
+             "pin": pin, "word_spine": _file_entry(word), "parts_spine": _file_entry(parts), "mark": "h"})
 
 
 def settings_path(p: str, iso: str, data: Path | None) -> Path:
@@ -551,13 +555,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--versification", default=None, help="the text's verse numbering: eng (English/KJV, protestant), org (Hebrew), "
                     "lxx, vul, rso, orgw, catm. Default: detected from the text; a text with gaps (most chapters missing verses) cannot be "
                     "detected and gets eng")
+    ap.add_argument("--eflomal-prior-file", type=Path, default=None,
+                    help="experimental, parts route only: extra eflomal LEX priors (TSV: source strong, target part, weight) for every "
+                         "run's eflomal step, e.g. a first pass's sure pairs (make-tanakh-research's prior pass, 2026-12-03)")
     ap.add_argument("--runs", type=int, default=1, help="run the chain N times; run 1's compact gets a `runs` agreement channel")
     ap.add_argument("--source-parts", type=Path, default=None, help="the parts spine (default: fetch-inputs' copy in --data, else this "
                     "checkout's pipeline/lexeme-spine-macula-parts-v1.1.db). align-text aligns on SOURCE parts (word-parts v1.1) by default "
                     "since 0.4.0: OUT/part-alignments, compact = its fold, the Jev layer from the word view (OUT/words)")
     ap.add_argument("--no-source-parts", action="store_true", help="align on whole source words (align-text before 0.4.0)")
-    ap.add_argument("--nt-source", default="grc", choices=["grc", "heb_scg"], help="what the NT books are aligned against: grc = the "
+    ap.add_argument("--nt-source", default="grc", choices=["grc", "heb_scg", "heb_mod"], help="what the NT books are aligned against: grc = the "
                     "Greek NT (MACULA Nestle 1904, default), heb_scg = the Salkinson-Ginsburg Hebrew NT (bcv-commons/hebrew-nt-source; "
+                    "heb_mod = Delitzsch, a LOCAL unpublished v0.4 build, experimental; "
                     "fetch-inputs --nt-source heb_scg). A Hebrew NT is a second hop (a translation of the Greek): the output is the edition "
                     "marked h (<iso>-h_<rest>), an alternative layer beside the Greek-source one. OT books are aligned to the Hebrew Bible as always")
     ap.add_argument("--books", default=None, help="with --jev: only these books (comma-separated codes, e.g. PHM,RUT); the chain still "
@@ -632,6 +640,10 @@ def main(argv: list[str] | None = None) -> int:
                              + "; or pass --no-source-parts")
         word_spine = data_inputs(env)["spine"].resolve()
         env.update(ALIGNER_SPINE_DB=str(args.source_parts), ALIGNER_WORD_SPINE_DB=str(word_spine))
+    if args.eflomal_prior_file and not split:
+        raise SystemExit("align-text: --eflomal-prior-file is for the parts route (--split) only")
+    if args.eflomal_prior_file and not args.eflomal_prior_file.is_file():
+        raise SystemExit(f"align-text: no prior file {args.eflomal_prior_file}")
     if split:
         pool, pool_rec = None, {"used": False, "why": "--split: the parts route takes part-level priors from its own view"}
     else:
@@ -646,7 +658,7 @@ def main(argv: list[str] | None = None) -> int:
             (rd / "parts-pin.json").write_text(json.dumps(split_pin, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             (rd / "parts-entry.json").write_text(json.dumps({"parts": split_pin}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             rsteps = plan_parts(usj, args.edition, args.iso, rd, scope, bridge, args.lang_name, split, out / "compact" / INDEX, word_spine,
-                                mark)
+                                mark, args.eflomal_prior_file)
         else:
             rsteps = plan(usj, args.edition, args.iso, rd, scope, bridge, args.lang_name, pool, out / "compact" / INDEX, word_spine, mark)
         renv = dict(step_env(rd, data), **nt_env)
@@ -667,6 +679,7 @@ def main(argv: list[str] | None = None) -> int:
         **({"split": {"path": str(split), "pin": split_pin}} if split else {}),
         **({"split_detect": detected["record"]} if detected else {}),
         **({"runs": args.runs} if args.runs > 1 else {}),
+        **({"eflomal_prior_file": _file_entry(args.eflomal_prior_file)} if args.eflomal_prior_file else {}),
         "source_parts": ({**_file_entry(args.source_parts), "word_spine": str(word_spine)} if word_spine is not None
                          else {"used": False, "why": source_parts_off}),
         "data": {k: _file_entry(fp) for k, fp in inputs.items()},

@@ -1,88 +1,105 @@
 {
- "languages": {
-  "heb": {
-   "editions": {
-    "heb_scg": {
-     "books": [
-      "1CO",
-      "1JN",
-      "1PE",
-      "1TH",
-      "1TI",
-      "2CO",
-      "2JN",
-      "2PE",
-      "2TH",
-      "2TI",
-      "3JN",
-      "ACT",
-      "COL",
-      "EPH",
-      "GAL",
-      "HEB",
-      "JAS",
-      "JHN",
-      "JUD",
-      "LUK",
-      "MAT",
-      "MRK",
-      "PHM",
-      "PHP",
-      "REV",
-      "ROM",
-      "TIT"
-     ],
-     "classes": {
-      "kept": 79281,
-      "edited": 6857,
-      "edited-wide": 5243,
-      "inside": 22381,
-      "part": 4075
-     },
-     "ids_linked": 118166,
-     "ids_none": 19580,
-     "ids_on_2plus_tokens": 7428,
-     "part_positions": 64890,
-     "tokens_added": 14659,
-     "spine_verses_not_in_edition": [
-      "MRK 16:99"
-     ],
-     "ids_without_edition_verse": 33,
-     "jev": {
-      "design": "v4",
-      "theta": 0.0,
-      "provider": "typesafe"
-     },
-     "built": "2026-10-23",
-     "hand_check": {
-      "date": "2026-10-23",
-      "kept": "25/25",
-      "edited": "25/39",
-      "edited-wide": "17/36",
-      "inside": "21/25",
-      "part": "21/25 (and 47/61 in the 130-case comparison with Jev)",
-      "none": "19/25"
-     },
-     "parts": {
-      "dataset": "bcv-commons/hebrew-nt-analysis",
-      "revision": "v0.1",
-      "file": "heb_scg/words.parquet",
-      "sha256": "bf6aebcc96dcb330984b9ffc2d44a12b77f24aa91c8d7b654ef4f040a62224b5",
-      "min_p_split": 0.9
-     }
+  "format_version": 1,
+  "ids": "MACULA Greek (Nestle 1904) tree word ids: 'n' + BBCCCVVVWWW, e.g. n40001001001",
+  "languages": {
+    "heb": {
+      "editions": {
+        "heb_scg": {
+          "books": [
+            "1CO",
+            "1JN",
+            "1PE",
+            "1TH",
+            "1TI",
+            "2CO",
+            "2JN",
+            "2PE",
+            "2TH",
+            "2TI",
+            "3JN",
+            "ACT",
+            "COL",
+            "EPH",
+            "GAL",
+            "HEB",
+            "JAS",
+            "JHN",
+            "JUD",
+            "LUK",
+            "MAT",
+            "MRK",
+            "PHM",
+            "PHP",
+            "REV",
+            "ROM",
+            "TIT"
+          ],
+          "built": "2026-10-23",
+          "classes": {
+            "edited": 6862,
+            "edited-wide": 5241,
+            "inside": 22387,
+            "kept": 79318,
+            "part": 4072
+          },
+          "hand_check": {
+            "date": "2026-10-23",
+            "edited": "25/39",
+            "edited-wide": "17/36",
+            "inside": "21/25",
+            "kept": "25/25",
+            "none": "19/25",
+            "part": "21/25 (and 47/61 in the 130-case comparison with Jev)"
+          },
+          "ids_linked": 118209,
+          "ids_none": 19537,
+          "ids_on_2plus_tokens": 7426,
+          "ids_without_edition_verse": 33,
+          "jev": {
+            "design": "v4",
+            "provider": "typesafe",
+            "theta": 0.0
+          },
+          "part_positions": 64903,
+          "parts": {
+            "commit": "509a40af578a471e8e1d624d0ff6379b2ac099e9",
+            "credit": "bcv-query (the mended Salkinson table)",
+            "dataset": "bcv-commons/hebrew-nt-source",
+            "file": "heb_scg/split.parquet",
+            "min_p_split": 0.9,
+            "numbering": "token = the word's position in the verse (as before); part = 0-based rank of the level-1 part among its word's parts",
+            "revision": "v0.3",
+            "sha256": "90c9ab7de6ac3c6ac3f2df1b781b98617076ee98137e1a2346fce6368da75e68"
+          },
+          "parts_before": {
+            "dataset": "bcv-commons/hebrew-nt-analysis",
+            "file": "heb_scg/words.parquet",
+            "min_p_split": 0.9,
+            "revision": "v0.1",
+            "sha256": "bf6aebcc96dcb330984b9ffc2d44a12b77f24aa91c8d7b654ef4f040a62224b5"
+          },
+          "revised": {
+            "date": "2026-12-02",
+            "galatians_4": "Salkinson gives the inquit of 4:27 a verse of its own, so his chapter has 32 verses. His 4:28-32 (the Greek 4:27 from its third word, to 4:31) are rebuilt from the statistical chain on that pairing and the paid word-level answers asked again on 2026-12-02, with the exporter's own class rules; 4:32 is new; 4:27 keeps its two links and no longer lists the quotation as not rendered. 79 Greek words: 71 linked, 8 not rendered",
+            "hand_check": "the hand-check figures are of 2026-10-23 and do not cover the rebuilt verses",
+            "part_numbers": "carried from hebrew-nt-analysis v0.1 to hebrew-nt-source through its id_map.tsv, new parts chosen by letters: 64,890 references, 64,527 unchanged, 357 the same number with a moved boundary, 3 merged, 3 split; five links are written differently (2CO 8:6, HEB 9:22, HEB 12:28 twice, JHN 4:24)",
+            "release": "v1.2"
+          },
+          "spine_verses_not_in_edition": [
+            "MRK 16:99"
+          ],
+          "tokens_added": 14634
+        }
+      }
     }
-   }
-  }
- },
- "format_version": 1,
- "tokenizer_version": 2,
- "text_fp_version": 1,
- "spine": {
-  "file": "lexeme-spine-macula.db",
-  "source_greek": "Clear-Bible/macula-greek@main Nestle1904/tsv",
-  "versification_nt": "nestle1904",
-  "spine_content_sha256": "471a3ac7fb152fac5f31e28a383451a0ff35b8d4f2fb5f9a73ff2fe108d742a8",
-  "macula_spine_sha256": "9a1f8bd524c2783d20034bfdcbcffc2fadb78e74e9c1b6cd6c84bc9e758b1e71"
- },
- "ids": "MACULA Greek (Nestle 1904) tree word ids: 'n' + BBCCCVVVWWW, e.g. n40001001001"
+  },
+  "spine": {
+    "file": "lexeme-spine-macula.db",
+    "macula_spine_sha256": "9a1f8bd524c2783d20034bfdcbcffc2fadb78e74e9c1b6cd6c84bc9e758b1e71",
+    "source_greek": "Clear-Bible/macula-greek@main Nestle1904/tsv",
+    "spine_content_sha256": "471a3ac7fb152fac5f31e28a383451a0ff35b8d4f2fb5f9a73ff2fe108d742a8",
+    "versification_nt": "nestle1904"
+  },
+  "text_fp_version": 1,
+  "tokenizer_version": 2
 }

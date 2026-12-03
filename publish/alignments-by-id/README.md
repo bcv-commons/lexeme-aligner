@@ -23,7 +23,7 @@ choose your own precision.
 
 | folder | edition | Greek words linked | not rendered (`none`) |
 |---|---|---|---|
-| `n1904/h/heb/heb_scg` | Salkinson–Ginsburg Hebrew NT (public domain; bible.helloao.org, eBible `hebsg`), 27 books | 118,166 of 137,779 | 19,580 |
+| `n1904/h/heb/heb_scg` | Salkinson–Ginsburg Hebrew NT (public domain; bible.helloao.org, eBible `hebsg`), 27 books | 118,209 of 137,779 | 19,537 |
 | `tr/e/eng/eng_kjv` | King James Version, 1769 text (public domain outside the UK; bible.helloao.org `eng_kjv` = eBible `eng-kjv2006`), 27 books | 129,513 of 140,856 TR words | 11,343 |
 
 The KJV's Old Testament is in [full-alignments-llm](https://huggingface.co/datasets/bcv-commons/full-alignments-llm)
@@ -49,6 +49,17 @@ is Nestle's 13:13), gets `[]`. `tr/manifest.json` pins both word lists (`spine`,
 Each release is a git tag of this repo (`v1.0`, …); pin a tag (`revision="v1.0"`) rather than `main`. A tag is never moved: a
 rebuild becomes a new tag.
 
+- **v1.2** (2026-12-02), `heb_scg` only: (1) part numbers are now those of
+  [bcv-commons/hebrew-nt-source](https://huggingface.co/datasets/bcv-commons/hebrew-nt-source) (bcv-query's mended Salkinson
+  table): token = the word's position in the verse, as before; part = the rank of the level-1 part in its word. Of 64,890 part
+  references 64,527 keep their letters and number, 357 keep the number while a part boundary moved, 6 were merged or split; five
+  links are written differently (2 Corinthians 8:6, Hebrews 9:22 and 12:28, John 4:24). (2) Galatians 4: Salkinson gives the
+  inquit of 4:27 (כי כתוב) a verse of its own, so his chapter has 32 verses. v1.1 held the Greek 4:28-31 under his verses of the
+  same number, one verse off, listed the quotation of 4:27 as not rendered, and had no 4:32. His 4:28-32 are rebuilt on the right
+  pairing (79 Greek words: 71 linked, 8 not rendered), from the chain's links and paid word-level answers asked again for these
+  verses, with the same class rules as the rest. The hand-check figures do not cover these five verses. `tr/` is unchanged.
+- **v1.1** and before: part numbers of hebrew-nt-analysis `v0.1`.
+
 ## File format
 
 ```
@@ -61,8 +72,9 @@ n1904/<iso[0]>/<iso>/<edition>/<BOOK>_<hash>.json
   [compact-alignments](https://huggingface.co/datasets/bcv-commons/compact-alignments) (`tokenize.js`, tokenizer v2, from
   bcv-commons/bibles verse-text): the integer `6` is the whole token, the string `"6.0"` is part 0 of token 6. Part numbers
   are those of the word analysis named in the manifest (`parts`:
-  [bcv-commons/hebrew-nt-analysis](https://huggingface.co/datasets/bcv-commons/hebrew-nt-analysis) `v0.1`, words split only
-  when the analysis is sure, `p_split` ≥ 0.9). Part letters can be read from that dataset.
+  [bcv-commons/hebrew-nt-source](https://huggingface.co/datasets/bcv-commons/hebrew-nt-source) `heb_scg/split.parquet` since v1.2,
+  part = rank of the level-1 part in its word; words split only when the analysis is sure, `p_split` ≥ 0.9). Part letters can
+  be read from that dataset. Up to v1.1 the numbers were those of bcv-commons/hebrew-nt-analysis `v0.1`.
 - One link may hold several ids when adjacent Greek words with the same Strong's number were aligned as one unit.
 - `none`: Greek words of the verse that the translation does not render. `added`: tokens that render no Greek word.
 - `supplied` (KJV): tokens the edition prints in italics, words the translators supplied (from the `\add` markup of eBible's
@@ -108,6 +120,6 @@ Code: `lexeme_aligner.alignments_by_id` (github.com/bcv-commons/lexeme-aligner).
 ## License
 
 The alignments are CC0 1.0. They hold no text; each edition keeps its own licence (Salkinson–Ginsburg: public domain).
-MACULA Greek (CC BY 4.0) supplies the ids; hebrew-nt-analysis (CC BY 4.0) the part numbers. No other value from either is
+MACULA Greek (CC BY 4.0) supplies the ids; hebrew-nt-source (bcv-query, CC BY 4.0; before v1.2 hebrew-nt-analysis) the part numbers. No other value from either is
 copied into the files. The KJV: TR spine from alignments-tr (CC0); the text is public domain outside the United Kingdom
 (Crown letters patent restrict printing there).

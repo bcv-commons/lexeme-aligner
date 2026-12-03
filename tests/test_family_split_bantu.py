@@ -136,3 +136,69 @@ def test_a_bundle_declares_the_marks_the_text_is_written_with(tmp_path):
     bundle.main(ed, base=tmp_path / "no-such-bundle.json")
     facts = json.load(open(ed.out / "bundles" / "toy_one" / "seg_facts.json", encoding="utf-8"))
     assert facts["orthography"] == {"tone": {"written": "none"}, "ignore_marks": ["U+0301"]}
+
+
+def _noun_rows():
+    """the toy's noun rows (so / ve + stem) plus words for the repair: two nouns of one stem cut with a prefix longer than a
+    syllable, one alone, and an augmented noun beside its bare form"""
+    from family_split_toy import FAMILY
+    W, _S, _L = toy()
+    rows = {c + st: {"surface": c + st, "augment": "", "prefix": c, "stem": st, "class": cl} for st in STEMS for c, cl in (("so", "1"), ("ve", "2"))}
+    def add(surface, augment, prefix, stem, lex, n=8):
+        if prefix:
+            rows[surface] = {"surface": surface, "augment": augment, "prefix": prefix, "stem": stem, "class": ""}
+        W[surface] = {"n": n, "pos": {"noun": n}, "pn": {}, "neg": 0, "obj": 0, "subj": {}, "tense": {}, "stem": {}, "half": [n // 2, n // 2],
+                      "lex": {lex: n}, "prep": {}}
+    add("solibo", "", "sol", "ibo", "y:90"); add("vekibo", "", "vek", "ibo", "y:90")      # one stem ibo; so|libo, ve|kibo would part it
+    add("solupa", "", "sol", "upa", "y:91")                                                  # alone: nothing to lose
+    for k, st in enumerate(("mapa", "mepe", "mipi")):                                        # o|so|mapa beside the bare somapa (no row)
+        add("oso" + st, "o", "so", st, f"y:{95 + k}"); add("so" + st, "", "", "", f"y:{95 + k}")
+    return rows, W, FAMILY["noun_classes"]
+
+
+def test_noun_fix_a_prefix_ends_with_its_syllable_unless_the_stem_would_lose_its_other_forms():
+    from lexeme_aligner.family_split.bantu import noun_fix
+    rows, W, fam = _noun_rows()
+    cut = lambda r: (r["augment"], r["prefix"], r["stem"])
+    out, report = noun_fix.fix(rows, W, fam=fam)                                             # gated (the default)
+    assert cut(out["solupa"]) == ("", "so", "lupa") and out["solupa"]["fix"].startswith("R2")
+    assert cut(out["solibo"]) == ("", "sol", "ibo") and cut(out["vekibo"]) == ("", "vek", "ibo")     # they stay together
+    assert report["counts"]["R2 not moved, the stem would lose its other forms: rows"] == 2
+    assert cut(out["somapa"]) == ("", "so", "mapa") and out["somapa"]["fix"].startswith("R3")         # cut as its augmented form
+    assert report["counts"]["R3 as the same noun without its augment: rows"] == 3
+    assert cut(out["so" + STEMS[0]]) == ("", "so", STEMS[0]) and "fix" not in out["so" + STEMS[0]]    # an ordinary row is untouched
+    assert all(r["augment"] + r["prefix"] + r["stem"] == s for s, r in out.items())
+    assert rows["solupa"]["prefix"] == "sol"                                                 # the caller's rows are not changed
+    op, report = noun_fix.fix(rows, W, fam=fam, syllable="open")                             # every candidate moves
+    assert cut(op["solibo"]) == ("", "so", "libo") and cut(op["vekibo"]) == ("", "ve", "kibo")
+    assert "R2 not moved, the stem would lose its other forms: rows" not in report["counts"]
+    only, _r = noun_fix.fix(rows, W, fam=fam, rules=("R3",))
+    assert cut(only["solupa"]) == ("", "sol", "upa") and cut(only["somapa"]) == ("", "so", "mapa")
+    # a vowel letter of the edition's own spelling is a vowel, a mark after a syllabic nasal stays on the prefix
+    rows["sɛlupa"] = {"surface": "sɛlupa", "augment": "", "prefix": "sɛ", "stem": "lupa", "class": ""}
+    rows["mꞌlupa"] = {"surface": "mꞌlupa", "augment": "", "prefix": "mꞌ", "stem": "lupa", "class": ""}
+    out, _r = noun_fix.fix(rows, W, fam=fam, syllable="open")
+    assert cut(out["sɛlupa"]) == ("", "sɛ", "lupa") and cut(out["mꞌlupa"]) == ("", "mꞌ", "lupa")
+
+
+def test_the_noun_repair_is_off_unless_asked_for_and_the_edition_chooses_the_form_of_its_syllable_rule(tmp_path, monkeypatch):
+    from family_split_toy import FAMILY
+    from lexeme_aligner.family_split import family_data
+    fam = tmp_path / "family.json"
+    fam.write_text(json.dumps(FAMILY), encoding="utf-8")
+    family_data.use(fam)
+    try:
+        W, S0, _L = toy()
+        ed = toy_edition(tmp_path, W)
+        monkeypatch.delenv("FAMILY_SPLIT_NOUN_FIX", raising=False)
+        out0, stats0, _m = split.analyse(ed, W=W)
+        assert "noun_fix" not in stats0 and "noun_fix_syllable_rule" not in stats0
+        monkeypatch.setenv("FAMILY_SPLIT_NOUN_FIX", "1")
+        out1, stats1, _m = split.analyse(ed, W=W)
+        chosen = stats1["noun_fix_syllable_rule"]
+        assert chosen["chosen"] == "gated" and chosen["evidence"]["gated"] == chosen["evidence"]["open"]      # a tie: the cautious form
+        assert stats1["noun_fix"]["counts"] == {} and out1 == out0                                  # the toy's nouns need no repair
+        out2, stats2, _m = split.analyse(ed, W=W, syllable="open")                                  # a named form: one run, no choice
+        assert "noun_fix_syllable_rule" not in stats2 and out2 == out0
+    finally:
+        family_data.use(None)

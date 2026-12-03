@@ -30,6 +30,8 @@ PCHAR = 1 / 28
 NASALS = ("n", "m", "ŋ")
 SOUND = os.environ.get("SPEC_SOUND", "1") == "1"       # the learned sound change after the first person nasal (2026-12-02)
 PEEL_MIN = int(os.environ.get("SPEC_PEEL_MIN", "1"))
+ONE_NEG = os.environ.get("SPEC_ONE_NEG", "1") == "1"         # a verb word has one negative: te|mu|si|simul|a was two (reader round 3;
+                                                             # a step on the learned cut: inside the learning it moved unrelated words)
 AFTER = os.environ.get("SPEC_AFTER", "1") == "1"             # the two steps after the learning that a v0.5.4 row asks for
 DEBUG = [x for x in os.environ.get("SPEC_DEBUG", "").split(",") if x]
 SOUND_MIN = int(os.environ.get("SPEC_SOUND_MIN", "12"))
@@ -172,6 +174,10 @@ class Spec:
         # place filled
         ps_ = (s.get("places") or {}).get("v.subject")
         self.subject_must = not (isinstance(ps_, dict) and ps_.get("obligatory") is False) and os.environ.get("SPEC_SUBJECT", "1") == "1"
+        # places.v.tam = {"repeat": false} (2026-12-02, Swahili): the tense place is filled once; a second tense form right after a
+        # tense is the object where the form is an object form (a|ka|ku|jibu, a|ta|li|fany|a). Labels only, after the learning.
+        pt_ = (s.get("places") or {}).get("v.tam")
+        self.tam_repeat = not ((isinstance(pt_, dict) and pt_.get("repeat") is False) or os.environ.get("SPEC_TAM_REPEAT") == "0")
         self.spec_stems = set()                                # set by apply(): a roots row + a named enclitic or relative
         pl = (s.get("places") or {}).get("v.rel")              # explicit since v0.2; before: inferred from a "word start" row
         self.rel_first = ("before subject" in pl) if pl else any(r["kind"] == "v.rel" and r.get("where") == "word start" for r in s["names"])
@@ -753,6 +759,7 @@ def apply(ed, s, W=None, log=None, iters=5, min_stems=5):
     fate = {}
     perfect_roots, sound_forms = {}, {}
     joined_named, fused_start = collections.Counter(), collections.Counter()
+    tam_object, tam_unsettled, tam_joined, second_neg = collections.Counter(), collections.Counter(), collections.Counter(), {}
     for w in verbs:
         p = best.get(w)
         if p is None:
@@ -800,6 +807,37 @@ def apply(ed, s, W=None, log=None, iters=5, min_stems=5):
             if o[k][1] == "v.tam" and o[k][0] in S.forms.get("v.inf", {}) and o[k + 1][1] == "v.root" and o[k + 1][0] in S.keeps \
                     and (k == 0 or o[k - 1][1] == "v.tam"):    # follows the negative or the subject alone (si|ku|j|a: the negative past)
                 o[k] = (o[k][0], "v.inf")
+        if ONE_NEG:
+            negs = [k for k, (_t, l) in enumerate(o) if "v.neg" in l.split("+")]
+            if len(negs) > 1 and any(l in ("v.root", "v.stem", "v.root+v.final") for _t, l in o[negs[1]:]):
+                k = negs[1]                                    # the second one begins the stem (te|mu|sisimul|a)
+                o = o[:k] + stem_parts(w, tuple(o[:k]), "".join(t for t, _l in o[k:]))
+                second_neg[w] = W[w]["n"]
+        if not S.tam_repeat:
+            objf, tamf = S.forms.get("v.object", {}), S.forms.get("v.tam", {})
+            k = 1
+            while k < len(o) - 1:
+                if o[k][1] != "v.tam":
+                    k += 1
+                    continue
+                before, nxt = o[k - 1][1], o[k + 1][1]
+                if before.split("+")[-1] == "v.tam":           # a second tense form
+                    both = tamf.get(o[k - 1][0] + o[k][0]) if before == "v.tam" else None
+                    here = both and both[1] == "named" and any(
+                        x == "any" or (x.startswith("before ") and PLACE_WORDS.get(x[7:].strip()) == nxt.split("+")[0]) for x in both[0])
+                    if here:                                   # the two are one named tense (ngeli; taka before a relative)
+                        tam_joined[o[k - 1][0] + o[k][0]] += W[w]["n"]
+                        o[k - 1:k + 1] = [(o[k - 1][0] + o[k][0], "v.tam")]
+                        continue
+                    if o[k][0] in objf:                        # the object where the form is one (a|ka|ku|jibu, a|ta|li|fany|a)
+                        o[k] = (o[k][0], "v.object"); tam_object[(o[k - 1][0], o[k][0])] += W[w]["n"]
+                    else:
+                        tam_unsettled[(o[k - 1][0], o[k][0])] += W[w]["n"]
+                elif before == "v.subject" and o[k][0] in objf and o[k][0] in S.forms.get("v.inf", {}) and w[-1] != "a" \
+                        and not any("v.neg" in l for _t, l in o[:k]) and sum(l == "v.tam" for _t, l in o) == 1:
+                    # ku right after an affirmative subject, no other tense, the word not in -a (a|ku|ach|e): the object
+                    o[k] = (o[k][0], "v.object"); tam_object[("(subject)", o[k][0])] += W[w]["n"]
+                k += 1
         out[w] = o
         fate[w] = "same" if [t for t, _l in o] == [t for t, _l in free[w]] else "recut"
     merged_aug = 0
@@ -869,6 +907,11 @@ def apply(ed, s, W=None, log=None, iters=5, min_stems=5):
                   "types": len(sound_forms), "tokens": sum(W[w]["n"] for w in sound_forms)},
               "after_the_learning": {"named_form_joined": {f"{k} {f}": n for (k, f), n in sorted(joined_named.items())},
                                      "fused_rule_at_the_word_start": dict(sorted(fused_start.items())), "unit": "tokens"},
+              "second_negative_read_as_the_stem_start": {"types": len(second_neg), "tokens": sum(second_neg.values())},
+              "tense_place": {"repeat": S.tam_repeat, "unit": "tokens",
+                              "two_forms_joined_as_one_named_tense": dict(tam_joined.most_common()),
+                              "second_tense_relabelled_object": {f"{a}+{b}": n for (a, b), n in tam_object.most_common()},
+                              "second_tense_not_an_object_form": {f"{a}+{b}": n for (a, b), n in tam_unsettled.most_common()}},
               "subject_place": {"rule": S.subject_must, "word_types_relabelled": relabelled,
                                 "tokens_relabelled": sum(W[w]["n"] for w in (same if S.subject_must else ()))},
               "cut_as_an_infinitive_on_a_roots_row": {"types": sum(1 for w in as_inf if len(out[w]) > 1), "tokens": sum(W[w]["n"] for w in as_inf if len(out[w]) > 1),

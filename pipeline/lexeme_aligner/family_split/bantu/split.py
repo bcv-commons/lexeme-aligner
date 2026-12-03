@@ -10,7 +10,7 @@ Writes: <work>/out/<tag>.split.json.gz  {"stats": {...}, "words": {word: [[text,
 
     python -m lexeme_aligner family-split split --tag TAG --iso ISO [--ref REFERENCE.parquet]
 """
-import collections, gzip, json
+import collections, gzip, json, os
 
 from .. import words as data
 from . import verbs2
@@ -91,8 +91,21 @@ def noun_parts(r):
     return out
 
 
-def analyse(ed, log=None, W=None):
+def analyse(ed, log=None, W=None, syllable=None):
     W = W if W is not None else data.words(ed)
+    fix_on = os.environ.get("FAMILY_SPLIT_NOUN_FIX") == "1"          # one noun, one cut (bantu/noun_fix.py); off unless asked for
+    syllable = syllable or os.environ.get("FAMILY_SPLIT_NOUN_FIX_SYLLABLE")
+    if fix_on and syllable is None:
+        # the repair's syllable rule in two forms, the edition's own split decides: the form with the higher evidence of the verdict
+        # is kept, "gated" on a tie. The open form is the truer cut but shows a sound change as two stems.
+        from .. import verdict
+        best, seen = None, {}
+        for form in ("gated", "open"):
+            r = analyse(ed, log=log, W=W, syllable=form)
+            seen[form] = verdict.judge({w: [t for t, _l in ps] for w, ps in r[0].items()}, W)["evidence"]
+            best = best if best and best[0] >= seen[form] else (seen[form], form, r)
+        best[2][1]["noun_fix_syllable_rule"] = {"chosen": best[1], "evidence": seen}
+        return best[2]
     A, m, G = verbs2.analyse(W)
     # v.inf stays a declared kind without an assignment: infinitive_chain() (few finite-verb links) picked a-ki- for Swahili and
     # e-ya- for Luganda on 2026-12-01 - wrong; the dump has no source infinitive flag for Hebrew. The language layer names it.
@@ -102,6 +115,10 @@ def analyse(ed, log=None, W=None):
         s = data.plain(r["surface"])
         if (r["augment"] + r["prefix"] + r["stem"]) == s:
             nouns[s] = r
+    noun_fix_report = None
+    if fix_on:
+        from . import noun_fix
+        nouns, noun_fix_report = noun_fix.fix(nouns, W, set(A) & set(m.best), syllable=syllable)
     out, kind = {}, {}
     majority = lambda e: max(e["pos"], key=e["pos"].get) if e["pos"] else None
     # joined particles in front of a noun: P + noun, or P (ending in a vowel) + the noun without its initial vowel (le|zihlahla)
@@ -225,6 +242,8 @@ def analyse(ed, log=None, W=None):
              "enclitics": sorted(m.post), "infinitive": list(m.inf_chain) if m.inf_chain else None,
              "verb_tokens_consonant_root": round(sum(W[w]["n"] for w, ps in out.items() if kind[w] == "verb" and
                                                      any(l == "v.root" and not (set(t) & VOW) for t, l in ps)) / max(tok["verb"], 1), 3), "subject_forms": sorted(m.sm), "neg_forms": sorted(m.neg)}
+    if noun_fix_report:
+        stats["noun_fix"] = noun_fix_report
     return out, stats, m
 
 

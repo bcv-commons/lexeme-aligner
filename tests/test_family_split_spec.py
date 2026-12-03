@@ -288,3 +288,41 @@ def test_a_form_may_be_named_with_the_place_it_follows():
     assert spec.where_ok("after nothing we know", "x", 0, "x", "v.subject") is None             # still reported as unread
     S = spec.Spec(full({**SPEC, "names": SPEC["names"] + [{"kind": "v.neg", "form": "-ta-", "where": "after subject"}]}))
     assert "after subject" in S.forms["v.neg"]["ta"][0] and not S.unread
+
+
+def test_the_tense_place_is_filled_once_where_the_specification_says_so(tmp_path):
+    # reader round 3 (v0.5.5): places.v.tam = {"repeat": false}. A second tense form right after a tense is, in this order, part of
+    # a tense the specification NAMES in one piece (Swahili taka, ngeli: joined), the object where the form is an object form
+    # (a|ka|ku|jibu), or reported. A step on the learned cut: without the switch nothing moves.
+    from family_split_toy import ROOTS, SUBJ
+    assert spec.Spec(full(SPEC)).tam_repeat is True                                       # absent = a tense may follow a tense
+    assert spec.Spec(full({**SPEC, "places": {"v.tam": {"repeat": False}}})).tam_repeat is False
+    W, _S0, _L = toy()
+    for k, r in enumerate(ROOTS):
+        for s_, pn in SUBJ.items():
+            W[s_ + "mizu" + r + "a"] = {"n": 4, "pos": {"verb": 4}, "pn": {pn: 4}, "neg": 0, "obj": 0, "subj": {}, "tense": {"past": 4}, "stem": {},
+                                        "half": [2, 2], "lex": {f"x:{k}": 4}, "prep": {}}
+    ed = toy_edition(tmp_path, W)
+    names = [{"kind": "v.subject", "form": f + "-"} for f in SUBJ] + [{"kind": "v.tam", "form": "-mi-"}, {"kind": "v.tam", "form": "-zu-"},
+                                                                      {"kind": "v.final", "form": "-a"}, {"kind": "v.final", "form": "-e"}]
+    s = full({"language": "toy", "version": "t1", "names": names, "closed": [{"kind": "v.subject"}, {"kind": "v.tam"}, {"kind": "v.object"}]})
+    two = [("ta", "v.subject"), ("mi", "v.tam"), ("zu", "v.tam")]
+    n = 4 * len(ROOTS) * len(SUBJ)
+    out, report, _f, _x = spec.apply(ed, s, W=W)
+    assert out["tamizu" + ROOTS[0] + "a"][:3] == two
+    assert report["tense_place"] == {"repeat": True, "unit": "tokens", "two_forms_joined_as_one_named_tense": {},
+                                     "second_tense_relabelled_object": {}, "second_tense_not_an_object_form": {}}
+    assert report["second_negative_read_as_the_stem_start"] == {"types": 0, "tokens": 0}
+    off = {"places": {"v.tam": {"repeat": False}}}
+    out, report, _f, _x = spec.apply(ed, {**s, **off}, W=W)                               # no object form zu, no tense mizu: reported
+    assert out["tamizu" + ROOTS[0] + "a"][:3] == two
+    assert report["tense_place"]["second_tense_not_an_object_form"] == {"mi+zu": n}
+    obj = {**s, **off, "names": names + [{"kind": "v.object", "form": "-zu-"}]}
+    out, report, _f, _x = spec.apply(ed, obj, W=W)                                        # zu is an object form: the object
+    assert out["tamizu" + ROOTS[0] + "a"][:3] == two[:2] + [("zu", "v.object")]
+    # mi + zu named as ONE tense: joined (asked before the object; a part the learning itself made the object is left alone)
+    out, report, _f, _x = spec.apply(ed, {**s, **off, "names": names + [{"kind": "v.tam", "form": "-mizu-"}]}, W=W)
+    assert out["tamizu" + ROOTS[0] + "a"][:2] == [("ta", "v.subject"), ("mizu", "v.tam")]
+    assert report["tense_place"]["two_forms_joined_as_one_named_tense"] == {"mizu": n}
+    assert report["tense_place"]["second_tense_relabelled_object"] == {}
+    assert all("".join(t for t, _l in ps) == w for w, ps in out.items())

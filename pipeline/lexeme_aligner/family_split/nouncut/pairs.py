@@ -7,7 +7,9 @@ import gzip
 import json
 import os
 import pickle
+import re
 import sys
+import unicodedata
 
 
 class _Null:
@@ -70,7 +72,15 @@ def common_suffix(a, b):
     return n
 
 
-def lexeme_pairs(V, toks, min_n=3, max_pre=3):
+# a class prefix is at most an augment vowel + one syllable + a nasal (u-mu-, i-zin-, a-ba-, bu-); indod|ana ~ bantw|ana is no prefix pair
+PREFIX_SHAPE = re.compile(r"[aeiou]?[^aeiou]{0,3}[aeiou]{0,2}[mn]?")
+
+
+def shape_ok(pre):
+    return bool(PREFIX_SHAPE.fullmatch("".join(c for c in unicodedata.normalize("NFD", pre) if not unicodedata.combining(c))))
+
+
+def lexeme_pairs(V, toks, min_n=3, max_pre=3, banned=frozenset()):
     by = collections.defaultdict(lambda: {"sg": collections.Counter(), "pl": collections.Counter()})
     for lex, num, vi, si, ti in toks:
         by[lex][num][V[vi]["tgt"][ti].lower()] += 1
@@ -82,7 +92,7 @@ def lexeme_pairs(V, toks, min_n=3, max_pre=3):
         best = None
         for s, cs in d["sg"].most_common(4):
             for p, cp in d["pl"].most_common(4):
-                if s == p or cs < 2 or cp < 2:
+                if s == p or cs < 2 or cp < 2 or (s, p) in banned:
                     continue
                 if cs / ns <= d["pl"][s] / np_ or cp / np_ <= d["sg"][p] / ns:      # each form typical of its own number
                     continue
@@ -128,14 +138,23 @@ def find_pairs(V, toks, vowel_first=None):
     class prefix: u-mu-, a-ba-), else redone with the short limit that keeps chance pairs out."""
     out = None
     for max_pre in ((5, 3) if vowel_first is None else (5,) if vowel_first else (3,)):
-        pairs, by = lexeme_pairs(V, toks, max_pre=max_pre)
-        seen, uniq = set(), []
-        for p in sorted(pairs, key=lambda p: -p["score"]):      # one row per written pair (several source words may share it)
-            if (p["sg"], p["pl"]) not in seen:
-                seen.add((p["sg"], p["pl"]))
-                uniq.append(p)
-        pairs = regularise(uniq)
-        types = collections.Counter((p["a"], p["b"]) for p in pairs)
+        banned = set()
+        while True:
+            pairs, by = lexeme_pairs(V, toks, max_pre=max_pre, banned=banned)
+            seen, uniq = set(), []
+            for p in sorted(pairs, key=lambda p: -p["score"]):      # one row per written pair (several source words may share it)
+                if (p["sg"], p["pl"]) not in seen:
+                    seen.add((p["sg"], p["pl"]))
+                    uniq.append(p)
+            pairs = regularise(uniq)
+            types = collections.Counter((p["a"], p["b"]) for p in pairs)
+            # FAMILY_SPLIT_PAIR_SHAPE=1 (off unless asked for): two words of one meaning that only end alike are no number pair; the
+            # source word's next best pair is tried. A prefix pair that 3+ nouns show stands whatever its shape.
+            bad = {(p["sg"], p["pl"]) for p in pairs if types[p["a"], p["b"]] < 3 and not (shape_ok(p["a"]) and shape_ok(p["b"]))} \
+                if os.environ.get("FAMILY_SPLIT_PAIR_SHAPE") == "1" else set()
+            if not bad:
+                break
+            banned |= bad
         solid = [p for p in pairs if types[p["a"], p["b"]] >= 3]
         vowel = sum(1 for p in solid if p["a"][:1] in VOWELS and p["b"][:1] in VOWELS) / max(len(solid), 1)
         out = (pairs, by, vowel >= 0.5 if vowel_first is None else vowel_first)

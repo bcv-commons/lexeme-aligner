@@ -103,3 +103,20 @@ def test_lexn_and_dom_are_part_alignments_channels():
     from lexeme_aligner import part_alignments as pa
     assert "lexn" in pa.CHANNELS and "dom" in pa.CHANNELS
     assert "lexn" not in ca.SIDECAR_CHANNELS and "dom" not in ca.SIDECAR_CHANNELS
+
+
+def test_trust_lexeme_keys_by_concept_where_labelled(tmp_path, monkeypatch):
+    import pyarrow as pa, pyarrow.parquet as pq
+    from lexeme_aligner import compact_align as ca
+    fp = tmp_path / "labels.parquet"
+    pq.write_table(pa.table({"part_id": ["scg:1", "scg:2"], "concept": ["H4428.1", None], "confidence": [0.9, 0.1]}), fp)
+    monkeypatch.setenv(ca.CONCEPTS_ENV, str(fp))
+    con = ca.load_concepts()
+    assert con == {"scg:1": "H4428.1"}
+    assert ca.trust_lexeme("H4428", ["scg:1"], con) == "H4428#H4428.1"
+    assert ca.trust_lexeme("H4428", ["scg:2"], con) == "H4428"
+    assert ca.trust_lexeme("H4428", [], con) == "H4428"
+    # two concepts of one lexeme are two lexemes for dom: each rendering dominant in its own concept
+    keys = {"v": [("H1#a", "x"), ("H1#a", "x"), ("H1#b", "y"), ("H1#b", "y"), ("H1#b", "y")]}
+    assert ca.dominant_flags(keys)["v"] == "1 1 1 1 1"
+    assert ca.dominant_flags({"v": [(k[0].split("#")[0], k[1]) for k in keys["v"]]})["v"] == "0 0 1 1 1"

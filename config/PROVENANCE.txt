@@ -823,3 +823,15 @@ pipeline/vendor/hebrew-nt-pieces-model/v0.3/ (2026-12-02): bcv-commons/hebrew-nt
   (publish/part-alignments/h/heb/heb_scg+llm+jev-v4) by pipeline/work/heb-scg-carryover/apply_pieces_v03.py: the piece rule's 990
   Salkinson rows on hebrew-nt-source ids (872 entries changed, 69 dropped) and the 106 rule links of GAL 4:27-31; named in the
   edition's manifest entry `links_from`. Its tables/heb_scg/words.parquet is the level-2 cut the layer's `parts` numbers count.
+
+pipeline/vendor/hebrew-nt-source/v0.4/ (2026-12-07): bcv-commons/hebrew-nt-source (bcv-query), tag v0.4, revision
+  9100bf8e6ac65cf5137ade0cddc2fd26ce815265, CC BY 4.0; git-ignored; copied from bcv-query's release folder on this machine, SHA256SUMS all OK,
+  and the words / parts / split hashes of both editions checked against the HF revision. heb_scg (Salkinson-Ginsburg): words 49416e82b26aaa52,
+  parts 69b2393acf09bf37; heb_mod (Delitzsch): words 5dcb1458b110f4c4, parts 9f249a8e512b5d1c. Replaces v0.1 as the pin of hebrew_nt_source.py
+  and of the four files in config/align_inputs.json (v0.1 above stays the source of zin-hm_wbt). heb_mod/parts.parquet is the table that the
+  target part numbers of heb_mod+llm+jev-v4 count.
+
+bcv-query's concept labels on the Salkinson-Ginsburg NT (labels.parquet, 60,878 rows, sha256 ca02520ae188120b521b40b302a71a22ff5815c81e29f2d0263973782408fdbd;
+  snapshot pipeline/work/hebrew-nt-source/heb_scg-v04-concepts/): model output (Claude Opus 5.5, Jev), concepts of hebrew-word-concepts-model v0.6,
+  labelled from the Hebrew alone; not published. Read through $ALIGNER_PAIR_CONCEPTS (compact_align.py) to count `pairs` / `lexn` / `dom` of
+  swh-hm_ulb and lug-hm_bib per concept; no label is in a published file.

@@ -84,8 +84,8 @@ def test_grc_needs_no_spines():
 def test_each_hebrew_nt_edition_has_its_own_pin():
     from lexeme_aligner import hebrew_nt_source as HNS
     assert set(HNS.EDITIONS) == set(HNS.PINS) == {"heb_scg", "heb_mod"}
-    assert HNS.pin_of("heb_scg") is HNS.PIN and HNS.pin_of("heb_scg")["tag"] == "v0.1"
-    assert HNS.pin_of("heb_mod")["tag"] != HNS.PIN["tag"] and "unpublished" in HNS.pin_of("heb_mod")["revision"]
+    assert HNS.pin_of("heb_scg") is HNS.PIN and HNS.pin_of("heb_scg")["tag"] == "v0.4"
+    assert HNS.pin_of("heb_mod")["revision"] == HNS.PIN["revision"] and HNS.pin_of("heb_mod")["part_ids"] != HNS.PIN["part_ids"]
     import pytest
     with pytest.raises(SystemExit):
         HNS.pin_of("heb_xyz")
@@ -107,7 +107,7 @@ def test_a_local_tag_is_opt_in(monkeypatch):
     from lexeme_aligner import hebrew_nt_source as HNS
     import pytest
     monkeypatch.delenv("ALIGNER_NT_SOURCE_TAG", raising=False)
-    assert HNS.pin_of("heb_scg")["tag"] == "v0.1"
+    assert HNS.pin_of("heb_scg")["tag"] == "v0.4"
     monkeypatch.setenv("ALIGNER_NT_SOURCE_TAG", "v0.4-local")
     assert HNS.pin_of("heb_scg")["tag"] == "v0.4-local" and HNS.pin_of("heb_mod")["tag"] == "v0.4-local"
     monkeypatch.setenv("ALIGNER_NT_SOURCE_TAG", "v9")

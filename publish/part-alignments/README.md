@@ -105,6 +105,11 @@ have both: `swh_ulb` (Greek) and `swh-hm_ulb` (Hebrew) are two editions of one t
 (Swahili), `lug-hm_bib` (Ganda), `zin-hm_wbt` (Zinza). The Swahili and Ganda ones link the stems of divided words only (their `parts`
 pin has `link` = `stems`), as their Greek-sourced editions do.
 
+Since 2026-12-07 `_index-heb_scg` follows hebrew-nt-source **v0.4**, and `swh-hm_ulb` and `lug-hm_bib` are built on it. Against v0.1 the unit
+ids are the same, about 1,590 tokens carry an Old Testament lexeme instead of a minted one (`hbo:new-…`), and the last two units of JAS 1:19
+are one joined unit. `zin-hm_wbt` was aligned on v0.1 (its `nt_source` says so): its links are unchanged and read correctly against this
+index (one link in JAS 1:19 was renumbered), but its meta counts (`rend`) were made with the v0.1 lexemes.
+
 Such an edition has its own source index, because its units are Hebrew parts, not Greek ones:
 
 ```
@@ -179,6 +184,10 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   independent reference on the Swahili and Ganda New Testaments: a dominant pair linked two to four times was right in 88 % / 85 %
   of its links, one linked five times or more in 98 % / 97 %, against 87 % / 81 % for a non-dominant pair linked five times or more.
   Both are trust signals for the reader; they change no link. `0` in `lexn` = withheld, as in `pairs`.
+  **Counted by concept** where the manifest entry has `pair_concepts` (`swh-hm_ulb`, `lug-hm_bib`): a Hebrew lexeme with several
+  meanings is counted separately per meaning in `pairs`, `lexn` and `dom`, so a rendering can be dominant for one meaning of a word.
+  The meanings are those of `bcv-commons/hebrew-word-concepts-model` v0.6; which one a New Testament word has was labelled by bcv-query
+  with a language model (Claude Opus 5.5). The labels themselves are not in this dataset. They change no link.
 - **Meta `runs`** (only in an edition whose manifest entry has `runs` = N, N > 1): the statistical aligner samples, so two runs on the
   same text differ; such an edition was run N times. The links are those of run 1; `runs` has one digit per linked entry (dense,
   like `conf`): in how many of the N runs (run 1 included, so 1..N) the IDENTICAL entry stands, same source unit and the same

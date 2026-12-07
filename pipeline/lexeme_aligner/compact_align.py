@@ -33,6 +33,7 @@ import argparse
 import collections
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -339,6 +340,29 @@ LEXN_CHANNEL = "lexn"        # part-alignments only (2026-12-03, owner): beside 
 DOM_CHANNEL = "dom"          # part-alignments only (2026-12-03, owner): 1 = the entry's pair is its lexeme's dominant pair
 PAIR_TRUST_DEFAULT = {"min_links": 2, "min_share": 0.5}   # dominant = links >= min_links and share >= min_share; a family file's
                                                           # `pair_trust` (config/split_families/<family>.json) overrides it
+
+
+CONCEPTS_ENV = "ALIGNER_PAIR_CONCEPTS"   # local trial (2026-12-03, make-tanakh-research's pair_trust_concept_v1): a parquet with
+                                         # part_id + concept (bcv-query's NT concept labels); unset = lexeme keys as published
+
+
+def load_concepts(path: str | None = None) -> dict[str, str]:
+    """part_id -> concept from $ALIGNER_PAIR_CONCEPTS (or `path`); {} when unset. Only for the trust keys (pairs / lexn / dom)."""
+    path = path or os.environ.get(CONCEPTS_ENV)
+    if not path:
+        return {}
+    import pyarrow.parquet as pq
+    return {r["part_id"]: r["concept"] for r in pq.read_table(path, columns=["part_id", "concept"]).to_pylist() if r["concept"]}
+
+
+def trust_lexeme(lexeme: str, keys: list[str] | None, concepts: dict[str, str]) -> str:
+    """The source side of a pair for pairs / lexn / dom: the lexeme, or `lexeme#concept` where one of the unit's part ids carries a
+    concept label (a contested lemma's renderings split by concept instead of looking like scatter)."""
+    for k in keys or ():
+        c = concepts.get(k)
+        if c:
+            return f"{lexeme}#{c}"
+    return lexeme
 
 
 def pair_key(t_units: str | None, raw_toks: list[str], positions: list[int], stopwords: frozenset[str] = frozenset()) -> str:
@@ -684,6 +708,7 @@ def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OU
     by_ref: dict[str, str] = {}                        # "BOOK C:V" -> compact string, filled as we go
     side: dict[str, dict[str, str]] = {name: {} for name in (*SIDECAR_CHANNELS, "fn", PAIRS_CHANNEL, LEXN_CHANNEL, DOM_CHANNEL)}   # "fn", "pairs": part-alignments only
     pair_keys: dict[str, list] = {}                        # ref -> one (lexeme, target key) per aligned entry; None = withheld
+    concepts = load_concepts()                             # {} unless $ALIGNER_PAIR_CONCEPTS (local trial)
     # `rend` (2026-10-05, for bcv-query's hebrew-word-senses): per aligned entry, the n-th DISTINCT rendering of its
     # lexeme in this edition, numbered by first appearance in canonical order (books in order, verses in order,
     # entries in compact-string order). A rendering = the aligned RAW target words, case-folded, minus the language's
@@ -755,7 +780,8 @@ def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OU
                     if r_entry is not None:
                         rend.append(r_entry)
                         pkeys.append(None if r_entry == "0" else
-                                     (tok.lexeme or tok.strong, pair_key(rec.get("t_units"), raw_toks, mapped, rend_stop)))
+                                     (trust_lexeme(tok.lexeme or tok.strong, tok.keys, concepts),
+                                      pair_key(rec.get("t_units"), raw_toks, mapped, rend_stop)))
                     # The two DENSE channels are one character per aligned token, in the same order as
                     # `parts` — the shape confidence_sidecar() was designed around. Appended in the same
                     # loop as `parts` so they cannot drift out of step with it.

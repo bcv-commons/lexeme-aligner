@@ -226,6 +226,10 @@ def analyse(ed, log=None, W=None, syllable=None):
                 out[w], kind[w] = c, "concord"
             else:
                 out[w], kind[w] = [(w, "whole")], "other"
+    vowel_root_report = None
+    if os.environ.get("FAMILY_SPLIT_VOWEL_ROOT") == "1":             # a verb root that begins with a vowel (bantu/vowel_root.py); off unless asked for
+        from . import vowel_root
+        out, vowel_root_report = vowel_root.fix(out, W)
     for w, ps in out.items():
         assert "".join(t for t, _l in ps) == w, (w, ps)
     tok = collections.Counter(); div = collections.Counter(); parts_n = 0
@@ -244,10 +248,17 @@ def analyse(ed, log=None, W=None, syllable=None):
                                                      any(l == "v.root" and not (set(t) & VOW) for t, l in ps)) / max(tok["verb"], 1), 3), "subject_forms": sorted(m.sm), "neg_forms": sorted(m.neg)}
     if noun_fix_report:
         stats["noun_fix"] = noun_fix_report
+    if vowel_root_report:
+        stats["vowel_root"] = vowel_root_report
     return out, stats, m
 
 
 def save(ed, out, stats):
+    from . import object_rule                                         # family object rule on the open cut; off unless asked for
+    if object_rule.on():
+        out, stats["object_rule"] = object_rule.apply(out, stats.get("subject_forms", []))
+    else:
+        stats["object_rule"] = "off"
     ed.out.mkdir(parents=True, exist_ok=True)
     with gzip.open(ed.out / f"{ed.tag}.split.json.gz", "wt", encoding="utf-8") as f:
         json.dump({"stats": stats, "words": out}, f, ensure_ascii=False)

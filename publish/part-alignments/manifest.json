@@ -43246,19 +43246,23 @@
             "bcv-query nt-part-level (2026-11-23)": "rule links (rule:one_greek_part, rule:one_hebrew_part, rule:verb_government, rule:om_case) kept",
             "bcv-query piece rule v0.2": "piece choice inside a word pair (rule:piece_stem/person/number/none; bcv-commons/hebrew-nt-pieces-model v0.1 piece_rule.parquet, sha256 0e50c44bfb76a042)",
             "bcv-query piece rule v0.3": "remaining piece-rule rows on v0.4 (piece_rule.parquet sha256 e80618f40c1f3a7c)",
+            "carried to hebrew-nt-source v0.4": "links on aligner tables v0.4 pieces carried over through id_map.tsv and the letters (2026-12-03)",
             "carried to v0.2": "links on v0.1 pieces carried over through piece_map_v0.1.parquet (2026-11-23)",
             "carried to v0.3": "links on v0.2 pieces carried over through piece_map_v0.2.parquet (2026-11-23)",
             "carried to v0.4": "links on v0.3 pieces carried over through piece_map_v0.3.parquet (2026-11-23)",
+            "lexeme-aligner LXX check + Opus re-ask 2026-12-03": "563 links whose Hebrew lexeme the Septuagint never pairs with the Greek lemma while a usual rendering stands unlinked in the verse were re-judged by Claude Opus: 160 replaced, 21 set to `_`, 379 kept, 3 low-confidence left; meta rule `lexeme_aligner_opus_reask`",
             "lexeme-aligner fix pass 2026-11-23": "pronoun / demonstrative stem -> Hebrew pronoun suffix piece on tables v0.3; hand corrections from bcv-query's grades",
-            "lexeme-aligner jev refine (level 2)": "everything else, incl. replacing bcv-query's Jev-decided links"
+            "lexeme-aligner jev refine (level 2)": "everything else, incl. replacing bcv-query's Jev-decided links",
+            "lexeme-aligner second Opus pass 2026-12-03": "917 Greek words edited: links to Hebrew parts that had none (the rest of renderings in several words, negations, function words) and small extra parts taken off, judged by Claude Opus; 23 negations by rule; 16 words by hand (1TI 3:3, COL 1:6, 2TI 4:3)"
           },
           "name": "jev-v4",
           "parts": {
-            "file": "heb_mod/words.parquet",
-            "numbering": "the split file's `part` (level 2: the Tanakh's cut inside hebrew-nt-analysis v0.2 level-1 parts)",
-            "sha256": "82e34d231c2cd9dd1772f4b31442560e89bac977b5853a681399b71570b003e3",
-            "table": "bcv-query aligner tables",
-            "table_version": "v0.4"
+            "commit": "9100bf8e6ac65cf5137ade0cddc2fd26ce815265",
+            "dataset": "bcv-commons/hebrew-nt-source",
+            "file": "heb_mod/parts.parquet",
+            "numbering": "tok = the word's `position` in heb_mod/words.parquet (from 0, no verse-number token); part = 0-based rank of the level-2 piece among its word's level-2 pieces, in part_id order",
+            "revision": "v0.4",
+            "sha256": "9f249a8e512b5d1c3afbcd7cdd9e80af7f9257ae75030257bc3f759e0c64e810"
           },
           "source": "llm",
           "tag": "heb_mod",
@@ -65283,29 +65287,38 @@
             "dataset": "bcv-commons/hebrew-nt-source",
             "edition": "heb_scg",
             "licence": "CC BY 4.0",
-            "new_lexemes": "49fe49b7bf9ec65b24446411d2bbca6024bab0741ba0fc17703e0a466aef9b59",
-            "part_ids": "mended table (hebrew-nt-source v0.1); from the older hebrew-nt-analysis table (words bf6aebcc) via its heb_scg/id_map.tsv",
-            "parts": "b4586eb203fc5aa72f5be49ece88185b08ded7f6f38372fc37e054c84be76e9b",
-            "revision": "96d4eaca15f4441f057d283858603fec0cbe5c03",
-            "tag": "v0.1",
+            "new_lexemes": "e681776d99e76247368e98fe18c1d3dc7ffc13dc0aa35311606b42f3e7b4a902",
+            "part_ids": "Salkinson's mended table, ids and cuts = v0.1-v0.3; v0.4 gives 1,583 words / 3,721 parts a Tanakh lexeme instead of a minted key (`lexeme_basis`)",
+            "parts": "69b2393acf09bf37d9c49fc41bb4652a4e892b99fdf266a2e1dbab5ce855b5c8",
+            "revision": "9100bf8e6ac65cf5137ade0cddc2fd26ce815265",
+            "tag": "v0.4",
             "units": "tokens = level-1 parts, units = level-2 pieces",
             "verse_keys": "greek",
             "verse_map": "deca10b5d55f92976a0fef802b5bf322067072ca6a4c6e0f2a7a1e2e6a1c8093",
-            "words": "ab4be53d3ddc64ca910f6a3a4194cf9e2375d85915ac7f5b6b284ec4f3a740fc"
+            "words": "49416e82b26aaa52343a82c44f552413bc4813843fde9f79782097836eb81d11"
+          },
+          "pair_concepts": {
+            "channels": [
+              "pairs",
+              "lexn",
+              "dom"
+            ],
+            "labels": "bcv-query, concept labels on the Hebrew New Testament's contested words, concepts of bcv-commons/hebrew-word-concepts-model v0.6; model output (Claude Opus 5.5), not published",
+            "labels_sha256": "ca02520ae188120b521b40b302a71a22ff5815c81e29f2d0263973782408fdbd"
           },
           "parts": {
-            "delivery": "lug_bib@acb651ca9263",
+            "delivery": "lug_bib@8cd18fcc5793",
             "format": "bcv-split",
             "link": "stems",
             "numbering": "part = list index in the delivered cut of the written token (split_export)",
-            "segmenter": "lexeme_aligner.family_split (bantu), delivery lug_bib@acb651ca9263, cut specification v0.5.4",
+            "segmenter": "lexeme_aligner.family_split (bantu), delivery lug_bib@8cd18fcc5793, cut specification v0.5.5, noun repair",
             "specification": {
-              "content_sha256": "a08c2a8f1adf27546b4acc7eb3afbe5ef44c0c35544f4dafe129b4cef1d3e4aa",
+              "content_sha256": "7db359516c2875cf5a67bbcf9b3b3e3ff3cd1e42a3541d1d406b6b587107ef99",
               "credit": "make-tanakh-research (language cut specification, bcv-override/0.1)",
               "dataset": "bcv-commons/language-analysis",
               "file": "cut/lug.json",
-              "revision": "56dd02f71391",
-              "version": "0.5.4"
+              "revision": "5285ea4c8ace",
+              "version": "0.5.5"
             }
           },
           "runs": 3,
@@ -106773,29 +106786,38 @@
             "dataset": "bcv-commons/hebrew-nt-source",
             "edition": "heb_scg",
             "licence": "CC BY 4.0",
-            "new_lexemes": "49fe49b7bf9ec65b24446411d2bbca6024bab0741ba0fc17703e0a466aef9b59",
-            "part_ids": "mended table (hebrew-nt-source v0.1); from the older hebrew-nt-analysis table (words bf6aebcc) via its heb_scg/id_map.tsv",
-            "parts": "b4586eb203fc5aa72f5be49ece88185b08ded7f6f38372fc37e054c84be76e9b",
-            "revision": "96d4eaca15f4441f057d283858603fec0cbe5c03",
-            "tag": "v0.1",
+            "new_lexemes": "e681776d99e76247368e98fe18c1d3dc7ffc13dc0aa35311606b42f3e7b4a902",
+            "part_ids": "Salkinson's mended table, ids and cuts = v0.1-v0.3; v0.4 gives 1,583 words / 3,721 parts a Tanakh lexeme instead of a minted key (`lexeme_basis`)",
+            "parts": "69b2393acf09bf37d9c49fc41bb4652a4e892b99fdf266a2e1dbab5ce855b5c8",
+            "revision": "9100bf8e6ac65cf5137ade0cddc2fd26ce815265",
+            "tag": "v0.4",
             "units": "tokens = level-1 parts, units = level-2 pieces",
             "verse_keys": "greek",
             "verse_map": "deca10b5d55f92976a0fef802b5bf322067072ca6a4c6e0f2a7a1e2e6a1c8093",
-            "words": "ab4be53d3ddc64ca910f6a3a4194cf9e2375d85915ac7f5b6b284ec4f3a740fc"
+            "words": "49416e82b26aaa52343a82c44f552413bc4813843fde9f79782097836eb81d11"
+          },
+          "pair_concepts": {
+            "channels": [
+              "pairs",
+              "lexn",
+              "dom"
+            ],
+            "labels": "bcv-query, concept labels on the Hebrew New Testament's contested words, concepts of bcv-commons/hebrew-word-concepts-model v0.6; model output (Claude Opus 5.5), not published",
+            "labels_sha256": "ca02520ae188120b521b40b302a71a22ff5815c81e29f2d0263973782408fdbd"
           },
           "parts": {
-            "delivery": "swh_ulb@bbe57eca616e",
+            "delivery": "swh_ulb@c612340a9a69",
             "format": "bcv-split",
             "link": "stems",
             "numbering": "part = list index in the delivered cut of the written token (split_export)",
-            "segmenter": "lexeme_aligner.family_split (bantu), delivery swh_ulb@bbe57eca616e, cut specification v0.5.4",
+            "segmenter": "lexeme_aligner.family_split (bantu), delivery swh_ulb@c612340a9a69, cut specification v0.5.5, noun repair",
             "specification": {
-              "content_sha256": "9635c188e32b60ea07496c739bba0b093b04dc0a56651cf7e67634e28734843c",
+              "content_sha256": "ddf33b33b4895f717cc0ff129dd4737a6615c650edcc15bbd53ec4e24552a3f2",
               "credit": "make-tanakh-research (language cut specification, bcv-override/0.1)",
               "dataset": "bcv-commons/language-analysis",
               "file": "cut/swh.json",
-              "revision": "56dd02f71391",
-              "version": "0.5.4"
+              "revision": "5285ea4c8ace",
+              "version": "0.5.5"
             }
           },
           "runs": 3,

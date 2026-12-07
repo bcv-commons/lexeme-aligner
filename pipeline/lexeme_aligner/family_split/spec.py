@@ -24,7 +24,7 @@ from .bantu import split as bsplit, verbs2
 
 HERE = Path(__file__).resolve().parent
 # the modules the delivery id is taken over (the work-folder list was data, verbs, verbs2, families, bsplit, spec, verdict)
-CODE = ("words.py", "bantu/verbs.py", "bantu/verbs2.py", "bantu/families.py", "bantu/split.py", "spec.py", "verdict.py")
+CODE = ("words.py", "bantu/verbs.py", "bantu/verbs2.py", "bantu/families.py", "bantu/split.py", "spec.py", "verdict.py", "bantu/noun_rows.py", "bantu/vowel_root.py")
 VOW = set("aeiou")
 PCHAR = 1 / 28
 NASALS = ("n", "m", "ŋ")
@@ -61,6 +61,8 @@ def spec_sha(s):
 def templates(S):
     fin = ([("v.rel", 1)] if S.rel_first else []) + [("v.neg", 1), ("v.subject", 1), ("v.neg", 1), ("v.tam", 2)] + \
           ([("v.rel", 1)] if S.rel_mid else []) + [("v.object", 1)] + ([("v.inf", 1, "keeps")] if S.keeps else [])
+    if S.pre:                                          # reader round 4 (2026-12-05, Zinza): a non-negative pre-initial place before all
+        fin = [("v.pre", 1)] + fin                     # (ni progressive, ki conditional, ka temporal, relative augment)
     return {"finite": fin, "infinitive": [("v.inf", 1), ("v.neg", 1), ("v.tam", 1), ("v.object", 1)]}
 
 
@@ -86,6 +88,8 @@ def where_ok(where, w, i, f, prev=None):
     for side, ch in (("before ", w[j] if j < len(w) else ""), ("after ", w[i - 1] if i else "")):
         if where.startswith(side):
             x = where[len(side):].strip()
+            if x in ("a nasal", "nasal"):                # v0.2 Zinza (reader round 4): m, n, ŋ (a prenasalized consonant or the nasal object)
+                return ch in ("m", "n", "ŋ")
             if x == "vowel":
                 return ch in VOW and ch != ""
             if x == "consonant":
@@ -199,6 +203,8 @@ class Spec:
                 self.fword_conflicts.append({"word": w, "why": "two rows cut it differently"})
             if w not in self.fwords or len(new) > 1:
                 self.fwords[w] = new
+        # v.pre named by the specification (v0.1 Zinza): its own place at the word start; else the free run's v.pre is the negative
+        self.pre = bool(self.forms.get("v.pre"))
         self.content_class = CONTENT_CLASS == "1" if CONTENT_CLASS in ("0", "1") else bool(self.fwords)
         self.tpl = templates(self)
 
@@ -460,7 +466,7 @@ def apply(ed, s, W=None, log=None, iters=5, min_stems=5):
     cnt, nk = collections.Counter(), collections.Counter()
     for w in verbs:                                            # start: the free run's labels where the specification allows the form
         for t, l in free[w]:
-            l = "v.neg" if l == "v.pre" else l
+            l = "v.neg" if l == "v.pre" and not S.pre else l
             if l in kinds and (l not in S.closed or t in S.forms.get(l, {})):
                 cnt[(l, t)] += 1; nk[l] += 1
     fill = {k: collections.Counter() for k in kinds}
@@ -860,9 +866,12 @@ def apply(ed, s, W=None, log=None, iters=5, min_stems=5):
     ref = collections.defaultdict(lambda: {"tokens": 0, "types": 0, "recut": 0, "whole": 0, "same": 0, "ex": []})
     for w in verbs:
         for t, l in free[w]:
-            l2 = "v.neg" if l == "v.pre" else l
+            l2 = "v.neg" if l == "v.pre" and not S.pre else l
             if l2 in S.closed and t not in S.forms.get(l2, {}):
                 if l2 == "v.final" and fate.get(w) == "same":
+                    continue
+                # placed by the specification as a fused form that holds this kind (wa = subject + tense): not refused
+                if any(t_ == t and l2 in l_.split("+") and "+" in l_ for t_, l_ in out.get(w, [])):
                     continue
                 r = ref[(l, t)]
                 r["tokens"] += W[w]["n"]; r["types"] += 1; r[fate.get(w, "same").split(" ")[0] if fate.get(w, "same").split(" ")[0] in ("recut", "whole", "same") else "recut"] += W[w]["n"]
@@ -970,11 +979,12 @@ def unsettled(out, free, x, keep=50, top=30):
             if w in S.roots:
                 continue
             if w in verbs and fate.get(w) == "whole":
-                blk = next(((l, t) for t, l in free[w] if ("v.neg" if l == "v.pre" else l) in S.closed and l != "v.final"
-                            and t not in S.forms.get("v.neg" if l == "v.pre" else l, {})), None)
+                pre = (lambda l: "v.neg" if l == "v.pre" and not S.pre else l)
+                blk = next(((l, t) for t, l in free[w] if pre(l) in S.closed and l != "v.final"
+                            and t not in S.forms.get(pre(l), {})), None)
                 if blk:
                     item("verb left whole: its form is not in the closed list", f"{blk[0]} {blk[1]}", w,
-                         row(names={"kind": blk[0] if blk[0] != "v.pre" else "?", "form": blk[1]}) + " or " + row(whole_words=["..."]), "|".join(t for t, _l in free[w]))
+                         row(names={"kind": blk[0] if blk[0] != "v.pre" or S.pre else "?", "form": blk[1]}) + " or " + row(whole_words=["..."]), "|".join(t for t, _l in free[w]))
                 else:
                     item("verb left whole: no parse in the template", w, w, row(must_cut={"word": w, "parts": "..."}) + " or " + row(whole_words=[w]), "|".join(t for t, _l in free[w]))
                 continue
@@ -1125,6 +1135,11 @@ def main(ed, path, ref=None, held=False, log=sys.stderr):
     s = load(path)
     out, report, free, extra = apply(ed, s, log=log)
     W = extra["W"]
+    from .bantu import noun_rows                             # reader round 5: the specification's n.class rows fill the learned table's gaps
+    if noun_rows.rows_of(s):
+        out, nr = noun_rows.apply(out, s, ed.tables / "classes.tsv", extra["verbs"], extra["S"].whole, extra["S"].fwords)
+        nr["tokens"] = sum(W[c["word"]]["n"] for c in nr["cuts"] if c["word"] in W)
+        extra["noun_rows"] = nr.pop("cuts"); report["cut_by_noun_rows"] = nr
     ws = judged_words(extra["S"], W)
     for name, o in (("free", free), ("with specification", out)):
       for nm, w_ in ((name, ws),) + (((name + ALL_WORDS, None),) if ws is not None else ()):
@@ -1144,6 +1159,11 @@ def main(ed, path, ref=None, held=False, log=sys.stderr):
         report["held_out"] = heldout(ed, s)
     tag, path, d = ed.tag, str(path), ed.out / "spec"
     write(ed, out, report, extra, free)
+    if extra.get("noun_rows") is not None:                   # traceable per row: every noun the specification's rows cut
+        with open(d / f"{tag}.cut_by_noun_rows.tsv", "w", newline="", encoding="utf-8") as f:
+            keys = ["word", "augment", "prefix", "stem", "row_class", "where", "classes_of_the_form", "as", "evidence"]
+            w_ = csv.writer(f, delimiter="\t"); w_.writerow(keys + ["tokens"])
+            w_.writerows([[c[k] for k in keys] + [W[c["word"]]["n"] if c["word"] in W else 0] for c in extra["noun_rows"]])
     with open(d / f"{tag}.unsettled.tsv", "w", newline="", encoding="utf-8") as f:
         w_ = csv.writer(f, delimiter="\t"); w_.writerow(["class", "form_or_pattern", "tokens", "word_types", "examples", "settled_by"]); w_.writerows(rows)
     # one delivery id over both states: the words of the open and the specified cut, the specification file, this code

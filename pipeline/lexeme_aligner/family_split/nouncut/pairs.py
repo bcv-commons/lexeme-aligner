@@ -24,6 +24,16 @@ class _Null:
 NULL = _Null()
 
 
+def class_fix(which):
+    """FAMILY_SPLIT_CLASS_FIX=1, or some of glide,pair,lone,cap (off unless asked for; 2026-12-07): four faults in how a noun gets its class.
+      glide   -y before a vowel comes from a class vowel i only, -w from u only (number.fit: vy- is 8, not 2)
+      pair    m|wanafunzi ~ |wanafunzi -> mw|anafunzi ~ w|anafunzi (own_glide)
+      lone    a prefix pair under 3 nouns show whose 'plural' is mostly singular in the source is no pair (mchafu ~ uchafu)
+      cap     12 observations per noun and role, shared out in proportion, not 12 per form (patterns.cluster: kabila la 110, ya 26)"""
+    on = os.environ.get("FAMILY_SPLIT_CLASS_FIX", "")
+    return on == "1" or which in on.split(",")
+
+
 def load(path):
     with gzip.open(path, "rb") as f:
         return pickle.load(f)
@@ -130,6 +140,15 @@ def regularise(pairs, share=0.85, min_members=4):
     return pairs
 
 
+def own_glide(p):
+    """a consonant prefix on one side, none on the other, and the shared part begins with a glide + vowel: the glide is the prefix's"""
+    one = p["a"] or p["b"]
+    if bool(p["a"]) != bool(p["b"]) and one[-1] not in VOWELS and one[-1] not in "wy" and p["stem"][:1] in ("w", "y") and p["stem"][1:2] in VOWELS \
+            and p["stem"][1:2] and len(p["stem"]) > 3:
+        g = p["stem"][0]
+        p["a"], p["b"], p["stem"] = p["a"] + g, p["b"] + g, p["stem"][1:]
+
+
 VOWELS = set("aeiouáéíóúàèìòùâêîôûãẽĩõũɛɔəɪʊ")
 
 
@@ -137,6 +156,9 @@ def find_pairs(V, toks, vowel_first=None):
     """Pairs with prefixes up to 5 letters; kept that way only when the language's prefixes start with a vowel (an augment before the
     class prefix: u-mu-, a-ba-), else redone with the short limit that keeps chance pairs out."""
     out = None
+    number = collections.defaultdict(collections.Counter)
+    for _lex, num, vi, _si, ti in toks if class_fix("lone") else ():
+        number[V[vi]["tgt"][ti].lower()][num] += 1
     for max_pre in ((5, 3) if vowel_first is None else (5,) if vowel_first else (3,)):
         banned = set()
         while True:
@@ -147,11 +169,17 @@ def find_pairs(V, toks, vowel_first=None):
                     seen.add((p["sg"], p["pl"]))
                     uniq.append(p)
             pairs = regularise(uniq)
+            if class_fix("pair"):
+                for p in pairs:
+                    own_glide(p)
             types = collections.Counter((p["a"], p["b"]) for p in pairs)
             # FAMILY_SPLIT_PAIR_SHAPE=1 (off unless asked for): two words of one meaning that only end alike are no number pair; the
             # source word's next best pair is tried. A prefix pair that 3+ nouns show stands whatever its shape.
             bad = {(p["sg"], p["pl"]) for p in pairs if types[p["a"], p["b"]] < 3 and not (shape_ok(p["a"]) and shape_ok(p["b"]))} \
                 if os.environ.get("FAMILY_SPLIT_PAIR_SHAPE") == "1" else set()
+            if class_fix("lone"):
+                bad |= {(p["sg"], p["pl"]) for p in pairs if types[p["a"], p["b"]] < 3
+                        and number[p["pl"]]["sg"] >= 0.7 * sum(number[p["pl"]].values())}
             if not bad:
                 break
             banned |= bad

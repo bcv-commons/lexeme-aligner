@@ -8,6 +8,10 @@ CV + a consonant-initial root, or leaves the consonant on the root. Both are rep
   swallowed   the root is a consonant form + a root that is known to begin with a vowel, and the word has a main source word of that
               root (benz|a -> b|enz|a "do"; sebenz- "work" has other source words and stays)
 
+A reflexive e- looks the same (Ganda be|e|sasuz|a "pay for oneself"): the root is left alone when the edition also shows it, or a root with the
+same beginning, with the same meaning after a unit that does not end in that vowel (`own_root`), or when the vowel is a unit of its own
+after another vowel (be|e|...: two vowels are written, the prefix kept its own).
+
 Only the border between the last prefix and the root moves. a / i / u are left alone in `shifted`: many tense and subject forms end in them."""
 import collections, re
 
@@ -45,6 +49,21 @@ def fix(out, W):
         n = sum(sum(W[w]["pos"].values()) for w in ws)
         return n > 0 and sum(W[w]["pos"].get("verb", 0) for w in ws) >= VERB * n
 
+    start = collections.defaultdict(set)                            # first letters of a root -> roots
+    for r in words:
+        for k in range(3, len(r) + 1):
+            start[r[:k]].add(r)
+
+    def own_root(r, v):
+        """the root without the vowel is a root of its own: it (or one that begins like it: sasuz- / sasul-, yongedd- / yonger-) stands after other units too"""
+        inside = [w for w in words[r] if unit(w).endswith(v)]
+        mean = {_main(W[w]) for w in inside} - {None}
+        near = {r} | (start[r[:max(4, len(r) - 2)]] if len(r) >= 5 else set())
+        other = [w for x in near for w in words[x] if not unit(w).endswith(v) and _main(W[w]) in mean]
+        double = [w for w in inside if unit(w) == v and at[w] >= 2 and new[w][at[w] - 2][0][-1] in VOW]
+        return len(other) >= 2 or 2 * len(double) >= len(inside)
+
+    reflexive = []
     shifted, vroots = {}, collections.defaultdict(set)              # vowel-initial root -> main source words of its words
     for r, ws in words.items():
         us = collections.Counter(u for u in map(unit, ws) if u)
@@ -56,6 +75,9 @@ def fix(out, W):
         for v in "eo":
             mine = [u for u in us if u[-1] == v]
             if len(mine) >= MIN_UNITS and sum(us[u] for u in mine) >= SHARE * n and any(GLIDE.match(u) for u in mine) and verbal(ws):
+                if own_root(r, v):
+                    reflexive.append(r)
+                    continue
                 shifted[r] = v
                 vroots[v + r] |= _meanings([w for w in ws if unit(w).endswith(v)], W)
     moved = {"shifted": [], "swallowed": []}
@@ -100,7 +122,7 @@ def fix(out, W):
     for w in moved["shifted"] + moved["swallowed"]:
         assert "".join(p[0] for p in new[w]) == w, (w, new[w])
     show = lambda w: "|".join(p[0] for p in out[w]) + " -> " + "|".join(p[0] for p in new[w])
-    rep = {"roots_shifted": {v + r: len(words[r]) for r, v in sorted(shifted.items())}, "consonant_forms": cons}
+    rep = {"roots_shifted": {v + r: len(words[r]) for r, v in sorted(shifted.items())}, "consonant_forms": cons, "left_alone_own_root": sorted(reflexive)}
     for k, ws in moved.items():
         ws = sorted(ws, key=lambda w: (-W[w]["n"], w))
         rep[k] = {"types": len(ws), "tokens": sum(W[w]["n"] for w in ws), "e.g.": [show(w) for w in ws[:40]]}

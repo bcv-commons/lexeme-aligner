@@ -133,3 +133,25 @@ def test_small_rules(toy_family):
     assert number.fit(None, ("s", "o")) is None
     assert number.agreement_score({"subj": "a"}, 1) == pytest.approx(1.2)    # the class's subject form outside the regular fit (the family table)
     assert number.agreement_score({"subj": "a"}, 2) == pytest.approx(0.0) and number.agreement_score({}, 1) is None
+
+
+def test_class_fix_is_off_unless_asked_for_and_takes_one_fault_at_a_time(monkeypatch):
+    from lexeme_aligner.family_split.nouncut import pairs
+    monkeypatch.delenv("FAMILY_SPLIT_CLASS_FIX", raising=False)
+    assert not pairs.class_fix("glide")
+    monkeypatch.setenv("FAMILY_SPLIT_CLASS_FIX", "glide,cap")
+    assert pairs.class_fix("glide") and pairs.class_fix("cap") and not pairs.class_fix("pair")
+    monkeypatch.setenv("FAMILY_SPLIT_CLASS_FIX", "1")
+    assert all(map(pairs.class_fix, ("glide", "pair", "lone", "cap")))
+
+
+def test_a_glide_between_a_consonant_prefix_and_the_shared_part_is_the_prefixs():
+    from lexeme_aligner.family_split.nouncut.pairs import own_glide
+    def cut(a, b, stem):
+        p = {"a": a, "b": b, "stem": stem}
+        own_glide(p)
+        return p["a"], p["b"], p["stem"]
+    assert cut("m", "", "wanalu") == ("mw", "w", "analu")
+    assert cut("m", "wa", "limu") == ("m", "wa", "limu")          # both sides have a prefix
+    assert cut("m", "", "telu") == ("m", "", "telu")              # no glide
+    assert cut("", "ma", "wele") == ("", "ma", "wele")            # the prefix has its own vowel

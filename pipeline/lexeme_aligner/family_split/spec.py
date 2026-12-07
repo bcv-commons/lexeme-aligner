@@ -1066,9 +1066,14 @@ def heldout(ed, s):
     return res
 
 
+SOMETIMES = ("sound_changes", "perfect_roots", "cut_by_noun_rows")      # files a run writes only when it has rows for them
+
+
 def write(ed, out, report, extra, free=None):
     tag, d = ed.tag, ed.out / "spec"
     d.mkdir(parents=True, exist_ok=True)
+    for x in SOMETIMES:                                        # an earlier run's file would be hashed into this delivery
+        (d / f"{tag}.{x}.tsv").unlink(missing_ok=True)
     with gzip.open(d / f"{tag}.split.json.gz", "wt", encoding="utf-8") as f:
         json.dump({"stats": report, "words": out}, f, ensure_ascii=False, sort_keys=True)
     if free is not None:                                       # the open state, always delivered beside the specified one (recourse)

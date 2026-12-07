@@ -150,8 +150,11 @@ def test_main_writes_both_states_the_report_and_the_delivery(tmp_path):
     p = tmp_path / "cut.json"
     p.write_text(json.dumps({"format": "bcv-override/0.1", "language": "toy", "version": "t1",
                              "names": [{"kind": "v.subject", "form": x} for x in ("ta", "ko", "zu", "ni")], "closed": [{"kind": "v.subject"}]}), encoding="utf-8")
-    report = spec.main(ed, p, log=None)
     d = ed.out / "spec"
+    d.mkdir(parents=True)
+    for x in spec.SOMETIMES:                                                     # left by an earlier run: not part of this delivery
+        (d / f"toy_one.{x}.tsv").write_text("old\n", encoding="utf-8")
+    report = spec.main(ed, p, log=None)
     assert {f.name for f in d.iterdir()} == {f"toy_one.{x}" for x in ("split.json.gz", "open.split.json.gz", "refused.tsv", "forms.tsv", "report.json",
                                                                        "unsettled.tsv", "delivery.json", "cut_without_links.tsv")}
     assert (d / "toy_one.cut_without_links.tsv").read_text(encoding="utf-8").count("\n") == 1     # no roots row has the key: the header alone

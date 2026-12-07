@@ -13,7 +13,7 @@ import sys
 import unicodedata
 
 from ..family_data import BANTU as FAM
-from .pairs import load, noun_tokens, read_json
+from .pairs import class_fix, load, noun_tokens, read_json
 from .patterns import VOWELS, SEP, one_form_nouns
 
 SOFT = os.environ.get("SOFT", "1") == "1"
@@ -78,6 +78,8 @@ def fit(form, proto, drop_vowel=False):
     vs = 1.0 if v in FAM.VREFLEX[pv] else 0.0
     if not v and c and c[-1] in ("w", "y"):                  # the vowel became a glide before a vowel: kw-, vy-, mw-
         vs = 1.0 if (c[-1] == "w") == (pv == "u") else 0.3
+        if class_fix("glide") and c[-1] == "y" and pv not in ("i", "u"):      # -y is the glide of i: of no other class vowel
+            vs = 0.3
         cs = max(cs, 0.8 if c[:-1] in rs or c in rs else 0.0)
     return 0.6 * cs + 0.4 * vs
 

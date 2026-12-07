@@ -54,3 +54,18 @@ def test_pairs_that_only_end_alike_give_way_to_the_next_best(monkeypatch):
     assert pairs.find_pairs(V, toks, True)[0][0]["pl"] == "bantwana"
     monkeypatch.setenv("FAMILY_SPLIT_PAIR_SHAPE", "1")
     assert pairs.find_pairs(V, toks, True)[0][0]["pl"] == "amadodana"
+
+
+def test_a_reflexive_vowel_stays_a_part_when_the_root_also_stands_without_it():
+    from lexeme_aligner.family_split.bantu import vowel_root
+    def run(extra):
+        rows = [([["be", "v.subject"], [r, "v.root"], ["a", "v.final"]], L) for r, L in (("sasuz", "pay"), ("mbesi", "cover"), ("ralik", "worry"))]
+        rows += [([[u, "v.subject"], [r, "v.root"], ["a", "v.final"]], L) for u in ("kwe", "ne") for r, L in (("sasuz", "pay"), ("mbesi", "cover"), ("ralik", "worry"))]
+        rows += extra
+        out = {"".join(t for t, _l in ps): ps for ps, _L in rows}
+        W = {"".join(t for t, _l in ps): {"n": 3, "pos": {"verb": 3}, "lex": {L: 3}} for ps, L in rows}
+        return vowel_root.fix(out, W)[1]
+    plain = [([[u, "v.subject"], ["sasul", "v.root"], ["a", "v.final"]], "pay") for u in ("ba", "tu")]
+    assert "esasuz" in run([])["roots_shifted"]
+    rep = run(plain)                                        # ba|sasul|a "pay": the root is sasu-, the e is the reflexive's
+    assert rep["left_alone_own_root"] == ["sasuz"] and set(rep["roots_shifted"]) == {"embesi", "eralik"}

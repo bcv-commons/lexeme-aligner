@@ -9,7 +9,7 @@ import json
 import math
 import sys
 
-from .pairs import load, noun_tokens, read_json
+from .pairs import class_fix, load, noun_tokens, read_json
 
 VOWELS = set("aeiouáéíóúàèìòùâêîôûãẽĩõũɛɔəɪʊ")
 ROLES = ("of", "poss", "subj", "dem", "all")
@@ -314,8 +314,9 @@ def cluster(feats, number, min_seed=4, rounds=3, key_rule=None):
                 x = math.log(prior[k] + 1)
                 for role, c in r.items():
                     w = 0.5 if role == "num" else 1.0
+                    q = min(1.0, 12 / sum(c.values())) if class_fix("cap") and c else None
                     for f, n in c.items():
-                        x += w * min(n, 12) * math.log(prob[k][role][f])
+                        x += w * (min(n, 12) if q is None else q * n) * math.log(prob[k][role][f])
                 ll.append(x)
             order = sorted(range(len(seeds)), key=lambda k: -ll[k])
             if not order:                                   # too little text for any pattern

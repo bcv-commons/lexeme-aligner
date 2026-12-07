@@ -59,9 +59,9 @@ DATASETS = {                                   # local dir name -> (HF repo, kin
 }
 TABLES_SHARED = ["README.md", "editions.tsv", "languages.tsv", "grambank_noun_class.tsv", "bibliography.tsv"]   # + family/**/*.tsv
 DEFAULT = ["lexeme-alignments", "senses_attested", "part-alignments"]
-# owner 2026-11-23: compact-alignments is frozen (no further publishes); part-alignments replaces it, published once after the parts fleet re-run, and compact is removed one week after that publish, and
+# owner 2026-11-23: compact-alignments is frozen (no further publishes); part-alignments replaces it, published once after the parts fleet re-run, (owner 2026-12-07: compact stays online until further notice), and
 # fold.py / fold.mjs make the compact files from it. A frozen dataset is refused unless --allow-frozen names it.
-FROZEN = {"compact-alignments": "frozen 2026-11-23, removed one week after part-alignments is published: publish part-alignments instead"}
+FROZEN = {"compact-alignments": "frozen 2026-11-23 (stays online until further notice): publish part-alignments instead"}
 PARTS_COMPANIONS = ("README.md", "fold.py", "fold.mjs", "read_verse.py", "read_verse.mjs", "bcv_tokenize.py", "tokenize.js",
                     "pipeline_decisions.json")
 NO_LEDGER = {"senses_attested", "full-alignments-manual", "full-alignments-manual-sa", "full-alignments-llm", "bantu-noun-classes"}   # repos that carry no pipeline_decisions.json; do not add one

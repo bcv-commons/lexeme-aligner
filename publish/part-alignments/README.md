@@ -89,9 +89,9 @@ An edition's manifest entry says how it was aligned:
   which target words render the whole source word, not which part renders what. Folding them gives back that compact release
   exactly. Re-running an edition on the parts replaces its entry.
 
-This dataset replaces compact-alignments, which is frozen since 2026-11-23. The full release was published on 2026-11-27, and
-compact-alignments will be removed one week later, on 2026-12-04. Clients that need compact's word-level shape can make it from these
-files with the fold library (`fold.py` / `fold.mjs`, below).
+This dataset replaces compact-alignments, which is frozen since 2026-11-23: it gets no further updates. It stays online until further
+notice (the removal announced for 2026-12-04 is put off, with no new date); please use this dataset for new work. Clients that need
+compact's word-level shape can make it from these files with the fold library (`fold.py` / `fold.mjs`, below).
 
 **Editions still on whole words.** 17 editions (of 2,378) are still `"grain": "word"`; `manifest.json` marks each one. They will be
 re-run on the parts, and each entry is replaced when that happens.

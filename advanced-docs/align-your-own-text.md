@@ -101,9 +101,8 @@ priors, below), which matters most for a small text.
 verb's stem and its ending, a Hebrew noun's prefix, stem and suffix), not to whole words: `OUT/part-alignments` has a link per part,
 and `OUT/compact` is the same folded to whole words.
 
-> **`OUT/compact` is deprecated (2026-11-23).** The published compact-alignments is frozen and will be removed one week after
-> part-alignments is published; align-text stops writing `OUT/compact` in the first release after that. Read `OUT/part-alignments`
-> instead, and if you need the compact files, make them with `python fold.py --parts OUT/part-alignments --out DIR` (`fold.mjs` the
+> **`OUT/compact` is deprecated (2026-11-23).** The published compact-alignments is frozen and stays online until further notice;
+> align-text will stop writing `OUT/compact` in a later release. Read `OUT/part-alignments` instead, and if you need the compact files, make them with `python fold.py --parts OUT/part-alignments --out DIR` (`fold.mjs` the
 > same). The run record `align-text-run.json` says so under `deprecated`.
 
 `--no-source-parts` aligns to whole source words, as before 0.4.0 (then there is

@@ -293,15 +293,16 @@ def verse_numbering(tag: str, usj_dir: Path, dest: Path, spine_db: Path, heb=Non
     `versification` (a bcv-commons/bibles scheme code), `versification_nt` / `versification_ot` (the variants this edition has; the
     latter only when it has one) and `verse_map`, the file under `_index/` that maps every key whose edition verse has another number
     (compact_align.write_verse_map: the same file, name and content). An edition aligned against another NT source has the Greek NT's
-    verse numbers as keys, so the same map serves it: its file stands in `_index/` too and is never rewritten from that source's spine."""
+    verse numbers as keys but a map of its own (`.._eng+heb_scg.json`, 2026-12-07): that source joins verses the Greek divides (Salkinson's
+    JHN 8:1 = Greek 7:53 + 8:1, REV 13:1 = 12:18 + 13:1), and the target verse paired with such a key is the first of the two."""
     from lexeme_aligner.compact_align import write_verse_map
     from lexeme_aligner.hebrew_source import HebrewSource
     from lexeme_aligner.versification import edition_nt_variants, edition_ot_variants, edition_scheme, verse_map_name
     scheme = edition_scheme(tag, str(usj_dir))
     nt, ot = edition_nt_variants(tag, str(usj_dir)) or (), edition_ot_variants(tag, str(usj_dir)) or ()
-    name = verse_map_name(scheme, nt, ot)
-    if index_folder(spine_db) == "_index" or not (dest / "_index" / name).exists():
-        write_verse_map(heb or HebrewSource(spine_db=spine_db), scheme, dest / "_index", nt, ot)
+    source = index_folder(spine_db).removeprefix("_index").removeprefix("-")
+    name = verse_map_name(scheme, nt, ot, source)
+    write_verse_map(heb or HebrewSource(spine_db=spine_db), scheme, dest / "_index", nt, ot, source)
     return {"versification": scheme, "versification_nt": list(nt), **({"versification_ot": sorted(ot)} if ot else {}), "verse_map": name}
 
 

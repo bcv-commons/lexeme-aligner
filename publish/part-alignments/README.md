@@ -120,10 +120,10 @@ have both: `swh_ulb` (Greek) and `swh-hm_ulb` (Hebrew) are two editions of one t
 (Swahili), `lug-hm_bib` (Ganda), `zin-hm_wbt` (Zinza). The Swahili and Ganda ones link the stems of divided words only (their `parts`
 pin has `link` = `stems`), as their Greek-sourced editions do.
 
-Since 2026-12-07 `_index-heb_scg` follows hebrew-nt-source **v0.4**, and `swh-hm_ulb` and `lug-hm_bib` are built on it. Against v0.1 the unit
-ids are the same, about 1,590 tokens carry an Old Testament lexeme instead of a minted one (`hbo:new-…`), and the last two units of JAS 1:19
-are one joined unit. `zin-hm_wbt` was aligned on v0.1 (its `nt_source` says so): its links are unchanged and read correctly against this
-index (one link in JAS 1:19 was renumbered), but its meta counts (`rend`) were made with the v0.1 lexemes.
+Since 2026-12-07 `_index-heb_scg` follows hebrew-nt-source **v0.6** (before: v0.4), and all three editions are aligned on it anew. Against v0.4,
+29 words are cut differently, so **some unit ids now name another part**: carry ids over with that release's `heb_scg/id_map_v0.4.tsv` (an id
+keeps its meaning only where `old_id_now` is `same`). About 920 more words have another lexeme, and the content flags differ in 37 verses. The
+target part numbers of `heb_scg`, `heb_scg+llm+jev-v4` and `heb_mod+llm+jev-v4` count v0.6's parts too; their links are the same.
 
 Such an edition has its own source index, because its units are Hebrew parts, not Greek ones:
 
@@ -146,7 +146,9 @@ unit ids: the book names and verse keys are the same in both folders, so nothing
   verse differently, his verses stand under the Greek verse they render (`verse_keys.tsv`); the unit ids keep his own numbers. The
   15 verses the Greek text of `_index` lacks (Textus Receptus verses such as MAT 17:21) keep their own key.
 - **Target positions** count the words of ONE verse of the translation: the verse paired with the key, exactly as for a Greek-sourced
-  edition. The edition's `verse_map` (in `_index/`) applies in the same way, since the keys are the Greek verse numbers. Two keys hold two Hebrew verses that most translations also number as two (2CO 13:12 and ACT 19:40): only the first is
+  edition. The edition's `verse_map` (in `_index/`) applies in the same way, but it is a file of its own (`…+heb_scg.json`): Salkinson joins two
+  Greek verses in JHN 8:1 (7:53 + 8:1) and REV 13:1 (12:18 + 13:1), and the links there count the words of the first one, JHN 7:53 and REV 12:18
+  (Zinza has no JHN 7:53: its 8:1). **Until 2026-12-07 these editions named the Greek map, which is wrong for these two keys.** Two keys hold two Hebrew verses that most translations also number as two (2CO 13:12 and ACT 19:40): only the first is
   paired, so the units of the second Hebrew verse have no target words there.
 - Such an edition holds the 27 NT books only. The Old Testament of the same translation is in its regular edition.
 

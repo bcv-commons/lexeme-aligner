@@ -659,11 +659,12 @@ def edition_scheme(iso: str, usj_dir: str | None = None) -> str:
     return _LABEL_TO_CDN.get(scheme_of(iso, usj_dir), "eng")
 
 
-def verse_map_name(cdn: str, nt_variants=(), ot_variants=()) -> str:
+def verse_map_name(cdn: str, nt_variants=(), ot_variants=(), source: str = "") -> str:
     """File name of the published spine -> edition verse map: `_versification_<scheme>.json`, plus `+<variant>` per variant the
     edition has: the OT block variants that change its pairing (`edition_ot_variants`) first, then NT variants
-    (`_versification_orgw+HOS-eng+JOB-eng+2CO13-13.json`)."""
-    return f"_versification_{cdn}" + "".join(f"+{v}" for v in sorted(ot_variants or ()) + sorted(nt_variants or ())) + ".json"
+    (`_versification_orgw+HOS-eng+JOB-eng+2CO13-13.json`); last the NT source when it is not the Greek NT
+    (`_versification_eng+heb_scg.json`)."""
+    return f"_versification_{cdn}" + "".join(f"+{v}" for v in sorted(ot_variants or ()) + sorted(nt_variants or ()) + [source] * bool(source)) + ".json"
 
 
 def verse_map(cdn: str, spine_verses, nt_variants=(), ot_variants=()) -> dict[str, str]:

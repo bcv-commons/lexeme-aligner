@@ -25,13 +25,15 @@ NULL = _Null()
 
 
 def class_fix(which):
-    """FAMILY_SPLIT_CLASS_FIX=1, or some of glide,pair,lone,cap (off unless asked for; 2026-12-07): four faults in how a noun gets its class.
+    """FAMILY_SPLIT_CLASS_FIX=1, or some of glide,pair,lone,cap,vowel,fill (off unless asked for; 2026-12-07): six faults in how a noun gets its class.
       glide   -y before a vowel comes from a class vowel i only, -w from u only (number.fit: vy- is 8, not 2)
       pair    m|wanafunzi ~ |wanafunzi -> mw|anafunzi ~ w|anafunzi (own_glide)
       lone    a prefix pair under 3 nouns show whose 'plural' is mostly singular in the source is no pair (mchafu ~ uchafu)
-      cap     12 observations per noun and role, shared out in proportion, not 12 per form (patterns.cluster: kabila la 110, ya 26)"""
+      cap     12 observations per noun and role, shared out in proportion, not 12 per form (patterns.cluster: kabila la 110, ya 26)
+      vowel   the vowel after a prefix that a pair left without it (number.fit_next: eb|igambo is 8, not 14)
+      fill    a guessed prefix gives a class where initial vowel, consonant and vowel all fit one class only (not part of `1`)"""
     on = os.environ.get("FAMILY_SPLIT_CLASS_FIX", "")
-    return on == "1" or which in on.split(",")
+    return (on == "1" and which != "fill") or which in on.split(",")
 
 
 def load(path):

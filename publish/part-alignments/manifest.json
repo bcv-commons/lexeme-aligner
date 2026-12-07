@@ -43247,6 +43247,7 @@
             "bcv-query piece rule v0.2": "piece choice inside a word pair (rule:piece_stem/person/number/none; bcv-commons/hebrew-nt-pieces-model v0.1 piece_rule.parquet, sha256 0e50c44bfb76a042)",
             "bcv-query piece rule v0.3": "remaining piece-rule rows on v0.4 (piece_rule.parquet sha256 e80618f40c1f3a7c)",
             "carried to hebrew-nt-source v0.4": "links on aligner tables v0.4 pieces carried over through id_map.tsv and the letters (2026-12-03)",
+            "carried to hebrew-nt-source v0.6": "part references of the words v0.6 cuts anew carried over by their letters and read through (2026-12-07)",
             "carried to v0.2": "links on v0.1 pieces carried over through piece_map_v0.1.parquet (2026-11-23)",
             "carried to v0.3": "links on v0.2 pieces carried over through piece_map_v0.2.parquet (2026-11-23)",
             "carried to v0.4": "links on v0.3 pieces carried over through piece_map_v0.3.parquet (2026-11-23)",
@@ -43257,12 +43258,12 @@
           },
           "name": "jev-v4",
           "parts": {
-            "commit": "9100bf8e6ac65cf5137ade0cddc2fd26ce815265",
+            "commit": "58c4a5a8c107b78d28a6f5dbaa76c25b7be42c61",
             "dataset": "bcv-commons/hebrew-nt-source",
             "file": "heb_mod/parts.parquet",
             "numbering": "tok = the word's `position` in heb_mod/words.parquet (from 0, no verse-number token); part = 0-based rank of the level-2 piece among its word's level-2 pieces, in part_id order",
-            "revision": "v0.4",
-            "sha256": "9f249a8e512b5d1c3afbcd7cdd9e80af7f9257ae75030257bc3f759e0c64e810"
+            "revision": "v0.6",
+            "sha256": "41d5e9e055eb0827f443faab9fb676b439e07ee57369d8b5a4f663a49ee5021c"
           },
           "source": "llm",
           "tag": "heb_mod",
@@ -43313,12 +43314,13 @@
             "fnrule"
           ],
           "parts": {
-            "credit": "bcv-commons/hebrew-nt-source v0.1 (bcv-query)",
+            "commit": "58c4a5a8c107b78d28a6f5dbaa76c25b7be42c61",
+            "credit": "bcv-commons/hebrew-nt-source v0.6 (bcv-query)",
             "dataset": "bcv-commons/hebrew-nt-source",
             "file": "heb_scg/parts.parquet",
             "numbering": "tok = the word's `position` in heb_scg/words.parquet (0 = the verse-number token, not in the table); part = 0-based rank of the level-1 part among its word's parts, part_id order",
-            "revision": "v0.1",
-            "sha256": "b4586eb203fc5aa72f5be49ece88185b08ded7f6f38372fc37e054c84be76e9b"
+            "revision": "v0.6",
+            "sha256": "027aa08a1be5acc0f5f4fd0ccd2aec9da099b87d01bdc3061852b166a5d517a0"
           },
           "source": {
             "edition": "heb_scg",
@@ -43376,6 +43378,7 @@
             "bcv-query piece rule v0.2": "piece choice inside a word pair (rule:piece_stem/person/number/none; bcv-commons/hebrew-nt-pieces-model v0.1 piece_rule.parquet, sha256 0e50c44bfb76a042)",
             "bcv-query piece rule v0.3": "remaining piece-rule rows on v0.4 (piece_rule.parquet sha256 e80618f40c1f3a7c)",
             "carried to hebrew-nt-source v0.1": "links on aligner tables v0.4 pieces carried over through id_map.tsv and the letters (2026-12-02); the piece choice on pieces the mended cut splits or merges is set again by the piece rule of hebrew-nt-pieces-model v0.3",
+            "carried to hebrew-nt-source v0.6": "part references of the words v0.6 cuts anew carried over by their letters and read through (2026-12-07)",
             "carried to v0.2": "links on v0.1 pieces carried over through piece_map_v0.1.parquet (2026-11-23)",
             "carried to v0.3": "links on v0.2 pieces carried over through piece_map_v0.2.parquet (2026-11-23)",
             "carried to v0.4": "links on v0.3 pieces carried over through piece_map_v0.3.parquet (2026-11-23)",
@@ -43384,11 +43387,12 @@
           },
           "name": "jev-v4",
           "parts": {
+            "commit": "58c4a5a8c107b78d28a6f5dbaa76c25b7be42c61",
             "dataset": "bcv-commons/hebrew-nt-source",
             "file": "heb_scg/parts.parquet",
             "numbering": "tok = the word's `position` in heb_scg/words.parquet (0 = the verse-number token, not in the table); part = 0-based rank of the level-2 piece among its word's level-2 pieces, in part_id order",
-            "revision": "v0.1",
-            "sha256": "b4586eb203fc5aa72f5be49ece88185b08ded7f6f38372fc37e054c84be76e9b"
+            "revision": "v0.6",
+            "sha256": "027aa08a1be5acc0f5f4fd0ccd2aec9da099b87d01bdc3061852b166a5d517a0"
           },
           "source": "llm",
           "tag": "heb_scg",
@@ -65287,17 +65291,18 @@
             "dataset": "bcv-commons/hebrew-nt-source",
             "edition": "heb_scg",
             "licence": "CC BY 4.0",
-            "new_lexemes": "e681776d99e76247368e98fe18c1d3dc7ffc13dc0aa35311606b42f3e7b4a902",
-            "part_ids": "Salkinson's mended table, ids and cuts = v0.1-v0.3; v0.4 gives 1,583 words / 3,721 parts a Tanakh lexeme instead of a minted key (`lexeme_basis`)",
-            "parts": "69b2393acf09bf37d9c49fc41bb4652a4e892b99fdf266a2e1dbab5ce855b5c8",
-            "revision": "9100bf8e6ac65cf5137ade0cddc2fd26ce815265",
-            "tag": "v0.4",
+            "new_lexemes": "33a41b5bfcf24c28b55274119297f0e6327f3ab51ed22318bb71001b1c8952e4",
+            "part_ids": "Salkinson's mended table; 29 words cut anew against v0.1-v0.4 (heb_scg/id_map_v0.4.tsv)",
+            "parts": "027aa08a1be5acc0f5f4fd0ccd2aec9da099b87d01bdc3061852b166a5d517a0",
+            "revision": "58c4a5a8c107b78d28a6f5dbaa76c25b7be42c61",
+            "tag": "v0.6",
             "units": "tokens = level-1 parts, units = level-2 pieces",
             "verse_keys": "greek",
             "verse_map": "deca10b5d55f92976a0fef802b5bf322067072ca6a4c6e0f2a7a1e2e6a1c8093",
-            "words": "49416e82b26aaa52343a82c44f552413bc4813843fde9f79782097836eb81d11"
+            "words": "7ed003d334c60d7f522e27ea40b749356bff3e4caf17531cad199700591453ed"
           },
           "pair_concepts": {
+            "carried": "labels made on v0.4; the 585 whose part or lexeme v0.6 changes are left out",
             "channels": [
               "pairs",
               "lexn",
@@ -65330,7 +65335,7 @@
           "tag": "lug_bib",
           "tokenizer_version": 3,
           "unit_ids": "scg:",
-          "verse_map": "_versification_eng.json",
+          "verse_map": "_versification_eng+heb_scg.json",
           "versification": "eng",
           "versification_nt": []
         },
@@ -106890,17 +106895,18 @@
             "dataset": "bcv-commons/hebrew-nt-source",
             "edition": "heb_scg",
             "licence": "CC BY 4.0",
-            "new_lexemes": "e681776d99e76247368e98fe18c1d3dc7ffc13dc0aa35311606b42f3e7b4a902",
-            "part_ids": "Salkinson's mended table, ids and cuts = v0.1-v0.3; v0.4 gives 1,583 words / 3,721 parts a Tanakh lexeme instead of a minted key (`lexeme_basis`)",
-            "parts": "69b2393acf09bf37d9c49fc41bb4652a4e892b99fdf266a2e1dbab5ce855b5c8",
-            "revision": "9100bf8e6ac65cf5137ade0cddc2fd26ce815265",
-            "tag": "v0.4",
+            "new_lexemes": "33a41b5bfcf24c28b55274119297f0e6327f3ab51ed22318bb71001b1c8952e4",
+            "part_ids": "Salkinson's mended table; 29 words cut anew against v0.1-v0.4 (heb_scg/id_map_v0.4.tsv)",
+            "parts": "027aa08a1be5acc0f5f4fd0ccd2aec9da099b87d01bdc3061852b166a5d517a0",
+            "revision": "58c4a5a8c107b78d28a6f5dbaa76c25b7be42c61",
+            "tag": "v0.6",
             "units": "tokens = level-1 parts, units = level-2 pieces",
             "verse_keys": "greek",
             "verse_map": "deca10b5d55f92976a0fef802b5bf322067072ca6a4c6e0f2a7a1e2e6a1c8093",
-            "words": "49416e82b26aaa52343a82c44f552413bc4813843fde9f79782097836eb81d11"
+            "words": "7ed003d334c60d7f522e27ea40b749356bff3e4caf17531cad199700591453ed"
           },
           "pair_concepts": {
+            "carried": "labels made on v0.4; the 585 whose part or lexeme v0.6 changes are left out",
             "channels": [
               "pairs",
               "lexn",
@@ -106933,7 +106939,7 @@
           "tag": "swh_ulb",
           "tokenizer_version": 3,
           "unit_ids": "scg:",
-          "verse_map": "_versification_eng.json",
+          "verse_map": "_versification_eng+heb_scg.json",
           "versification": "eng",
           "versification_nt": []
         },
@@ -129063,19 +129069,22 @@
             "dataset": "bcv-commons/hebrew-nt-source",
             "edition": "heb_scg",
             "licence": "CC BY 4.0",
-            "new_lexemes": "49fe49b7bf9ec65b24446411d2bbca6024bab0741ba0fc17703e0a466aef9b59",
-            "part_ids": "mended table (hebrew-nt-source v0.1); from the older hebrew-nt-analysis table (words bf6aebcc) via its heb_scg/id_map.tsv",
-            "parts": "b4586eb203fc5aa72f5be49ece88185b08ded7f6f38372fc37e054c84be76e9b",
-            "revision": "96d4eaca15f4441f057d283858603fec0cbe5c03",
-            "tag": "v0.1",
+            "new_lexemes": "33a41b5bfcf24c28b55274119297f0e6327f3ab51ed22318bb71001b1c8952e4",
+            "part_ids": "Salkinson's mended table; 29 words cut anew against v0.1-v0.4 (heb_scg/id_map_v0.4.tsv)",
+            "parts": "027aa08a1be5acc0f5f4fd0ccd2aec9da099b87d01bdc3061852b166a5d517a0",
+            "revision": "58c4a5a8c107b78d28a6f5dbaa76c25b7be42c61",
+            "tag": "v0.6",
             "units": "tokens = level-1 parts, units = level-2 pieces",
             "verse_keys": "greek",
             "verse_map": "deca10b5d55f92976a0fef802b5bf322067072ca6a4c6e0f2a7a1e2e6a1c8093",
-            "words": "ab4be53d3ddc64ca910f6a3a4194cf9e2375d85915ac7f5b6b284ec4f3a740fc"
+            "words": "7ed003d334c60d7f522e27ea40b749356bff3e4caf17531cad199700591453ed"
           },
           "parts": {
-            "file": "words.parquet",
+            "credit": "bcv-commons/language-analysis zin/d33c99ab (make-tanakh)",
+            "dataset": "bcv-commons/language-analysis",
+            "file": "zin/d33c99ab/split/words.parquet",
             "format": "bcv-split",
+            "revision": "b7b758a0",
             "sha256": "0f6fef9e6b33847f7e501e71dbdef7dee3635148a92eea130e97297f6285c6b6"
           },
           "source": {
@@ -129086,7 +129095,7 @@
           "tag": "zin_wbt",
           "tokenizer_version": 3,
           "unit_ids": "scg:",
-          "verse_map": "_versification_eng+JHN7-52.json",
+          "verse_map": "_versification_eng+JHN7-52+heb_scg.json",
           "versification": "eng",
           "versification_nt": [
             "JHN7-52"

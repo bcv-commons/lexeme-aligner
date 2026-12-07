@@ -565,7 +565,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-source-parts", action="store_true", help="align on whole source words (align-text before 0.4.0)")
     ap.add_argument("--nt-source", default="grc", choices=["grc", "heb_scg", "heb_mod"], help="what the NT books are aligned against: grc = the "
                     "Greek NT (MACULA Nestle 1904, default), heb_scg = the Salkinson-Ginsburg Hebrew NT (bcv-commons/hebrew-nt-source; "
-                    "heb_mod = Delitzsch, a LOCAL unpublished v0.4 build, experimental; "
+                    "heb_mod = Delitzsch, experimental; "
                     "fetch-inputs --nt-source heb_scg). A Hebrew NT is a second hop (a translation of the Greek): the output is the edition "
                     "marked h (<iso>-h_<rest>), an alternative layer beside the Greek-source one. OT books are aligned to the Hebrew Bible as always")
     ap.add_argument("--books", default=None, help="with --jev: only these books (comma-separated codes, e.g. PHM,RUT); the chain still "

@@ -3646,16 +3646,16 @@
     }
   },
   "heb_scg": {
-    "_doc": "2026-12-02 (owner: carry heb_scg over to bcv-query's mended Salkinson table): the parts are hebrew-nt-source's level-1 parts, read from its split.parquet (v0.3: the bcv-split shape with token, lemma, source; equal to our own export of v0.1's parts.parquet, checked through load_parts on all 58,067 divided words). Before: bcv-commons/hebrew-nt-analysis v0.1 heb_scg/words.parquet, sha256 bf6aebcc96dcb330984b9ffc2d44a12b77f24aa91c8d7b654ef4f040a62224b5",
-    "commit": "509a40af578a471e8e1d624d0ff6379b2ac099e9",
-    "credit": "bcv-commons/hebrew-nt-source v0.1 (bcv-query)",
+    "_doc": "2026-12-02 (owner: carry heb_scg over to bcv-query's mended Salkinson table): the parts are hebrew-nt-source's level-1 parts, read from its split.parquet (v0.3: the bcv-split shape with token, lemma, source; equal to our own export of v0.1's parts.parquet, checked through load_parts on all 58,067 divided words). 2026-12-07: v0.6 (29 words cut anew). Before: bcv-commons/hebrew-nt-analysis v0.1 heb_scg/words.parquet, sha256 bf6aebcc96dcb330984b9ffc2d44a12b77f24aa91c8d7b654ef4f040a62224b5",
+    "commit": "58c4a5a8c107b78d28a6f5dbaa76c25b7be42c61",
+    "credit": "bcv-commons/hebrew-nt-source v0.6 (bcv-query)",
     "dataset": "bcv-commons/hebrew-nt-source",
     "file": "heb_scg/split.parquet",
     "form": "letters",
     "min_p_split": 0.9,
     "numbering": "tok = the word's `position` in heb_scg/words.parquet (0 = the verse-number token, not in the table); part = 0-based rank of the level-1 part among its word's parts, part_id order",
-    "revision": "v0.3",
-    "sha256": "90c9ab7de6ac3c6ac3f2df1b781b98617076ee98137e1a2346fce6368da75e68",
+    "revision": "v0.6",
+    "sha256": "0a492de5e092abeeb53c31e5e0d00e8002e2a0a687941522b7340374e752f821",
     "vendor": "hebrew-nt-source"
   },
   "hui_png": {

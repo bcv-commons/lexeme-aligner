@@ -155,3 +155,24 @@ def test_a_glide_between_a_consonant_prefix_and_the_shared_part_is_the_prefixs()
     assert cut("m", "wa", "limu") == ("m", "wa", "limu")          # both sides have a prefix
     assert cut("m", "", "telu") == ("m", "", "telu")              # no glide
     assert cut("", "ma", "wele") == ("", "ma", "wele")            # the prefix has its own vowel
+
+
+def test_the_opening_of_a_noun_and_the_initial_vowel_an_edition_writes(toy_family):
+    assert [number.open_of(w) for w in ("obulungi", "okwagala", "kitabu", "ente", "oba")] == ["obu", "okw", None, None, None]
+    assert number.augment_vowels(["obulungi", "omuntalu"])["o"] == "u"                       # o-mu-: o copies u
+    assert number.augment_vowels(["ubulungi", "umuntalu"]) == number.FAM.AUGMENT_VOWEL      # u-mu-: the family's table
+
+
+def test_the_vowel_after_a_prefix_cut_before_it_tells_the_class(monkeypatch):
+    monkeypatch.setattr(number, "fit", lambda form, proto: 1.0 if form == proto[0] + proto[1] else 0.6 if form[:1] == proto[0] else 0.0)
+    monkeypatch.setattr(number, "reflexes", lambda proto: [proto[0], "ch"])
+    monkeypatch.setattr(number, "FAM", type("F", (), {"VREFLEX": {"i": ["i"], "u": ["u"], "a": ["a"]}}))
+    f = number.fit_next
+    assert f("b", "igambo", ("b", "i")) == 1.0 and f("b", "igambo", ("b", "u")) == 0.3      # bi-, not bu-
+    assert f("b", "yambalo", ("b", "i")) == 1.0                                             # the glide of i
+    assert f("ch", "umba", ("k", "u")) == 0.0 and f("b", "lala", ("b", "u")) == 0.6         # a changed consonant, no vowel: nothing is added
+
+
+def test_fill_is_not_part_of_1(monkeypatch):
+    monkeypatch.setenv("FAMILY_SPLIT_CLASS_FIX", "1")
+    assert pairs.class_fix("vowel") and not pairs.class_fix("fill")

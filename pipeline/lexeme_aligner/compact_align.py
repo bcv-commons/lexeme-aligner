@@ -421,20 +421,21 @@ def dominant_flags(pair_keys: dict[str, list], min_links: int = 2, min_share: fl
     return {ref: " ".join("1" if dom(k) else "0" for k in ks) for ref, ks in pair_keys.items()}
 
 
-def write_verse_map(heb, scheme: str, index_root: Path, nt_variants=(), ot_variants=()) -> Path:
+def write_verse_map(heb, scheme: str, index_root: Path, nt_variants=(), ot_variants=(), source: str = "") -> Path:
     """`_index/_versification_<scheme>.json`: {spine ref: target ref} for every verse where this numbering scheme differs
     from the spine (Hebrew/WLC numbering in the OT), exactly as the aligner paired them. Compact arrays are keyed by
     SPINE verse, so a client reads the target words of spine "PSA 3:2" from target verse "PSA 3:1" (English
-    numbering). Written only when missing or different, so a re-run does not touch an unchanged file."""
+    numbering). Written only when missing or different, so a re-run does not touch an unchanged file. `source` = the NT source when
+    it is not the Greek NT (heb_scg): a file of its own, `..+heb_scg.json`, because that source joins verses the Greek divides."""
     vm = verse_map(scheme, ((b, ch, v) for b in OT_BOOKS + NT_BOOKS for ch in heb.chapters(b) for v in heb.verses(b, ch)),
                    nt_variants, ot_variants)
     doc = {"scheme": scheme, **({"ot_variants": sorted(ot_variants)} if ot_variants else {}),
-           **({"nt_variants": sorted(nt_variants)} if nt_variants else {}),
+           **({"nt_variants": sorted(nt_variants)} if nt_variants else {}), **({"nt_source": source} if source else {}),
            "doc": "Spine verse -> this scheme's verse, only where they differ (identity elsewhere). Spine = the MACULA "
                   "source text's numbering (Hebrew/WLC in the OT). 'C:title' = a verse this scheme leaves unnumbered "
                   "(Psalm superscription). Mapping authority: TVTMS (STEPBible Data, CC BY 4.0).",
            "map": vm}
-    fp = index_root / verse_map_name(scheme, nt_variants, ot_variants)
+    fp = index_root / verse_map_name(scheme, nt_variants, ot_variants, source)
     data = json.dumps(doc, ensure_ascii=False, indent=0, sort_keys=False) + "\n"
     if not fp.exists() or fp.read_text(encoding="utf-8") != data:
         index_root.mkdir(parents=True, exist_ok=True)

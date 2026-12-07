@@ -23,6 +23,8 @@ OWNER_NEAR = float(os.environ.get("OWNER_NEAR", "0.12"))
 OWNER_FORMS = os.environ.get("OWNER_FORMS", "1")
 OWNER_PAIR = os.environ.get("OWNER_PAIR", "0")   # off: swh 910/83 -> 900/94 with it (class table cleaner, nouns worse)
 PNUM_SHARE = float(os.environ.get("PNUM_SHARE", "0.65"))
+FILL_TYPES = int(os.environ.get("FILL_TYPES", "10"))
+FILL_FIT = float(os.environ.get("FILL_FIT", "0.85"))
 OWNER_MATCH = os.environ.get("OWNER_MATCH", "0")   # off: swh_ulb 887/92 -> 877/109 with it
 
 
@@ -82,6 +84,42 @@ def fit(form, proto, drop_vowel=False):
             vs = 0.3
         cs = max(cs, 0.8 if c[:-1] in rs or c in rs else 0.0)
     return 0.6 * cs + 0.4 * vs
+
+
+def open_of(w):
+    """'obulungi' -> 'obu', 'okwagala' -> 'okw': initial vowel, consonant(s), vowel or its glide; None for another shape or when hardly anything is left"""
+    if not w or plain(w[0]) not in VOWELS:
+        return None
+    i = 1
+    while i < len(w) and plain(w[i]) not in VOWELS:
+        i += 1
+    if not 1 < i <= 3 or len(w) <= i + 3:
+        return None
+    return w[:i] if i > 2 and w[i - 1] in "wy" else w[:i + 1]
+
+
+def augment_vowels(words):
+    """The initial vowel -> the class vowel it copies, as this edition writes it: the family's table (u-mu-, i-mi-), or o-mu-, e-mi- where
+    more nouns open with o + consonant + u than with u + consonant + u"""
+    n = collections.Counter(plain(x[0]) + plain(x[-1]) for w in words if (x := open_of(w)))
+    return {**FAM.AUGMENT_VOWEL, "o": "u", "e": "i"} if n["ou"] > n["uu"] else FAM.AUGMENT_VOWEL
+
+
+def fit_next(pre, rest, proto):
+    """fit() of a noun prefix cut off before its vowel: singular and plural share it (Ganda ek|igambo ~ eb|igambo), so the pair leaves `b` where
+    the prefix is bi. The vowel after it is read too. It speaks for a class with that vowel, and against a class whose vowel is another i / u and
+    whose consonant is unchanged: before another vowel that one would be a glide (bu + i = bwi). A changed consonant (ch|akula) says nothing."""
+    f, (c, v), (pc, pv) = fit(pre, proto), split_cv(pre), proto
+    if not c or v or c[-1] in "wyn" or not rest:
+        return f
+    nxt = plain(rest[0])
+    if nxt in ("w", "y") and plain(rest[1:2]) in VOWELS and rest[1:]:        # eb|yambalo: the glide is the class vowel (bi + a)
+        nxt = {"w": "u", "y": "i"}[nxt]
+    if nxt not in VOWELS:
+        return f
+    if pv and nxt in FAM.VREFLEX[pv] and nxt in "iu":
+        return max(f, fit(pre + nxt, proto)) if c in (pc, reflexes(proto)[0]) else f
+    return 0.5 * f if pv in ("i", "u") and c == pc else f
 
 
 def fit_fused(c, proto):
@@ -173,6 +211,9 @@ def main(base, log=None):
         if SOFT and a and a[2] >= SOFT_MIN and a[1] >= SOFT_MARGIN and a[3] is not None:
             return a[0], a[3]
         return None, None
+    # fill: the openings (initial vowel, consonant, vowel) that FILL_TYPES or more nouns of the edition share, for a class whose nouns have no plural (obu-, oku-)
+    opening = collections.Counter(x for w in count if count[w] >= 2 and (x := open_of(w))) if class_fix("fill") and augment else {}
+    aug_vowel = augment_vowels([w for w in count if count[w] >= 2]) if class_fix("vowel") and augment else FAM.AUGMENT_VOWEL
     nouns = {}
     for w in count:
         if count[w] < 2:
@@ -198,6 +239,8 @@ def main(base, log=None):
             else:                                                # a soft noun: the guessed prefix helps choose between the two patterns' classes
                 both = [x for side_ in ("a", "b") for x, n in inventory[side_].items() if x and n >= 3 and w.startswith(x) and len(w) > len(x) + 1]
                 hint = max(both, key=len) if both else None
+        if opening and (x := open_of(w)) and opening[x] >= FILL_TYPES and pat is None and len(hint or "") < 2 and pre_basis in (None, "guess") and len(x) > len(pre or ""):
+            pre, pre_basis, hint = x, "guess", None
         minority = sum(number[w].values()) - number[w][num]
         nouns[w] = {"pattern": pat, "pattern2": pat2, "num": num, "prefix": pre, "prefix_basis": pre_basis, "prefix_hint": hint, "count": count[w],
                     "n_agree": a[2] if a else 0, "margin": a[1] if a else None,
@@ -340,10 +383,11 @@ def main(base, log=None):
                 aug, pre = pre[0], pre[1:]
             if only == "agreement":
                 pre, aug = None, None
-            pf = fit(pre, np_) if pre is not None else None
-            if aug in FAM.AUGMENT_VOWEL:                         # that vowel copies the class's own vowel (the family's table)
-                match = FAM.AUGMENT_VOWEL[aug] == (np_[1] or FAM.AUGMENT_BARE)
-                pf = (0.6 if pre == "" else pf) * (1.0 if match else 0.4)
+            full = n["prefix"] if n["prefix"] is not None else n.get("prefix_hint")
+            pf = None if pre is None else fit_next(pre, w[len(full):], np_) if class_fix("vowel") and pre and w.startswith(full) else fit(pre, np_)
+            if aug in aug_vowel:                                 # that vowel copies the class's own vowel (the family's table)
+                match = aug_vowel[aug] == (np_[1] or FAM.AUGMENT_BARE)
+                pf = (pf if pre != "" else 0.1 if class_fix("vowel") and cls not in FAM.PREFIXLESS else 0.6) * (1.0 if match else 0.4)
             elif pre == "" and pf is not None:             # no prefix letter at all: only classes that can be prefixless
                 pf = 0.6 if cls in FAM.PREFIXLESS else 0.1
             if ag is None and pf is None:
@@ -383,7 +427,13 @@ def main(base, log=None):
         n["basis"] = ("both" if n["pattern"] is not None and n["prefix"] is not None else "agreement" if n["pattern"] is not None
                       else "prefix (guess)" if n["prefix_basis"] == "guess" else "prefix")
         if n["basis"] == "prefix (guess)":                       # a guessed prefix alone gives candidates, not a class
-            n["class"] = None
+            own = [c for c in n["candidates"] if c not in (16, 17, 18)]          # the place classes hold hardly a noun of their own
+            if not (class_fix("fill") and augment and w[0] in VOWELS and len(own) == 1 and only_pf[own[0]] >= FILL_FIT and count[w] >= 3):
+                own = [None]                                # (fill: unless initial vowel, consonant and vowel all fit one class only)
+            elif n["class"] in (16, 17, 18) or n["second"] in (16, 17, 18):      # the lead over the next class that is no place class (oku-: 15, not 17)
+                rest = [x for c, x in order if c not in (16, 17, 18, own[0])]
+                n["gap"] = round(s[own[0]] - rest[0], 2) if rest else n["gap"]
+            n["class"] = own[0]
         elif n["basis"] == "agreement" and n["gap"] is not None and n["gap"] < 0.1 and os.environ.get("NO_TIE") != "1":
             n["class"], n["basis"] = None, "agreement (tie)"     # two classes fit the agreement forms about equally: candidates only
         n["partner"] = partner.get(w)

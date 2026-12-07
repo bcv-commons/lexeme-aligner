@@ -100,8 +100,10 @@ def test_part_alignments_entry_carries_the_verse_numbering_and_writes_the_map(tm
     assert set(got) <= set(pa.NUMBERING_KEYS)
     doc = json.loads((tmp_path / "_index" / got["verse_map"]).read_text(encoding="utf-8"))
     assert doc["map"]["PSA 3:2"] == "PSA 3:1"
-    # another NT source: the keys are the Greek NT's, the same map serves; a file that is there is never rewritten from that spine
+    # another NT source joins verses the Greek divides: a map of its own, and the Greek one is never rewritten from that spine
     monkeypatch.setattr(pa, "index_folder", lambda spine_db: "_index-heb_scg")
     (tmp_path / "_index" / got["verse_map"]).write_text("kept", encoding="utf-8")
-    assert pa.verse_numbering("xxx_one", tmp_path / "usj", tmp_path, tmp_path / "spine.db", heb=Heb()) == got
+    heb = pa.verse_numbering("xxx_one", tmp_path / "usj", tmp_path, tmp_path / "spine.db", heb=Heb())
+    assert heb == {**got, "verse_map": "_versification_eng+REV12-17+heb_scg.json"}
+    assert json.loads((tmp_path / "_index" / heb["verse_map"]).read_text(encoding="utf-8"))["nt_source"] == "heb_scg"
     assert (tmp_path / "_index" / got["verse_map"]).read_text(encoding="utf-8") == "kept"

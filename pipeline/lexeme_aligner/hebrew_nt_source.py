@@ -21,7 +21,7 @@ The word spine (same table layout as lexeme-spine-macula.db, so every chain step
   - parts with no letters (an article unwritten inside בַּ / לַ / כַּ) are not rows; they go into spine_assimilated_articles, as MACULA's.
 The parts spine: source_parts.build on the word spine, with the release's level-2 pieces for the NT keys (carrying piece as marked).
 
-    python -m lexeme_aligner.hebrew_nt_source --src pipeline/vendor/hebrew-nt-source/v0.4 --out pipeline/work/hebrew-nt-source/v0.4
+    python -m lexeme_aligner.hebrew_nt_source --src pipeline/vendor/hebrew-nt-source/v0.6 --out pipeline/work/hebrew-nt-source/v0.6
 """
 from __future__ import annotations
 
@@ -37,23 +37,28 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 EDITIONS = {"heb_scg": "scg", "heb_mod": "del"}     # heb_mod = Delitzsch (2026-12-03: one local, unpublished run, owner's yes)
-RELEASE = {"dataset": "bcv-commons/hebrew-nt-source", "tag": "v0.4", "revision": "9100bf8e6ac65cf5137ade0cddc2fd26ce815265", "licence": "CC BY 4.0"}
-# 2026-12-07: both editions on the published v0.4 (heb_scg was on v0.1: ids and cuts are the same, 1,583 words have a Tanakh lexeme)
-PIN = {**RELEASE, "part_ids": "Salkinson's mended table, ids and cuts = v0.1-v0.3; v0.4 gives 1,583 words / 3,721 parts a Tanakh lexeme "
-                              "instead of a minted key (`lexeme_basis`)"}
+RELEASE = {"dataset": "bcv-commons/hebrew-nt-source", "tag": "v0.6", "revision": "58c4a5a8c107b78d28a6f5dbaa76c25b7be42c61", "licence": "CC BY 4.0"}
+# 2026-12-07 (owner's yes): v0.4 -> v0.6. Against v0.4 29 heb_scg / 178 heb_mod words are cut anew, and an id there can name ANOTHER part:
+# carry ids over with the release's <edition>/id_map_v0.4.tsv (only `old_id_now` = same keeps its id); about 920 / 1,200 more words have another lexeme.
+PIN = {**RELEASE, "part_ids": "Salkinson's mended table; 29 words cut anew against v0.1-v0.4 (heb_scg/id_map_v0.4.tsv)"}
 PINS = {"heb_scg": PIN,
-        "heb_mod": {**RELEASE, "part_ids": "Delitzsch's mended table; ids del:BBCCCVVVWWWN, positions from 0 (no verse number token)"}}
+        "heb_mod": {**RELEASE, "part_ids": "Delitzsch's mended table; ids del:BBCCCVVVWWWN, positions from 0 (no verse number token); "
+                                           "178 words cut anew against v0.4 (heb_mod/id_map_v0.4.tsv)"}}
 
 
-# builds from before the release ($ALIGNER_NT_SOURCE_TAG=v0.4-local; spines in work/hebrew-nt-source/v0.4-local), kept so that the local
-# runs made on them can be repeated. heb_scg's words and parts there equal the release; heb_mod's are OLDER (before its part fixes).
-_LOCAL = {"dataset": "bcv-commons/hebrew-nt-source", "tag": "v0.4-local", "licence": "CC BY 4.0",
+# earlier builds, only on request ($ALIGNER_NT_SOURCE_TAG=v0.4 or v0.4-local; spines in work/hebrew-nt-source/<tag>), kept so that the runs
+# made on them can be repeated. v0.4-local is from before the release: heb_scg's words and parts equal v0.4, heb_mod's are OLDER.
+_V04 = {**RELEASE, "tag": "v0.4", "revision": "9100bf8e6ac65cf5137ade0cddc2fd26ce815265"}
+_V04_IDS = {"heb_scg": "Salkinson's mended table, ids and cuts = v0.1-v0.3; v0.4 gives 1,583 words / 3,721 parts a Tanakh lexeme "
+                       "instead of a minted key (`lexeme_basis`)",
+            "heb_mod": "Delitzsch's mended table; ids del:BBCCCVVVWWWN, positions from 0 (no verse number token)"}
+_LOCAL = {**_V04, "tag": "v0.4-local",
           "revision": "local, unpublished: bcv-query releases-2026-12-03/hebrew-nt-source-v0.4 (code 0922adf+uncommitted)"}
-LOCAL_PINS = {(ed, "v0.4-local"): {**_LOCAL, "part_ids": PINS[ed]["part_ids"]} for ed in PINS}
+LOCAL_PINS = {(ed, p["tag"]): {**p, "part_ids": ids} for ed, ids in _V04_IDS.items() for p in (_V04, _LOCAL)}
 
 
 def pin_of(edition: str, tag: str | None = None) -> dict:
-    """The hebrew-nt-source pin of a Hebrew NT edition (the published v0.4). `tag` (or $ALIGNER_NT_SOURCE_TAG) picks a LOCAL_PINS build
+    """The hebrew-nt-source pin of a Hebrew NT edition (the published v0.6). `tag` (or $ALIGNER_NT_SOURCE_TAG) picks a LOCAL_PINS build
     instead."""
     import os
     tag = tag or os.environ.get("ALIGNER_NT_SOURCE_TAG")
@@ -228,7 +233,7 @@ def build(src: Path, out: Path, edition: str = "heb_scg", macula: Path | None = 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--src", type=Path, default=REPO / "pipeline/vendor/hebrew-nt-source/v0.4", help="the release folder")
+    ap.add_argument("--src", type=Path, default=REPO / "pipeline/vendor/hebrew-nt-source/v0.6", help="the release folder")
     ap.add_argument("--edition", default="heb_scg", choices=sorted(EDITIONS))
     ap.add_argument("--spine", type=Path, default=None, help="the MACULA word spine (OT kept; default config.SPINE_DB)")
     ap.add_argument("--out", type=Path, required=True)

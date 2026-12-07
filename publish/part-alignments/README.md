@@ -96,6 +96,21 @@ compact's word-level shape can make it from these files with the fold library (`
 **Editions still on whole words.** 17 editions (of 2,378) are still `"grain": "word"`; `manifest.json` marks each one. They will be
 re-run on the parts, and each entry is replaced when that happens.
 
+## Stems only, and the version with every part (`+parts`)
+
+The Swahili and Ganda editions `swh_ulb` and `lug_bib` link the stems of divided words only (their `parts` pin has `link` = `stems`):
+a verb's subject, tense and object prefixes have no links there. `swh_ulb+parts` and `lug_bib+parts` are the same texts, cut the same
+way, with every part open to a link (`link` = `parts`; `parts_of` names the main edition). Use the main edition unless you need
+the prefixes and endings:
+
+- Against an independently produced reference for the New Testament (make-tanakh-research, December 2026, an earlier version of the
+  cut, links to the Hebrew New Testament), stems only found more of the content words' links, at about the same precision: Swahili
+  precision / recall .867 / .845, all parts .874 / .820; Ganda .806 / .794, all parts .802 / .761.
+- **Links to prefixes and endings are low trust.** The meta channel `low` lists them, written like `parts`
+  (`srcOrd:tok.part[,tok.part]`): every link whose target part is a prefix, suffix or infix. Take them out and the links to stems and
+  whole words are left. They have not been measured on their own.
+- The two versions are separate runs of the aligner, so their content links differ too. Count a text once: do not add the two together.
+
 ## Editions aligned against the Hebrew New Testament
 
 Most editions link their New Testament to the Greek text. An edition whose id carries the mark `h` after the language code
@@ -146,6 +161,7 @@ _index/_versification_<scheme>[+...].json  key -> the edition's verse, where the
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.extra.json  the residual layer (links for units the main array leaves out)
 <iso[0]>/<iso>/<edition>/_fingerprints.txt        book and chapter text fingerprints of the aligned text
 <iso[0]>/<iso>/<edition>+llm+<name>/...           an LLM-checked layer, same shape; `srcOrd:_` = checked, renders nothing
+<iso[0]>/<iso>/<edition>+parts/...                the same text with every word part linked, same shape; meta also has `low`
 manifest.json                             per edition: books (file names), methods, tokenizer_version, text licence pointer[, grain,
                                           parts (the target split, see below)]
 fold.py / fold.mjs                        the fold library: part-alignments -> compact-alignments (no dependencies)

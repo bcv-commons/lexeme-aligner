@@ -140,7 +140,7 @@ def main(argv=None) -> int:
     ap.add_argument("--json", type=Path, help="also write the figures here")
     a = ap.parse_args(argv)
     eds = json.loads((a.parts / "manifest.json").read_text(encoding="utf-8"))["languages"][a.iso]["editions"]
-    want = a.editions.split(",") if a.editions else sorted(e for e in eds if "+llm+" not in e)
+    want = a.editions.split(",") if a.editions else sorted(e for e in eds if "+" not in e)
     if a.against and a.against not in want:
         want.append(a.against)
     if unknown := [e for e in want if e not in eds]:

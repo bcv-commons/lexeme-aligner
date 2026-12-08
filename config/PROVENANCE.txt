@@ -1,3 +1,7 @@
+NOTE 2026-12-08, names and paths. This repository is now `anaf` (formerly lexeme-aligner); the sibling repository bcv-query is now
+`geza`, and inside it shoresh/macula moved to datasets/macula and bcv-RAG to alim. The entries below keep the names and paths as
+they were when each asset was fetched; code finds the sibling through config.GEZA_ROOT.
+
 lexeme-spine-macula.db — THE ACTIVE SPINE since 2026-10-04 (config.SPINE_DB default; ALIGNER_SYNTAX_SOURCE default = macula)  [pipeline/lexeme-spine-macula.db, git-ignored]
   MACULA-ONLY variant of the spine (delivered 2026-10-03).
   from bcv-query (shoresh/macula/lexeme-spine-macula.db), CC BY 4.0 (spine_meta: variant, license). sha256

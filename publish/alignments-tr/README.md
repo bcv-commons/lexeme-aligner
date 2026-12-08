@@ -24,7 +24,7 @@ TR spine's own word ids (`grc-tr:MAT:1` …), not by the Nestle 1904 ordinals of
 
 ## The Greek side: pin it
 
-The TR word ids are running numbers made by the spine's build (bcv-commons/bcv-query, `shoresh/macula/build_tr_spine.py`, source
+The TR word ids are running numbers made by the spine's build (bcv-commons/geza, formerly bcv-query, `datasets/macula/build_tr_spine.py`, source
 github.com/byztxt/greektext-textus-receptus, public domain). They are not ids from the source text: if the spine is rebuilt they
 may shift. `manifest.json` → `spine.spine_content_sha256` names the spine every link points into
 (`25c5258651578d593e761653e5a7a9dfa3410cbd17789500040b7834d4ebd3e1`, 140,856 words). Check it before use.

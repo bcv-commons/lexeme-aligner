@@ -9,7 +9,7 @@ implication — at others it doesn't. `HebrewSource.__init__` already takes a `s
 never hardcoded); this module is the missing piece that decides WHICH path, from a tag's own recorded
 textual basis.
 
-Two real spines exist for exactly this, in bcv-query's sibling `shoresh/macula/` (same `spine_words`/
+Two real spines exist for exactly this, in the sibling project geza (formerly bcv-query), `datasets/macula/` (before 2026-12-08 `shoresh/macula/`) (same `spine_words`/
 `spine_meta` schema as our own `pipeline/lexeme-spine.db`, verified column-for-column, including a
 `role` column already populated — read-only, PD license per the plan's own note): `rp2018-spine.db`
 (140,143 words, Robinson-Pierpont 2018 — the Byzantine/Majority tradition) and
@@ -34,7 +34,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from lexeme_aligner.config import SPINE_DB
+from lexeme_aligner.config import GEZA_MACULA_DIR, SPINE_DB
 
 _EDITION_STRUCT_DIR = Path("config/edition_struct")
 _TEXTUAL_BASIS_FILE = Path("config/textual_basis.json")
@@ -43,8 +43,8 @@ _TEXTUAL_BASIS_FILE = Path("config/textual_basis.json")
 # copyright on the base text; verified via bcv-query's own PROVENANCE-equivalent before this module
 # was written — see this module's own docstring for the schema/row-count cross-check performed).
 _SPINE_BY_VERDICT = {
-    "tr": Path("/home/lgunnars/dev/bcv-commons/bcv-query/shoresh/macula/tr-textus-receptus-spine.db"),
-    "byzantine": Path("/home/lgunnars/dev/bcv-commons/bcv-query/shoresh/macula/rp2018-spine.db"),
+    "tr": GEZA_MACULA_DIR / "tr-textus-receptus-spine.db",
+    "byzantine": GEZA_MACULA_DIR / "rp2018-spine.db",
 }
 
 

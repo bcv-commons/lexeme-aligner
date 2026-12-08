@@ -40,13 +40,15 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from lexeme_aligner.config import GEZA_LANGUAGES_DB
+
 OUT_DIR = Path("config/edition_struct")
 _PINS_DIR = Path("config/pins")
 _TEXTUAL_BASIS_FILE = Path("config/textual_basis.json")
 _TEXT_STRIP_FILE = Path("config/text_strip_rules.json")
 _HELLOAO_FILE = Path("config/dbt_catalog/helloao-translations.json")
 _COMPACT_MANIFEST = Path("publish/compact-alignments/manifest.json")
-_LANGUAGES_DB = Path("/home/lgunnars/dev/bcv-commons/bcv-query/resources/languages/languages.db")
+_LANGUAGES_DB = GEZA_LANGUAGES_DB   # geza (formerly bcv-query) resources/languages/languages.db; $ALIGNER_LANGUAGES_DB
 _EBIBLE_TRANSLATIONS_CSV = Path("config/ebible/translations.csv")
 _EBIBLE_URL_RE = re.compile(r"ebible\.org/Scriptures/details\.php\?id=([\w.-]+)")
 

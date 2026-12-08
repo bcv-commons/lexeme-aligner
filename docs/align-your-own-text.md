@@ -31,7 +31,7 @@ Tested on Linux with Python 3.12 and 3.14 (`pipeline/scripts/clean_install_test.
 `~/.local/share/lexeme-aligner`, or the folder you give with `--data DIR` or `$ALIGNER_DATA`.
 
 What it downloads:
-- the Hebrew/Greek word spine, from bcv-query's fixed release;
+- the Hebrew/Greek word spine, from the fixed release of geza (formerly bcv-query);
 - [bcv-commons/word-parts](https://huggingface.co/datasets/bcv-commons/word-parts) v1.1 (every Greek and Hebrew word cut into
   its parts), from which it then BUILDS the parts spine in the data folder (about 30 s; its content is pinned, so a build that came out
   different is refused);
@@ -151,7 +151,7 @@ sample, so for a whole NT expect an hour or more. On a small sample (a few books
 the words stay whole.
 
 **NT against a Hebrew NT: `--nt-source heb_scg`.** By default the NT books are aligned to the Greek NT. With `--nt-source heb_scg`
-they are aligned to the Salkinson-Ginsburg Hebrew NT instead (bcv-commons/hebrew-nt-source, CC BY 4.0, built by bcv-query; its word
+they are aligned to the Salkinson-Ginsburg Hebrew NT instead (bcv-commons/hebrew-nt-source, CC BY 4.0, built by geza (formerly bcv-query); its word
 and part ids are `scg:…`); the OT books are aligned to the Hebrew Bible as always:
 
 ```bash

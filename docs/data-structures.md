@@ -13,6 +13,7 @@
 > | gram-align | was compact-alignments, **frozen 2026-11-23**. The per-verse alignment is now **part-alignments**: links by source word part; compact's word-level shape is its fold |
 > | full-align | published in the compact container format as the three full-alignments datasets; language-model layers also as `<edition>+llm+<name>` in part-alignments |
 > | edition-struct | built (`config/edition_struct/`) |
+> | bcv-query, lexeme-aligner | the two repositories are now **geza** and **anaf** (2026-12-08) |
 >
 > How the pipeline runs today: [architecture.md](architecture.md).
 

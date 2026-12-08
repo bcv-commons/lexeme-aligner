@@ -132,7 +132,7 @@ The pins used by `fetch-inputs` are in `config/align_inputs.json`. The main ones
 
 | Input | From | Licence | In a clone |
 |---|---|---|---|
-| Word spine `pipeline/lexeme-spine-macula.db` (607,255 Hebrew and Greek words) | built by bcv-query from MACULA; release in `bcv-commons/spine-releases` | CC BY 4.0 | fetch |
+| Word spine `pipeline/lexeme-spine-macula.db` (607,255 Hebrew and Greek words) | built by geza (formerly bcv-query) from MACULA; release in `bcv-commons/spine-releases` | CC BY 4.0 | fetch |
 | Word parts v1.1 | [bcv-commons/word-parts](https://huggingface.co/datasets/bcv-commons/word-parts) | CC BY 4.0 | fetch |
 | Parts spine `pipeline/lexeme-spine-macula-parts-v1.1.db` | built here from the two above (`python -m lexeme_aligner.source_parts --out ...`); its content is pinned | CC BY 4.0 | build |
 | Prior pack (per lexeme: word class, transliteration, Septuagint equivalents) | [bcv-commons/prior-pack](https://huggingface.co/datasets/bcv-commons/prior-pack) | CC BY-SA 4.0; nothing from it is published | fetch |
@@ -196,7 +196,8 @@ options. `python -m lexeme_aligner ...` is the same command. The `Makefile` has 
 
 Settings by environment variable (all have defaults inside the repository, `pipeline/lexeme_aligner/config.py`):
 `ALIGNER_SPINE_DB`, `ALIGNER_PARTS_SPINE_DB`, `ALIGNER_WORD_SPINE_DB`, `ALIGNER_OUT`, `ALIGNER_PARTS_OUT`,
-`ALIGNER_PRIOR_PACK`, `ALIGNER_LEX_ROOT`, `ALIGNER_RESOURCES`, `ALIGNER_LLM_CACHE`, `ALIGNER_HF_CHUNK_SIZE`.
+`ALIGNER_PRIOR_PACK`, `ALIGNER_LEX_ROOT`, `ALIGNER_RESOURCES`, `ALIGNER_LLM_CACHE`, `ALIGNER_HF_CHUNK_SIZE`,
+`ALIGNER_GEZA_ROOT` (the sibling project geza; default: `../geza`, else `../bcv-query`).
 Secrets go in `.env` (never committed): `BIBLE_API_KEY` for Digital Bible Platform texts, `TYPESAFE_API_KEY` or
 `ANTHROPIC_API_KEY` for model passes. Publishing needs a Hugging Face login with write access.
 
@@ -213,8 +214,11 @@ Secrets go in `.env` (never committed): `BIBLE_API_KEY` for Digital Bible Platfo
 | publish | write access to `bcv-commons` on Hugging Face |
 
 Known gaps for a clone: `fetch-inputs` places its files in a data folder for `align-text`, not in the places the full
-chain reads; there is no single set-up command for the full chain yet. `kin_prior.py` (the nearest-relative grammar
-prior) reads a database of bcv-query by an absolute path of our machine.
+chain reads; there is no single set-up command for the full chain yet. Three readers use files of sibling projects checked out beside
+this repo, and need them only for their own job: the nearest-relative grammar prior (`kin_prior.py`) and the edition fact
+sheet read `resources/languages/languages.db` of geza (formerly bcv-query), the choice of a Textus Receptus or Byzantine source
+reads the two spines in its `datasets/macula/`, and the Digital Bible Platform reader uses audio-sync's chapter cache when it is
+there. `ALIGNER_GEZA_ROOT`, `ALIGNER_LANGUAGES_DB`, `ALIGNER_GEZA_MACULA_DIR` and `AUDIO_SYNC_BB_DIR` point them elsewhere.
 
 ## 10. Repeating a result
 

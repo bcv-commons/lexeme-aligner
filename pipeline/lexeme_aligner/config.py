@@ -33,6 +33,21 @@ def _p(env: str, default: Path) -> Path:
     return Path(v) if v else default
 
 
+def _first(*paths: Path) -> Path:
+    """The first path that exists; the first one when none does (a clone without the sibling projects)."""
+    return next((p for p in paths if p.exists()), paths[0])
+
+
+# Sibling projects, read in place where they are checked out beside this repo (all optional: every reader falls back when the
+# file is missing). geza = the original-language project (formerly bcv-query; sections shoresh, alim, datasets, anaf-query).
+# Since 2026-12-08 its MACULA builders and databases are in datasets/macula (before: shoresh/macula).
+_SIBLINGS = _REPO_ROOT.parent
+GEZA_ROOT = _p("ALIGNER_GEZA_ROOT", _first(_SIBLINGS / "geza", _SIBLINGS / "bcv-query"))
+GEZA_LANGUAGES_DB = _p("ALIGNER_LANGUAGES_DB", GEZA_ROOT / "resources" / "languages" / "languages.db")
+GEZA_MACULA_DIR = _p("ALIGNER_GEZA_MACULA_DIR", _first(GEZA_ROOT / "datasets" / "macula", GEZA_ROOT / "shoresh" / "macula"))
+AUDIO_SYNC_BB = _p("AUDIO_SYNC_BB_DIR", _SIBLINGS / "audio-sync" / "downloads" / "BB")  # audio-sync's fetched chapter cache
+
+
 # The MACULA-ONLY spine (no BHSA-derived columns) since 2026-10-04. pipeline/lexeme-spine.db (the previous spine, BHSA columns included) and
 # pipeline/lexeme-spine-bhsa-baseline.db are PRIVATE measurement baselines — never the source of anything published (config/PROVENANCE.txt).
 SPINE_DB = _p("ALIGNER_SPINE_DB", _PIPELINE / "lexeme-spine-macula.db")  # required — lexeme-anchored (see config/PROVENANCE.txt)

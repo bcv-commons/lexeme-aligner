@@ -209,7 +209,7 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   Both are trust signals for the reader; they change no link. `0` in `lexn` = withheld, as in `pairs`.
   **Counted by concept** where the manifest entry has `pair_concepts` (`swh-hm_ulb`, `lug-hm_bib`): a Hebrew lexeme with several
   meanings is counted separately per meaning in `pairs`, `lexn` and `dom`, so a rendering can be dominant for one meaning of a word.
-  The meanings are those of `bcv-commons/hebrew-word-concepts-model` v0.6; which one a New Testament word has was labelled by bcv-query
+  The meanings are those of `bcv-commons/hebrew-word-concepts-model` v0.6; which one a New Testament word has was labelled by geza (formerly bcv-query)
   with a language model (Claude Opus 5.5). The labels themselves are not in this dataset. They change no link.
 - **Meta `runs`** (only in an edition whose manifest entry has `runs` = N, N > 1): the statistical aligner samples, so two runs on the
   same text differ; such an edition was run N times. The links are those of run 1; `runs` has one digit per linked entry (dense,

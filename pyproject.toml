@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lexeme-aligner"
-version = "0.3.2"
+version = "0.4.0"   # 0.4.0 = alignment on source word parts (2026-11-23) and the repository's name anaf (2026-12-08)
 description = "anaf (formerly lexeme-aligner): aligns Bible translations to the Hebrew and Greek source texts (MACULA) by word part; produces part-alignments, lexeme-alignments and the datasets derived from them."
 requires-python = ">=3.10"
 readme = "README.md"
@@ -18,6 +18,10 @@ dependencies = [
     "zstandard; python_version < '3.14'",
     "usfmtc",             # align-text reads USFM (USFM -> USJ); small, pure Python   # fetch-inputs: the spine is a .db.zst release asset (3.14 has compression.zstd)
 ]
+
+[project.urls]
+Repository = "https://github.com/bcv-commons/anaf"
+Datasets = "https://huggingface.co/bcv-commons"
 
 [project.optional-dependencies]
 ingest = ["usfmtc"]                       # USFM/USX → USJ conversion (source ingest)
@@ -33,7 +37,7 @@ translit = ["uroman"]                     # M4 (2026-09-27) — gloss_align.roma
                                           # prior falls back to a no-op if this extra isn't installed
 
 [project.scripts]
-lexeme-aligner = "lexeme_aligner.cli:main"   # run | batch | grammar | publish | status | eval | text-strip
+lexeme-aligner = "lexeme_aligner.cli:main"   # run | batch | grammar | publish | status | eval | text-strip | align-text | fetch-inputs | split-detect | ...
 
 [tool.setuptools]
 packages = ["lexeme_aligner", "lexeme_aligner.eval", "lexeme_aligner.generators",

@@ -50,7 +50,7 @@ Each release is a git tag of this repo (`v1.0`, …); pin a tag (`revision="v1.0
 rebuild becomes a new tag.
 
 - **v1.2** (2026-12-02), `heb_scg` only: (1) part numbers are now those of
-  [bcv-commons/hebrew-nt-source](https://huggingface.co/datasets/bcv-commons/hebrew-nt-source) (bcv-query's mended Salkinson
+  [bcv-commons/hebrew-nt-source](https://huggingface.co/datasets/bcv-commons/hebrew-nt-source) (the mended Salkinson
   table): token = the word's position in the verse, as before; part = the rank of the level-1 part in its word. Of 64,890 part
   references 64,527 keep their letters and number, 357 keep the number while a part boundary moved, 6 were merged or split; five
   links are written differently (2 Corinthians 8:6, Hebrews 9:22 and 12:28, John 4:24). (2) Galatians 4: Salkinson gives the
@@ -120,6 +120,6 @@ Code: `lexeme_aligner.alignments_by_id` (github.com/bcv-commons/anaf).
 ## License
 
 The alignments are CC0 1.0. They hold no text; each edition keeps its own licence (Salkinson–Ginsburg: public domain).
-MACULA Greek (CC BY 4.0) supplies the ids; hebrew-nt-source (bcv-query, CC BY 4.0; before v1.2 hebrew-nt-analysis) the part numbers. No other value from either is
+MACULA Greek (CC BY 4.0) supplies the ids; hebrew-nt-source (geza (formerly bcv-query), CC BY 4.0; before v1.2 hebrew-nt-analysis) the part numbers. No other value from either is
 copied into the files. The KJV: TR spine from alignments-tr (CC0); the text is public domain outside the United Kingdom
 (Crown letters patent restrict printing there).

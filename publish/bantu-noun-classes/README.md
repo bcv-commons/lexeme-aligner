@@ -77,7 +77,7 @@ For all editions:
   CV, V, N, ...), whether it can be tone only, its number and number partner, and `source_licence`: `open` (a CC BY 4.0 source
   states it, and only that source is cited), `closed` (cited as a fact from an all-rights-reserved work), `ours`.
 - `tests.tsv`: Hebrew-side tests for each row, `<row>#<n>` (ids are never reused; a withdrawn test stays listed). Test values are
-  bcv-query's published codes (bcv-commons/tanakh-clause-scheme, clause-scheme.toml). The tests are proposals; how often each holds is
+  the published codes of geza (formerly bcv-query) (bcv-commons/tanakh-clause-scheme, clause-scheme.toml). The tests are proposals; how often each holds is
   counted elsewhere.
 - `switches.tsv`: ways the languages differ (for example whether nouns carry an augment), with the BMV parameter id where one matches.
 - `sources.tsv`: the works cited, with page / table / section pointers only.

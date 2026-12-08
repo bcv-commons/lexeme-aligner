@@ -28,9 +28,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from lexeme_aligner.config import GEZA_LANGUAGES_DB
+
 VERDICTS_FILE = Path("config/carryover/verdicts.json")
 GRAMBANK_FILE = Path("config/grambank/features.json")
-LANGUAGES_DB = Path("/home/lgunnars/dev/bcv-commons/bcv-query/resources/languages/languages.db")
+LANGUAGES_DB = GEZA_LANGUAGES_DB   # geza (formerly bcv-query) resources/languages/languages.db; $ALIGNER_LANGUAGES_DB
 GOLD_TYPES = ("clear", "door43", "helfi", "sword")
 MIN_SHARED_FEATURES = 20      # a Grambank nearest neighbour needs at least this many shared 0/1 features
 

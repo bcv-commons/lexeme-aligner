@@ -40,7 +40,7 @@ one for every published language, so cross-language comparison is apples-to-appl
 | Hebrew (OT) | **WLC** (Westminster Leningrad Codex) | Clear-Bible `macula-hebrew@main` |
 | Greek (NT) | **Nestle1904** | Clear-Bible `macula-greek@main` |
 
-Combined into one source file, `lexeme-spine-macula.db` (CC BY 4.0, built by bcv-query from MACULA) — the
+Combined into one source file, `lexeme-spine-macula.db` (CC BY 4.0, built by geza (formerly bcv-query) from MACULA) — the
 source-side counterpart to each target language's own `base_text`.
 
 Since 2026-11-23 the aligner links the **parts** of source words (stem, ending, prefix; see

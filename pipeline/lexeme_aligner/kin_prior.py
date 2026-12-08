@@ -30,8 +30,9 @@ import sqlite3
 from pathlib import Path
 
 from lexeme_aligner import typology
+from lexeme_aligner.config import GEZA_LANGUAGES_DB
 
-DEFAULT_DB = Path("/home/lgunnars/dev/bcv-commons/bcv-query/resources/languages/languages.db")
+DEFAULT_DB = GEZA_LANGUAGES_DB   # geza (formerly bcv-query) resources/languages/languages.db; $ALIGNER_LANGUAGES_DB
 
 # Real distance distribution (checked against the live table, 2026-09-25): 0-13, roughly log-shaped,
 # peaking at 3-4. Bands chosen so each has enough leave-one-out observations to be a meaningful rate,

@@ -28,7 +28,7 @@ For each Bantu Bible edition, the noun classes the edition itself shows: which a
 each noun is cut (augment / class prefix / stem) and the class number we give it. 122 editions of 102 languages. Every form in these
 files was found in the editions; no class table, agreement form or sound rule is copied from a grammar.
 
-Made by bcv-commons/lexeme-aligner from its alignments (bcv-commons/lexeme-alignments). Run of 2026-11-30 (run 6).
+Made by bcv-commons/anaf (formerly lexeme-aligner) from its alignments (bcv-commons/lexeme-alignments). Run of 2026-11-30 (run 6).
 
 ## Files
 

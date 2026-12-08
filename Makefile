@@ -1,22 +1,22 @@
-# lexeme-aligner — high-level workflow commands.
+# anaf (package and command: lexeme-aligner) — high-level workflow commands.
 #
 # Wraps the underlying scripts (onboard.py, full_chain.py, onboard_batch.py, onboard_catalog.py,
 # export_lex.py/export_mwe.py/senses_attested.py/export_stopwords.py/export_morph.py/
 # compact_align_batch.py, cross_lang_prior.py) so the six everyday actions don't need their
 # individual flags memorized. Finer-grained calls to those scripts directly are still there for the
-# rare cases that need them — see advanced-docs/architecture.md.
+# rare cases that need them — see docs/architecture.md.
 #
 # THE 9-STEP CHAIN (what "new-language"/"update-language" actually runs — see full_chain.py):
 #   1 ingest  2 eflomal align  3 export(eflomal-only, LOCAL)  4 gloss (bootstraps from step 3)
 #   5 gapfill  6 export(final union, LOCAL)  7 aligned_mwe(LOCAL)  8 senses_attested(LOCAL)
-#   9 compact-alignments(LOCAL)
+#   9 part-alignments(LOCAL; compact-alignments is frozen and built only with full_chain --compact)
 # Every step writes LOCAL files only (a few KB-MB each) — publishing to Hugging Face is ALWAYS a
 # separate, deliberate step (the `publish`/`publish-all`/`publish-span-profile` targets below),
 # decoupled on purpose so HF's 128-commits/hour/repo limit is never a per-language concern.
 #
 # `out/`'s raw per-verse jsonl is KEPT, gzip-compressed (~1/10th the size) — every chain target below
 # compresses a language's own out/ jsonl automatically once ITS OWN chain finishes (steps 7/8/9 — aligned_mwe/
-# senses_attested/compact-alignments — always run first). It used to be deleted; a retroactive fix across
+# senses_attested/part-alignments — always run first). It used to be deleted; a retroactive fix across
 # already-published languages then meant re-running eflomal+gloss for all of them. Readers are gzip-transparent
 # (align_files.AlignPath). No flag needed.
 #
@@ -183,7 +183,7 @@ publish-extras: publish-span-profile
 	$(PY) -m lexeme_aligner.export_stopwords --publish bcv-commons/target-stopwords --create
 	$(PY) -m lexeme_aligner.export_morph --publish bcv-commons/target-morphology --create
 
-# --- opt-in LLM-alignment experiment (internal-docs/llm-align-experiment-plan.md, advanced-docs/llm-experiment.md) ---
+# --- opt-in LLM-alignment experiment (internal-docs/llm-align-experiment-plan.md, docs/history/llm-experiment.md) ---
 # NEVER part of the default chain. Everything but PROVIDER=mock spends money (API key) or subscription quota
 # (PROVIDER=cli) — start with `EXTRA=--dry-run`, which prints the prompt and an estimate and calls nothing.
 #   make llm-align ISO=fra-lsg PUBLISH_ISO=fra USJ_DIR=pipeline/work/ingest-cache/usj-fra-lsg STRATEGY=gap-seeded \

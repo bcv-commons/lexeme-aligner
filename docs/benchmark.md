@@ -1,5 +1,12 @@
 # Gold benchmark — alignment modes vs manual references
 
+> **Read this first (2026-12-08).** This page describes the *lexicon* benchmark and its results of July 2026, made on the
+> statistical step alone. It is still how `lexeme_aligner.eval.benchmark` works. Two things are newer and not covered here:
+> scoring by position (`lexeme-aligner eval`, link precision / recall / F1 against alignments made by people), and the
+> measurements made since on whole chains, which are given in the dataset cards (part-alignments: the two fold rules against
+> five gold alignments; the trust signals against an independent reference). Paths under `pipeline/vendor/` and
+> `pipeline/work/` are local, not in a clone.
+
 `lexeme_aligner.eval.benchmark` scores **any alignment mode** (`--method gloss|stat|eflomal|…`, reading
 `align_<method>_<iso>_*.jsonl`) against a manual gold, with two backends (`--gold`):
 
@@ -91,4 +98,4 @@ per-occurrence disambiguation. For a first gold signal that is exactly the right
 `pipeline/vendor/resources/strongs/attestations/<iso>.{tsv,parquet}` — per-occurrence **manual +
 machine-transfer** alignments for ~10 languages, from
 [Clear-Bible/Alignments](https://github.com/Clear-Bible/Alignments). Provided out-of-band and
-git-ignored (see `data/PROVENANCE.txt`); the `method` flag on each row marks manual vs transfer.
+git-ignored (see `config/PROVENANCE.txt`); the `method` flag on each row marks manual vs transfer.

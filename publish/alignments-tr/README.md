@@ -60,7 +60,7 @@ its pointed form looked up among the word forms of the MACULA Hebrew OT, and the
 [bcv-commons/hebrew-nt-analysis](https://huggingface.co/datasets/bcv-commons/hebrew-nt-analysis) (`v0.1`; tagger words only when
 `p_split` ≥ 0.9). The lexemes are then linked to their Greek Strong's numbers through the Septuagint (bcv-commons prior-pack,
 `lxx_greek`). `manifest.json` names the analysis file and its sha256. Everything else stays unlinked: links in only 3–4 runs were right about 14/25 (content) and 16/25
-(function word) times. Code: `lexeme_aligner.tr_align` (github.com/bcv-commons/lexeme-aligner).
+(function word) times. Code: `lexeme_aligner.tr_align` (github.com/bcv-commons/anaf).
 
 ## License
 

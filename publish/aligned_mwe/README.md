@@ -29,7 +29,7 @@ on eflomal's grow-diag-final-and symmetrised alignment.
 ## Schema (per row)
 | column | meaning |
 |---|---|
-| `lexeme` | MACULA lexeme anchor (`hbo:2545` / `grc:0026`) |
+| `lexeme` | MACULA lexeme anchor (`hbo:2545` / `grc:26`) |
 | `strong` | rollup Strong's (`H2545` / `G0026`) |
 | `phrase` | the attested contiguous multi-word rendering (lowercased) |
 | `n_words` | tokens in the span |

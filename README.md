@@ -1,80 +1,120 @@
-# lexeme-aligner
+# anaf
 
-Word-level alignments between Bible translations and their **Strong's-tagged Hebrew/Greek original**
-(*Strong's numbers* are a long-standing reference system that tags every word in the Hebrew Old
-Testament and Greek New Testament with a fixed dictionary-entry ID, e.g. `G26` for ἀγάπη/"love" —
-the standard way Bible software cross-references the original words behind a translation),
-growing in language coverage over time — plus derived datasets mined from the same alignment work (word
-senses, target-language stopword lists, cross-lingual structural stats). All published, all free to use.
+Word alignments between Bible translations and the Hebrew and Greek texts they translate, for 1,808 languages, and the
+code that makes them. Everything is published as open data on Hugging Face under
+[`bcv-commons`](https://huggingface.co/bcv-commons).
 
-**Just want the data? Start here — no installation, no cloning, no Python package needed.**
+*anaf* (עָנָף) is Hebrew for "branch". Until December 2026 this repository was called `lexeme-aligner`; old links
+redirect. The Python package (`lexeme_aligner`), the command (`lexeme-aligner`) and the dataset names have not changed.
 
-## The main dataset: `publish/lexeme-alignments`
+## Use the data
 
-For each language: every target-language word-form (`surface`) attested for each original-language
-**lexeme**, with frequency and confidence. [**bcv-commons/lexeme-alignments**](https://huggingface.co/datasets/bcv-commons/lexeme-alignments) · CC0-1.0
+You need no installation and no clone: the datasets are plain files.
+
+### Which words render this verse: `part-alignments`
+
+For every edition (2,375 texts in 1,808 languages), verse by verse: each **part** of each Greek or Hebrew word (stem,
+ending, prefix) linked to the words of the translation.
+[**bcv-commons/part-alignments**](https://huggingface.co/datasets/bcv-commons/part-alignments), CC BY 4.0.
+
+Part of one verse, as the dataset's own reader prints it:
+
+```
+$ python read_verse.py . fra fra_lsg "MRK 1:1" "Commencement de l’Évangile de Jésus-Christ, Fils de Dieu."
+    0  410010010011     stem           Ἀρχ          -> Commencement
+    3  410010010031     stem           εὐαγγελί     -> Évangile
+    4  410010010032     ending         ου           -> Évangile de
+    8  410010010061     stem           Υἱ           -> Fils
+    9  410010010062     ending         οῦ           -> de
+```
+
+The dataset ships `read_verse.py`, a fold library that gives the same links by whole words (`fold.py`,
+`fold.mjs`) and the tokenizer the word positions refer to. The format, the verse-numbering rule and the trust signals are
+in its card: [publish/part-alignments/README.md](publish/part-alignments/README.md). The translation texts are not in the
+dataset: each edition's manifest entry points to its source and licence.
+
+### How a language renders a word: `lexeme-alignments`
+
+For every language, all editions pooled: each target word form found for each Hebrew or Greek **lexeme** (dictionary
+word, e.g. `grc:26` ἀγάπη), with counts, the method that found it and the edition it was found in.
+[**bcv-commons/lexeme-alignments**](https://huggingface.co/datasets/bcv-commons/lexeme-alignments), CC0 1.0.
 
 ```python
 import pandas as pd
 df = pd.read_parquet("hf://datasets/bcv-commons/lexeme-alignments/iso=fra/data.parquet")
-df[df.lexeme == "grc:26"]   # ἀγάπη (agape/love) — every French rendering we found, with counts
+df[df.lexeme == "grc:26"]        # ἀγάπη: every French rendering found, with counts
 ```
 
-or with `pyarrow` directly:
+Schema, the Strong's number bridge and worked examples: [publish/lexeme-alignments/README.md](publish/lexeme-alignments/README.md).
 
-```python
-import pyarrow.parquet as pq
-t = pq.read_table("hf://datasets/bcv-commons/lexeme-alignments/iso=fra/data.parquet")
-```
+### All datasets
 
-See [`manifest.json`](https://huggingface.co/datasets/bcv-commons/lexeme-alignments/blob/main/manifest.json)
-for the current, always-up-to-date list of published languages — new ones are added regularly, so
-check there rather than trusting a list in prose. Each row is tagged with **how** it was found
-(`method`) and **which edition** (`base_text`) — nothing is silently merged away, so you can filter for
-exactly the confidence level you need.
+Each has a card in `publish/<name>/README.md` (the same text as on Hugging Face) and a `manifest.json` that lists what
+is in it. The manifests are the current record; counts here are of 2026-12-08.
 
-**Full schema, worked examples, and the four companion reference files (light-lexeme list, Strong's
-edge-case tables, the disagreement-resolution rule) are documented in the dataset's own README:**
-[**publish/lexeme-alignments/README.md**](publish/lexeme-alignments/README.md) — read that first if you're building
-anything on this data. It covers:
-- the exact schema and how to derive `strong`/`share` (dropped from storage — they're pure functions
-  of the other columns, kept out to shrink the dataset ~32%)
-- how to read the `method`/`base_text` provenance tags, and how to use cross-method / cross-edition
-  agreement as a confidence signal
-- the companion resource files, and honestly which ones you can use standalone vs. which need extra
-  data you likely don't have
-
-## Companion datasets
-
-Mined as a byproduct of the same alignment work — each is its own standalone, citable resource:
-
-| dataset | what it is | license |
+| Dataset | What it holds | Licence |
 |---|---|---|
-| [`senses-attested`](https://huggingface.co/datasets/bcv-commons/senses-attested) | which UBS Dictionary of Biblical Hebrew sense (of several a word can carry) each rendering attests (the retired BHSA-numbered legacy set is [`senses-attested-bhsa`](https://huggingface.co/datasets/bcv-commons/senses-attested-bhsa)) | CC BY-SA 4.0 |
-| [`target-stopwords`](https://huggingface.co/datasets/bcv-commons/target-stopwords) | induced function-word lists per target language — many have no other curated list anywhere | CC0-1.0 |
-| [`target-morphology`](https://huggingface.co/datasets/bcv-commons/target-morphology) | learned per-language morphology (prefixes/suffixes) used internally for alignment | CC0-1.0 |
-| [`cross-lingual-span-profile`](https://huggingface.co/datasets/bcv-commons/cross-lingual-span-profile) | per-lexeme "does this typically need one word or a phrase," aggregated across every aligned language | CC0-1.0 |
+| [part-alignments](https://huggingface.co/datasets/bcv-commons/part-alignments), with [-meta](https://huggingface.co/datasets/bcv-commons/part-alignments-meta) and [-extra](https://huggingface.co/datasets/bcv-commons/part-alignments-extra) | per verse, source word parts linked to target words; method and trust per link in `-meta`, the residual layer in `-extra` | CC BY 4.0 |
+| [lexeme-alignments](https://huggingface.co/datasets/bcv-commons/lexeme-alignments) | per language, the renderings of each lexeme | CC0 |
+| [senses-attested](https://huggingface.co/datasets/bcv-commons/senses-attested) | the renderings of each Hebrew lexeme per sense of the UBS Dictionary of Biblical Hebrew (536 languages) | CC BY-SA 4.0 |
+| [aligned-mwe](https://huggingface.co/datasets/bcv-commons/aligned-mwe) | lexemes rendered by a phrase of several words | CC0 |
+| [full-alignments-manual](https://huggingface.co/datasets/bcv-commons/full-alignments-manual), [-manual-sa](https://huggingface.co/datasets/bcv-commons/full-alignments-manual-sa) | alignments made by people (Clear, HELFI, Door43 and others), converted to one format | CC BY 4.0, CC BY-SA 4.0 |
+| [full-alignments-llm](https://huggingface.co/datasets/bcv-commons/full-alignments-llm) | alignments checked verse by verse by a language model | CC0 |
+| [alignment-conventions](https://huggingface.co/datasets/bcv-commons/alignment-conventions) | the rules those models were given, each with its origin | CC BY 4.0 |
+| [alignments-by-id](https://huggingface.co/datasets/bcv-commons/alignments-by-id), [alignments-tr](https://huggingface.co/datasets/bcv-commons/alignments-tr) | New Testament alignments keyed by MACULA Greek word ids and by Textus Receptus word ids | CC0 |
+| [bantu-noun-classes](https://huggingface.co/datasets/bcv-commons/bantu-noun-classes) | noun classes found in 122 Bantu editions | CC0 and CC BY 4.0 |
+| [gram-struct](https://huggingface.co/datasets/bcv-commons/gram-struct) | grammar facts per language (word order, articles and more), from typology databases and from our alignments | per part, see card |
+| [target-stopwords](https://huggingface.co/datasets/bcv-commons/target-stopwords), [target-morphology](https://huggingface.co/datasets/bcv-commons/target-morphology) | function-word lists and affix lists learned from each language's text | CC0 |
+| [cross-lingual-span-profile](https://huggingface.co/datasets/bcv-commons/cross-lingual-span-profile) | per lexeme: does it usually need one word or several, across all languages | CC0 |
+| [compact-alignments](https://huggingface.co/datasets/bcv-commons/compact-alignments) (with -meta, -extra) | **frozen since 2026-11-23**, still online: the per-verse alignments by whole words. Use part-alignments; its fold library gives this shape | CC0 |
+| [senses-attested-bhsa](https://huggingface.co/datasets/bcv-commons/senses-attested-bhsa) | **retired**: the older sense numbering | CC BY-NC-SA 4.0 |
 
-## License
+These are machine alignments unless a card says otherwise. Where a dataset was measured against alignments made by
+people, its card gives the figures.
 
-`publish/lexeme-alignments` and most companions are **CC0-1.0** — derived counts and statistics, not the
-running text of any translation, so no copyrightable expression is reproduced. Each dataset's own
-README has the exact terms; `publish/lexeme-alignments/manifest.json` links each language's source-text
-license (we never copy source text, only point to where its terms live).
+## Align your own text
 
-## Aligning your own text
+You have a translation or a draft, in any language, and want it aligned on your own machine:
 
-Have a translation (or a draft) of your own? `lexeme-aligner fetch-inputs --iso xyz` and then
-`lexeme-aligner align-text --text my-draft/ --edition xyz_draft --iso xyz --out ~/xyz-out` align it on your own machine, in the
-compact format. The text can be plain text (`RUT 1:1 ...` per line), the eBible corpus layout, USFM or USJ.
-See [**advanced-docs/align-your-own-text.md**](advanced-docs/align-your-own-text.md).
+```bash
+lexeme-aligner fetch-inputs --iso xyz
+lexeme-aligner align-text --text my-draft/ --edition xyz_draft --iso xyz --out ~/xyz-out
+```
 
-## Building or extending this yourself
+The text can be plain text (`RUT 1:1 ...` per line), USFM, USJ or the eBible corpus layout. Nothing is uploaded. The
+output is in the part-alignments format. Guide: [docs/align-your-own-text.md](docs/align-your-own-text.md).
 
-The above is everything most people need. If you want to run the alignment pipeline yourself in a
-cloned copy of this repo, add a new language, or understand how the data is produced: see
-[**advanced-docs/**](advanced-docs/), starting with
-[**advanced-docs/architecture.md**](advanced-docs/architecture.md).
+## Documentation
 
-In short: `pip install -e '.[ingest,publish]'`, then `lexeme-aligner run <iso>` aligns one language end to end (local files only),
-`lexeme-aligner batch --all` does many, and `lexeme-aligner publish` is a dry run unless you add `--push`.
+| Page | For |
+|---|---|
+| [docs/align-your-own-text.md](docs/align-your-own-text.md) | aligning a text of your own |
+| [docs/architecture.md](docs/architecture.md) | how the alignments are made: inputs, steps, outputs, publishing; what a clone needs |
+| [docs/publishing-principles.md](docs/publishing-principles.md) | what we publish and what we never merge away |
+| [docs/split-format.md](docs/split-format.md) | the file format for a translation's words divided into parts (`bcv-split/0.1`) |
+| [docs/benchmark.md](docs/benchmark.md) | scoring the lexicon against alignments made by people |
+| [docs/data-structures.md](docs/data-structures.md), [docs/compact-alignments.md](docs/compact-alignments.md) | reference: record formats of the grammar facts, the full alignments and the frozen compact format |
+| [docs/history/](docs/history/) | earlier plans and measurement logs, kept as they were written |
+| [config/PROVENANCE.txt](config/PROVENANCE.txt) | every outside input: source, version, licence |
+
+## Run the whole pipeline
+
+For work on the aligner itself, or to rebuild a language as we do:
+
+```bash
+git clone https://github.com/bcv-commons/anaf.git && cd anaf
+python3 -m venv .venv && .venv/bin/pip install -e '.[ingest,publish]'
+.venv/bin/lexeme-aligner run fra          # one language: fetch its editions, align, write local files
+.venv/bin/lexeme-aligner publish --iso fra    # a dry run; nothing is pushed without --push
+```
+
+`run` needs the source-language data files in place; [docs/architecture.md](docs/architecture.md) lists them and says
+where each comes from. Tests: `.venv/bin/pip install pytest`, then `.venv/bin/python -m pytest tests`.
+
+## Licences
+
+- **Code:** GPL-3.0-or-later (the statistical aligner we build on, eflomal, is GPL).
+- **Data:** per dataset, as in the table. The alignment data holds links, counts and word forms, never the running text of
+  a translation. Each manifest points to the source and licence of every text.
+- **Sources:** the Hebrew and Greek analysis is MACULA (Clear Bible, CC BY 4.0). Credit MACULA when you publish
+  something built on part-alignments. All other inputs are listed in [config/PROVENANCE.txt](config/PROVENANCE.txt).

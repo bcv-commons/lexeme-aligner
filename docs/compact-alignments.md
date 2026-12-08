@@ -1,5 +1,12 @@
 # Compact per-verse alignments — the token-level companion to `publish/lexeme-alignments`
 
+> **Frozen format (2026-12-08).** compact-alignments gets no updates since 2026-11-23; it stays online until further
+> notice. The current per-verse dataset is [part-alignments](../publish/part-alignments/README.md), which links source word
+> PARTS; its fold library (`fold.py`, `fold.mjs`) writes exactly the files described here, so this page remains the reference
+> for that word-level shape, for the string and span grammar, and for the text fingerprint, all of which part-alignments
+> shares. The full-alignments datasets use this container format too. Statements below about what "the chain" builds or
+> publishes describe the time before the freeze.
+
 **What this is not:** a replacement for `publish/lexeme-alignments`. That dataset is *type-level* — aggregated
 across every verse and every pooled edition ("across the whole Bible, what words render this lexeme, how
 often, how confidently"), and it's what the internal recipes (R1 keyness, gloss bootstrap,
@@ -237,7 +244,7 @@ file, so each is still read independently. `pipeline/scripts/merge_compact_sidec
 brief three-file form (2026-09-03/04) in place — a pure file transformation, verified byte-identical to
 what the writer now produces, idempotent, no re-alignment.
 
-**Why now, when this was previously rejected.** `../advanced-docs/pipeline-overview.md` recorded a decision *not*
+**Why now, when this was previously rejected.** `history/pipeline-overview.md` recorded a decision *not*
 to publish a confidence sidecar, and its first and load-bearing reason was that it could not be
 backfilled — no published artifact retains per-occurrence method spans, and `--clean-out` deletes the
 jsonl, so it would have shipped for a handful of new editions against 1,708 without. The 2026-09

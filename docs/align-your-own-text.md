@@ -1,17 +1,19 @@
 # Align your own text
 
-You have a Bible translation (a draft, a book or two, or a whole Bible) in some language, and you want it word-aligned to the
-Hebrew and Greek, in the same format as our published [compact alignments](../docs/compact-alignments.md). You don't need any
-of our private files, and nothing you run is sent anywhere. The one exception is the optional LLM check at the end, which you
-pay for with your own key.
+You have a Bible translation (a draft, a book or two, or a whole Bible) in some language, and you want it aligned to the
+Hebrew and Greek, in the same format as our published [part-alignments](../publish/part-alignments/README.md). You don't need
+any of our private files, and nothing you run is sent anywhere. The one exception is the optional LLM check at the end, which
+you pay for with your own key.
+
+The repository is called `anaf`; the command is still `lexeme-aligner`.
 
 ## 1. Install
 
 You need Python 3.10 or newer and a C compiler, because `eflomal` (the statistical aligner) builds from source.
 
 ```bash
-git clone https://github.com/bcv-commons/lexeme-aligner.git
-cd lexeme-aligner
+git clone https://github.com/bcv-commons/anaf.git
+cd anaf
 python3 -m venv .venv
 .venv/bin/pip install -e '.[publish]'
 ```
@@ -75,7 +77,7 @@ What you get in `OUT`:
 | Path | What it holds |
 |---|---|
 | `part-alignments/<i>/<iso>/<edition>/` | the alignment of every Hebrew/Greek word PART (stem, ending, prefix ...) to your words, one file per book in the [part-alignments format](../publish/part-alignments/README.md), with `.meta.json` sidecars, the part index `part-alignments/_index/`, a manifest, and `fold.py` / `read_verse.py` (and `.mjs`) to read it |
-| `compact/<i>/<iso>/<edition>/` | the same alignment by whole words, one file per book in the [compact format](../docs/compact-alignments.md), with `.meta.json` sidecars and a manifest: the fold of `part-alignments` (`fold.py`) |
+| `compact/<i>/<iso>/<edition>/` | deprecated (see section 5): the same alignment by whole words, one file per book in the [compact format](compact-alignments.md), with `.meta.json` sidecars and a manifest: the fold of `part-alignments` (`fold.py`) |
 | `compact/_index/` | what the compact files are read with: the source-word index of your text's books (`<BOOK>_lexemes.json`, `_keys`, `_fn`, `_fn_keys`, stamped in `_source.json`) and the verse map (`_versification_<scheme>.json`). The same files as compact-alignments' own `_index/`, for your books only |
 | `align_<method>_<edition>_<BOOK>.jsonl` | the links from each step: `eflomal`, `gloss`, `spanext`, `gapfill`, `residual`, by source part; `words/` holds the same by whole words |
 | `target-stopwords/`, `target-morphology/` | function words and affixes learned from your text |
@@ -83,11 +85,11 @@ What you get in `OUT`:
 | `run.log` | the steps' output |
 
 **Verse numbers in the output are the source text's, not yours.** Every output keys a verse by the Hebrew/Greek source's
-numbering (Hebrew numbering in the Old Testament): the `book`/`chapter`/`verse` of the `.jsonl` records and the verses of the compact
-files. Where your text is numbered differently (English numbering: Psalm headings, DEU 29, MAL 4, ...) the verse map says which of
-your verses a source verse was paired with: the compact manifest's `verse_map` names it, e.g. `_versification_eng.json`, and the run
-writes it into `OUT/compact/_index/` (from 0.3.1; the same file as in
-[compact-alignments](https://huggingface.co/datasets/bcv-commons/compact-alignments) `_index/`). Its `map` lists only the verses that differ, source -> yours: `"DEU 29:12": "DEU 29:13"`
+numbering (Hebrew numbering in the Old Testament): the `book`/`chapter`/`verse` of the `.jsonl` records and the verses of the
+part-alignments files. Where your text is numbered differently (English numbering: Psalm headings, DEU 29, MAL 4, ...) the verse map
+says which of your verses a source verse was paired with: your edition's entry in `OUT/part-alignments/manifest.json` names it under
+`verse_map`, e.g. `_versification_eng.json`, and the run writes it into `OUT/part-alignments/_index/` (and into `OUT/compact/_index/`).
+Its `map` lists only the verses that differ, source -> yours: `"DEU 29:12": "DEU 29:13"`
 (your 29:13 was aligned as source 29:12), `"PSA 3:1": "PSA 3:title"` (a heading your text does not number). Use this file rather than
 a versification table: it is exactly the pairing the run used.
 
@@ -97,7 +99,7 @@ priors, below), which matters most for a small text.
 
 ## 5. Options
 
-**Source words or source parts** (from version 0.4.0). The run aligns your words to the PARTS of the Hebrew and Greek words (a Greek
+**Source words or source parts** (since 2026-11-23). The run aligns your words to the PARTS of the Hebrew and Greek words (a Greek
 verb's stem and its ending, a Hebrew noun's prefix, stem and suffix), not to whole words: `OUT/part-alignments` has a link per part,
 and `OUT/compact` is the same folded to whole words.
 
@@ -105,7 +107,7 @@ and `OUT/compact` is the same folded to whole words.
 > align-text will stop writing `OUT/compact` in a later release. Read `OUT/part-alignments` instead, and if you need the compact files, make them with `python fold.py --parts OUT/part-alignments --out DIR` (`fold.mjs` the
 > same). The run record `align-text-run.json` says so under `deprecated`.
 
-`--no-source-parts` aligns to whole source words, as before 0.4.0 (then there is
+`--no-source-parts` aligns to whole source words, as before that date (then there is
 no `part-alignments`). With `--split` (below) and source parts on, the run is **part to part**: Greek and Hebrew parts linked to the
 parts of your words.
 
@@ -117,7 +119,7 @@ right than the rest: on Kuni Ruth, make-tanakh measured precision 0.71 for links
 WEB sample, 85% of links are made by all three runs.
 
 **Alignment by word parts.** For a language whose words carry prefixes and suffixes, `--split` aligns the parts (prefixes, stem,
-suffixes) instead of whole words. Give it a word split in the bcv-split format (see [docs/split-format.md](../docs/split-format.md))
+suffixes) instead of whole words. Give it a word split in the bcv-split format (see [split-format.md](split-format.md))
 made for exactly this text, or `--split auto` for the language's published split:
 
 ```bash
@@ -128,6 +130,10 @@ made for exactly this text, or `--split auto` for the language's published split
 The split's text fingerprints are checked against your text, so a split made for another text is refused. The output is the
 **morphed** edition `<iso>-m_<rest>` (here `zin-m_wbt`). Its `.meta.json` has a `parts` channel saying which part of each word a link
 goes to, and the manifest names the split it was made with. The edition id must start with the ISO code.
+
+With `--split`, `--link stems` links only the stems of divided words and leaves their prefixes and suffixes without links. This is how
+we align Bantu languages, where it found more of the content words' links than linking every part. The default, `--link parts`, links
+every part.
 
 **Let the text decide: `--split detect`.** When you have no split, align-text can make one and test it on your text:
 
@@ -204,8 +210,8 @@ TYPESAFE_API_KEY=apikey_... .venv/bin/lexeme-aligner align-text ... --force --je
 - **The code** is GPL-3.0 (because eflomal is GPL).
 - **Your text and your output are yours.** Nothing is uploaded.
 - **The inputs** carry their own licences, recorded per file in `inputs.json`:
-  - the spine: CC BY 4.0 (MACULA, Clear Bible);
-  - the prior pack and the Hebrew clause layout: CC BY-SA 4.0;
+  - the spine and the word parts: CC BY 4.0 (MACULA, Clear Bible);
+  - the prior pack, the Aramaic-Hebrew equivalents and the Hebrew clause layout: CC BY-SA 4.0;
   - grammar facts: CC BY 4.0 (Grambank, Glottolog), CC BY-SA 4.0 (URIEL), or CC0;
   - our published alignments of your language (pooled priors): CC0.
 

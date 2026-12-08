@@ -44,7 +44,7 @@ function word, but about a content word only when the chain flagged it or the li
 bsb-add-books); the links are unchanged, the answers were already given and are only recorded now. Verses with nothing to
 ask (mostly name lists) or no target text keep the chain's proposal. Model version, design and threshold are in each layer's
 `_layer.json`. The questions are built by `lexeme_aligner.eval.jev_check` and the layer by `lexeme_aligner.fullalign_build`
-(github.com/bcv-commons/lexeme-aligner).
+(github.com/bcv-commons/anaf).
 
 **By clause (Kuni, v1.1):** one request covers one clause, or 2-3 short clauses of one sentence, as bsb-add-books' CLAUSES.md lays
 them out (NT: greek-nt-clause-layout; Ruth and Jonah: bcv-commons/hebrew-clause-layout v0.37). The checker is given bsb-add-books'

@@ -68,7 +68,7 @@ from lexeme_aligner import dns_cache as _dns_cache  # last-known-good DNS fallba
 _dns_cache.install()
 
 BASE = os.environ.get("BIBLE_API_BASE_URL", "https://4.dbt.io/api")
-_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/lexeme-aligner)"
+_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/anaf)"
 # A whole-Bible edition means hundreds to 1000+ individual calls (book_chapters + one per
 # book/chapter — no bulk endpoint exists). No delay at all appears to trigger server-side
 # throttling that shows up as multi-minute latency spikes on individual calls (observed empirically

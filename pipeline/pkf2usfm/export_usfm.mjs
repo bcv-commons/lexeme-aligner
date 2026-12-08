@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PKF -> USFM edge converter (the one Node dependency; see docs/bibles-recipe-layer.md).
+ * PKF -> USFM edge converter (the one Node dependency; see docs/history/bibles-recipe-layer.md).
  * Vendored verbatim from the bcv-query monorepo (example/scripts/export_usfm.mjs) — the working
  * reference. Reads pipeline/work/ingest-cache/pkf-pool/<iso>/*.pkf (a Proskomma succinct docSet) and
  * writes one USFM file

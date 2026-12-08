@@ -42,7 +42,7 @@ from that language's own Bible text. No labels, no pretrained model, no download
 language with a translation, including those with zero LLM/encoder coverage.
 
 `stem(word)` strips one productive affix when the remainder is a known stem; inflected variants collapse to
-a shared stem (e.g. Hindi बोला/बोलता → बोल). Built for the lexeme-aligner (it fills gloss's normalizer and
+a shared stem (e.g. Hindi बोला/बोलता → बोल). Built for our aligner (github.com/bcv-commons/anaf, formerly lexeme-aligner; it fills gloss's normalizer and
 optionally stems eflomal's input), but published standalone because unsupervised segmentation is reusable.
 
 **CC0-1.0** — models are derived statistics (affix inventories + stem lists), no source text redistributed.

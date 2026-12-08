@@ -1,12 +1,14 @@
 # The aligner — plan for a Strong's word-alignment factory
 
+> **History.** Kept as written; not updated. Paths and names are those of its date (see [README.md](README.md) in this folder). Current state: [../architecture.md](../architecture.md).
+
 > **⚠ HISTORICAL — this is the original 2026-07 design proposal, written before any of it was
 > built.** Read it for *design rationale* (why lexeme-anchoring, why a generic source-adapter
 > model, why the multi-resource-harvest framing), not for current status: the "nothing is
 > implemented yet" line below describes the very first day of this project. The pipeline it
 > proposed has since been fully built and now covers 1,600+ languages — see
-> [`architecture.md`](architecture.md) for how it actually works today, and the top-level
-> [`roadmap.md`](../roadmap.md) for what's shipped since.
+> [`architecture.md`](../architecture.md) for how it actually works today, and the top-level
+> [`roadmap.md`](roadmap.md) for what's shipped since.
 
 > **Status (as of 2026-07, see banner above): planning; first experiment scoped (Indonesian —
 > see below).** The `aligner/` folder exists but is empty; nothing is implemented yet. This
@@ -23,7 +25,7 @@ Take *any* Bible translation, automatically **word-align it to the original**
 Hebrew/Greek (which carries Strong's numbers), and out comes:
 
 1. a **word-level, Strong's-tagged interlinear** for that translation, and
-2. an entry in **[`publish/lexeme-alignments/<lang>.tsv`](../publish/lexeme-alignments)**
+2. an entry in **[`publish/lexeme-alignments/<lang>.tsv`](../../publish/lexeme-alignments)**
    — a table of `surface word → Strong's number, count, share` for the whole
    language.
 

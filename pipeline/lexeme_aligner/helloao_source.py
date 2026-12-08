@@ -30,7 +30,7 @@ from lexeme_aligner import dns_cache as _dns_cache  # last-known-good DNS fallba
 _dns_cache.install()
 
 API = "https://bible.helloao.org/api"
-_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/lexeme-aligner)"
+_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/anaf)"
 
 
 def _get(url: str, retries: int = 5) -> bytes:

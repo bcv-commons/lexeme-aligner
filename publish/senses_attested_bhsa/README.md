@@ -73,7 +73,7 @@ partition's `content_sha256`). Because most `(lexeme,stem,sense)→surface` fact
 others — properly attributed. Rows are **never** re-emitted with provenance stripped: a removed
 attestation is removed, not anonymized.
 
-Removals are driven by a committed, auditable config: **`data/senses_exclude.json`** (read
+Removals are driven by a committed, auditable config: **`config/senses_exclude.json`** (read
 automatically on every build). A row is dropped if it matches any rule; a rule matches when all its
 stated fields equal the row's — fields `lexeme, stem, sense, surface, base_text`, omit to wildcard:
 

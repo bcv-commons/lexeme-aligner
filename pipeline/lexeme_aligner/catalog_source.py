@@ -52,7 +52,7 @@ from lexeme_aligner import dns_cache as _dns_cache  # last-known-good DNS fallba
 _dns_cache.install()
 
 BASE = "https://cdn.bibel.wiki/catalog"      # bibles moved the catalog here 2026-10-07 (was /dbt/_app/catalog-*.json)
-_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/lexeme-aligner)"
+_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/anaf)"
 _DIR = Path("config/dbt_catalog")
 _FILES = {"index": "catalog-index.json", "overlap": "catalog-overlap.json"}
 _REMOTE = {"catalog-index.json": "index.json", "catalog-overlap.json": "overlap.json"}   # local name -> name on the CDN

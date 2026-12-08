@@ -1,4 +1,20 @@
-# Architecture — the five data structures
+# The five data structures (design reference)
+
+> **Read this first (2026-12-08).** This is the naming and design document of 2026-09-25, kept as the reference for three
+> record formats that code and cards point to: the grammar fact sheet (section 2, published as
+> [bcv-commons/gram-struct](https://huggingface.co/datasets/bcv-commons/gram-struct)), the full-alignment record (section 4,
+> published as full-alignments-manual, -manual-sa and -llm) and the per-edition fact sheet (section 5). Its status notes are
+> of their date. What changed since:
+>
+> | name here | today |
+> |---|---|
+> | lex-lexicon | unchanged: lexeme-alignments, senses-attested, aligned-mwe and the others |
+> | gram-struct | built and published; the chain reads it (span extension, gap fill, article and order rules) |
+> | gram-align | was compact-alignments, **frozen 2026-11-23**. The per-verse alignment is now **part-alignments**: links by source word part; compact's word-level shape is its fold |
+> | full-align | published in the compact container format as the three full-alignments datasets; language-model layers also as `<edition>+llm+<name>` in part-alignments |
+> | edition-struct | built (`config/edition_struct/`) |
+>
+> How the pipeline runs today: [architecture.md](architecture.md).
 
 **Status:** naming decision, 2026-09-25; gram-struct generator built the same day (`gram_struct.py`);
 full-align's record, layout and gold-conversion path settled the same day (§4). This document lays
@@ -59,7 +75,7 @@ that is what makes it a lexicon and not an alignment.
 | `target-morphology` | induced stems / productive affixes | `prefixes, stems, suffixes` | 1,627 |
 | `cross-lingual-span-profile` | per-lexeme span-length tendency across all languages | one `profile.json` | (cross-language) |
 
-**Invariants worth keeping** (from `advanced-docs/publishing-principles.md` and the module docstrings):
+**Invariants worth keeping** (from `docs/publishing-principles.md` and the module docstrings):
 - the anchor is the MACULA `lexeme` (`hbo:0430`, `grc:2424`), never bare Strong's and never BHSA `lex`;
 - rows are an **additive union** across two provenance axes, `method` (eflomal / gloss / gapfill / …)
   and `base_text` (edition) — nothing is merged away, `share` is within (method, base_text);
@@ -715,7 +731,7 @@ proposal above picks the former.
 Going forward, new modules, configs, dataset cards and plan documents use these five names. Existing
 identifiers (`compact_align`, `lexeme-alignments`, `spanext_flags.json`, `llm_align`, …) are left as
 they are until there is a reason to touch each one; when one is renamed, this table is the mapping.
-Related references: `docs/compact-alignments.md` (gram-align format), `advanced-docs/publishing-principles.md`
+Related references: `docs/compact-alignments.md` (gram-align format), `docs/publishing-principles.md`
 (lex-lexicon invariants), `config/PROVENANCE.txt` (every external input behind gram-struct),
 `internal-docs/aim1-typology-source-structure-plan.md` (how the gram-struct-driven mechanisms were
 measured), `internal-docs/llm-align-experiment-plan.md` (full-align).

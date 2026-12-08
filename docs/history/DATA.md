@@ -1,9 +1,11 @@
 # Data contracts
 
+> **History.** Kept as written; not updated. Paths and names are those of its date (see [README.md](README.md) in this folder). Current state: [../architecture.md](../architecture.md).
+
 > **Scope note:** this is a contributor-facing schema reference — the exact input/output formats a
 > sibling repo or a new pipeline stage needs to integrate with. If you just want to *use* the
 > published datasets, you don't need this file — see each dataset's own README on HF instead (or
-> the top-level [`README.md`](../README.md) for the quick-start).
+> the top-level [`README.md`](../../README.md) for the quick-start).
 
 Exactly what the aligner reads and writes — so a standalone repo knows what to feed it (and where
 to get it) and what it emits. All paths are `config.py` env vars.

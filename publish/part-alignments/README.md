@@ -12,7 +12,7 @@ tags:
 
 # part-alignments — every Greek and Hebrew word PART, linked to the words of a translation
 
-Format `part-alignments/0.1`. Built by [lexeme-aligner](https://github.com/bcv-commons/lexeme-aligner); the source units are
+Format `part-alignments/0.1`. Built by [anaf](https://github.com/bcv-commons/anaf) (formerly lexeme-aligner); the source units are
 [bcv-commons/word-parts](https://huggingface.co/datasets/bcv-commons/word-parts) v1.1.
 
 ## One verse, read
@@ -218,7 +218,7 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   editions built so (`swh-hm_ulb`, `lug-hm_bib`, three runs): 76 % and 67 % of the entries stand in all three runs, 12 % and 16 %
   in run 1 alone. An edition without `runs` in its entry is one run.
 - **Meta `method` `w`** (from the next update of each edition): a function unit placed by the function-word window rule, a free pass
-  after the statistical chain (lexeme-aligner `function_rule.py`, after a rule proposed by bible-song-builder). Between the links of
+  after the statistical chain (`function_rule.py` in the source repo, after a rule proposed by bible-song-builder). Between the links of
   the content words around it, the rule takes the unlinked target words this edition's links use most for that source word, when
   their number matches. `w` appears only where the rule moved the chain's link; where the two agree, the chain's character stays and
   `conf` counts the rule as one more agreeing method. Measured against Clear (Arabic) and HELFI (Finnish) gold: function-word F1
@@ -286,4 +286,4 @@ but endings. Neither beat the better of `stem` and `fold` for any of these gold 
 Data: CC BY 4.0 — source analysis from MACULA Greek and Hebrew (Clear Bible, CC BY 4.0) through the spine and word-parts v1.1
 (CC BY 4.0, see its card). Alignment links are ours (CC BY 4.0 here, attribution: bcv-commons). The translation texts are NOT
 included; each edition's manifest entry points at its source and licence. `fold.py`, `fold.mjs`, `read_verse.*`: GPL-3.0-or-later
-(lexeme-aligner). `bcv_tokenize.py`, `tokenize.js`: CC0 1.0 (bcv-commons/bibles).
+(from github.com/bcv-commons/anaf, formerly lexeme-aligner). `bcv_tokenize.py`, `tokenize.js`: CC0 1.0 (bcv-commons/bibles).

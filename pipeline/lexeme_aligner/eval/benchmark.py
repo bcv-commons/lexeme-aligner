@@ -354,7 +354,7 @@ LEX_SOURCES = {"karnbibeln": {"greek": "https://karnbibeln.se/lexikon-grekiska",
 _LEX_PREFIX = {"greek": "G", "hebrew": "H"}
 _ENTRY = re.compile(r"value:'(\d+)',\s*label:'([^']*)',\s*description:'([^']*)',\s*type:'([GH])'")
 _GLOSS = re.compile(r"\)\s*-\s*(.*?)\s*(?:\(([^()]*)\))?\s*$")
-_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/lexeme-aligner)"
+_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/anaf)"
 
 
 def _norm(w: str) -> str:

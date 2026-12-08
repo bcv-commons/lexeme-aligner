@@ -252,7 +252,7 @@ e.g. `hbo:0430`) `lexeme-alignments` uses, not a bare Strong's number or a raw w
 [**lexeme-alignments' "The anchor: lexeme, not Strong's"**](https://huggingface.co/datasets/bcv-commons/lexeme-alignments#the-anchor-lexeme-not-strongs)
 section for what that means and why (homonym/sense-split handling, the Strong's rollup, etc.) — this
 dataset assumes that anchor as given rather than re-explaining it. (On GitHub, the same section lives at
-[`lexeme-alignments/README.md`](https://github.com/bcv-commons/lexeme-aligner/blob/main/publish/lexeme-alignments/README.md#the-anchor-lexeme-not-strongs).)
+[`lexeme-alignments/README.md`](https://github.com/bcv-commons/anaf/blob/main/publish/lexeme-alignments/README.md#the-anchor-lexeme-not-strongs).)
 
 | token | meaning |
 |---|---|
@@ -524,7 +524,7 @@ separated by spaces, one per `srcOrd:span` entry of verse `i` in the main array,
 ### Scope of `rend`, and taking an edition down
 
 - By default every aligned entry of an edition carries an id. The record `config/takedown.json` (in the
-  [lexeme-aligner repository](https://github.com/bcv-commons/lexeme-aligner), so the history is auditable) can narrow that for one
+  [anaf repository](https://github.com/bcv-commons/anaf), so the history is auditable) can narrow that for one
   edition: `"rend_above_eflomal"` writes an id only for entries the statistical aligner (eflomal) produced and `0` ("withheld") for
   every entry another stage added (gloss, gap-fill, span extension); `"rend"` omits the channel for that edition. A withheld entry
   takes no id, so the numbering does not hint at it. An edition under either rule shows `rend_scope` in its manifest entry

@@ -1,8 +1,10 @@
 # LLM alignment experiment (opt-in)
 
+> **History.** Kept as written; not updated. Paths and names are those of its date (see [README.md](README.md) in this folder). Current state: [../architecture.md](../architecture.md).
+
 > **Audience:** contributors who want to measure what an LLM can add on top of this repo's statistical
 > alignment, on a language that already has published data. If you only want to *use* the published
-> datasets you don't need this — see the top-level [`README.md`](../README.md).
+> datasets you don't need this — see the top-level [`README.md`](../../README.md).
 
 ## What this is
 

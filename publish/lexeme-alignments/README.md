@@ -23,7 +23,7 @@ configs:
 
 For each language, the attested mapping from target **surface word-forms** → the original-language
 **lexeme** they render, mined by the aligner. **Lexeme-anchored, provenance-honest, additive** — the
-design principles are in [`advanced-docs/publishing-principles.md`](https://github.com/bcv-commons/lexeme-aligner/blob/main/advanced-docs/publishing-principles.md)
+design principles are in [`docs/publishing-principles.md`](https://github.com/bcv-commons/anaf/blob/main/docs/publishing-principles.md)
 (source repo — this dataset card is also published standalone on HF, where a relative link wouldn't resolve). One
 language per partition, for consumption by **bcv-commons** and downstream tools.
 
@@ -40,14 +40,19 @@ one for every published language, so cross-language comparison is apples-to-appl
 | Hebrew (OT) | **WLC** (Westminster Leningrad Codex) | Clear-Bible `macula-hebrew@main` |
 | Greek (NT) | **Nestle1904** | Clear-Bible `macula-greek@main` |
 
-Combined into this project's `lexeme-spine.db` backbone (CC-BY-4.0, bcv-commons/shoresh's MACULA
-export) — the source-side counterpart to each target language's own `base_text`.
+Combined into one source file, `lexeme-spine-macula.db` (CC BY 4.0, built by bcv-query from MACULA) — the
+source-side counterpart to each target language's own `base_text`.
+
+Since 2026-11-23 the aligner links the **parts** of source words (stem, ending, prefix; see
+[part-alignments](https://huggingface.co/datasets/bcv-commons/part-alignments)). A row here counts the links of the part
+that carries the word (its stem): what an ending or a prefix alone is linked to is not counted as a rendering of the lexeme.
+(17 of 2,375 editions are still aligned on whole source words; the part-alignments manifest marks them `"grain": "word"`.)
 
 ## The anchor: lexeme, not Strong's
 The anchor of record is the **MACULA lexeme** (`hbo:0430`, `grc:2316`) — the precise dictionary unit.
 The bare **Strong's** number is coarser (it conflates homonyms and sense-splits — one Strong's rolls up
 several lexemes) and is a pure, lossless *function* of `lexeme` — so it is **not stored** (dropped
-2026-07: ~32% smaller Parquet, zero information lost). Derive it yourself (or use `scripts/strongs_view.py`,
+2026-07: ~32% smaller Parquet, zero information lost). Derive it yourself (or use `pipeline/scripts/strongs_view.py` of the source repo,
 below) — one exception below (`hebrew_lexeme_strong.json`) overrides the mechanical derivation for a
 small, verified set of lexemes:
 ```python
@@ -62,8 +67,8 @@ def strong_of(lexeme: str) -> str:
 |---|---|---|
 | `surface` | string | target rendering, lowercased (content tokens; may be multi-word) |
 | `lexeme` | string | **the anchor** — MACULA lexical id (`lang:augmented-strong`) |
-| `method` | string | **which method attested this pair** — `eflomal` / `gloss` / `gapfill` |
-| `base_text` | string | **which edition** the surface is from (e.g. `BSB`, `eng_ylt`). compact-alignments names the same edition `<iso>_<base_text>` when `base_text` does not already start with the ISO code (`BSB` → `eng_BSB`; `eng_ylt` stays) |
+| `method` | string | **which method attested this pair** — `eflomal` / `gloss` / `gapfill`, and in some languages `spanext` (a link widened onto a neighbouring article or case marker) |
+| `base_text` | string | **which edition** the surface is from (e.g. `BSB`, `eng_ylt`). part-alignments (and compact-alignments) name the same edition `<iso>_<base_text>` when `base_text` does not already start with the ISO code (`BSB` → `eng_BSB`; `eng_ylt` stays) |
 | `count` | int32 | times this (surface → lexeme) was aligned **in that method + edition** |
 | `hi_conf` | float32 | fraction of this pair's alignments that were intersection-backed (score ≥ 0.9) |
 
@@ -82,7 +87,7 @@ eflomal and gloss is **two rows** (eflomal ×N, gloss ×M) — full provenance, 
 This means:
 - a **gapfill-only** fact says `method=gapfill` — it can never masquerade as eflomal/gloss-attested
   (`gapfill` is the lower-confidence coverage layer — model-free priors filling positions eflomal+gloss
-  left uncovered; see `advanced-docs/publishing-principles.md` §3 in the source repo for why this
+  left uncovered; see `docs/publishing-principles.md` §3 in the source repo for why this
   provenance is never hidden);
 - an **enhanced translation** that renders one lexeme with many words keeps all of them — we never force
   a lexeme to a single "canonical" surface;
@@ -93,12 +98,12 @@ This means:
 group rows by `(surface, lexeme, base_text)` and count the *distinct* `method` values present. A fact
 independently found by both `eflomal` and `gloss` (two structurally different methods — one statistical,
 one dictionary-based) is stronger evidence than either alone. Concrete example from the published `fra`
-partition: `(surface="a", lexeme="grc:2192", base_text="fraLSG")` has both a `method=gloss` row
-(count=125) and a `method=eflomal` row (count=102) — two independent methods, same conclusion.
+partition: `(surface="a", lexeme="grc:2192", base_text="fra_lsg")` has both a `method=gloss` row
+(count=126) and a `method=eflomal` row (count=107) — two independent methods, same conclusion.
 
 ### Multiple editions of one language (pooling)
-Some languages ship several editions pooled into one partition, each row tagged by `base_text`
-(e.g. `eng` = BSB + YLT; `arb` = Van Dyck + New Arabic Version; `swe` = Folkbibeln + Kärnbibeln). This
+Many languages have several editions pooled into one partition, each row tagged by `base_text`
+(French has five, English 29; the manifest lists them). This
 is additive — every edition's renderings are kept, and:
 - **single edition** → filter `base_text = '<edition>'`;
 - **cross-edition agreement** (a strong confidence signal) → a surface→lexeme attested by **more than one**
@@ -137,8 +142,9 @@ pre-filtering, so precision / coverage / provenance are sliders **you** control:
 1. **Strong's on-ramp** — roll `lexeme→strong` from a single base method into a clean Strong's-keyed
    table (surface + frequency), for ecosystem tools:
    ```bash
-   python3 scripts/strongs_view.py --iso swe                    # → out/strongs_view_swe.tsv
-   python3 scripts/strongs_view.py --iso swe --hi-conf 0.5 --min-share 0.02
+   # in a clone of the source repo (github.com/bcv-commons/anaf)
+   python3 pipeline/scripts/strongs_view.py --iso swe                    # → out/strongs_view_swe.tsv
+   python3 pipeline/scripts/strongs_view.py --iso swe --hi-conf 0.5 --min-share 0.02
    ```
    It picks one base method (default `eflomal`) so per-method counts don't double-count, derives `strong`
    from `lexeme` (checking `hebrew_lexeme_strong.json` first — see below), then aggregates per
@@ -150,13 +156,13 @@ pre-filtering, so precision / coverage / provenance are sliders **you** control:
 A small JSON file beside each language's `data.parquet`, for apps that show a gloss in the reader's language under each source word:
 
 ```json
-{"format": "lexeme-glosses/1", "language": "dan", "revision": "<lexeme-aligner commit>", "built": "2026-11-04",
+{"format": "lexeme-glosses/1", "language": "dan", "revision": "<source repo commit>", "built": "2026-11-04",
  "sources": ["dan_det"], "function": ["hbo:0853", ...],
  "lexemes": {"hbo:0430": [["gud", 1705], ["guds", 532], ["guder", 166]], "hbo:0871a": [["i", 5254], ["på", 1528], ...]}}
 ```
 
 - **Counted once per occurrence.** Unlike the rows above (one per method, so adding them counts an occurrence two or three times), each
-  source word counts once, with the chain's final decision for it: the same one the compact-alignments main array publishes (span
+  source word counts once, with the chain's final decision for it: the same one the per-verse alignments publish (span
   extension first, then the eflomal/gloss disagreement rule, then gap fill).
 - **Function words included**: prefixes, the article, אֵת and the Greek article and particles, which the rows above leave out. They are
   listed in `function` (a lexeme that is a function token in at least half of its counted occurrences; since 2026-11-09, before
@@ -164,12 +170,13 @@ A small JSON file beside each language's `data.parquet`, for apps that show a gl
   the translation (אֵת) is linked to a neighbouring word.
 - **Multi-word renderings** stay one form (`"guds hus"`), lowercased, words in text order, when the chain linked all the words. A
   rendering the aligner linked only in part (`drog op` linked as `op`) is counted as that part.
-- **Every edition of the language** in compact-alignments is pooled; `sources` lists them by their compact-alignments edition id
-  (`eng_BSB`, not this dataset's `base_text` `BSB`; see the `base_text` row above).
+- **Every edition of the language** in part-alignments is pooled (its main editions: no language-model layers, no `+parts` or
+  Hebrew-sourced editions); `sources` lists them by their edition id there (`eng_BSB`, not this dataset's `base_text` `BSB`; see the
+  `base_text` row above).
 - **Trimmed**: most frequent first, at most 8 forms per lexeme; forms seen once or under 5% of the lexeme's count are dropped, but the
   commonest form is always kept.
 - Keys are the spine lexemes with their `hbo:` / `grc:` prefix, as in `lexeme`. Counts only: no positions, no verse text.
-- Pin a dataset revision when you fetch it; `revision` names the lexeme-aligner commit that built it.
+- Pin a dataset revision when you fetch it; `revision` names the commit of the source repo (github.com/bcv-commons/anaf) that built it.
 
 ## Companion reference resources (root of this dataset, small + committed)
 Four small JSON files sit alongside `manifest.json` — each is knowledge our own pipeline uses internally
@@ -208,7 +215,7 @@ outright rather than left for every consumer to rediscover independently.
 - **`contest_rule.json`** — `{"score <eflomal_score> | <gloss_match_type>": "ef"|"gl"}`. An empirically
   validated (leave-one-out tested across 10 gold languages), universal rule for which method's answer to
   trust when eflomal and gloss *disagree* on the same source token. Published for transparency about what
-  the "merged best-pick" derived view (above) actually does — not directly runnable against this
+  the chain's final decision per occurrence (`top.json` above, and the per-verse alignments) actually does — not directly runnable against this
   dataset's aggregated rows (see the table above), since both tier keys need per-occurrence values this
   dataset doesn't carry.
 
@@ -223,6 +230,7 @@ lexeme-alignments/
   contest_rule.json             # committed — see "Companion reference resources"
   iso=<iso>/                   # GIT-IGNORED — bulk data, published out-of-band (HF / object storage)
     data.parquet
+    top.json                    # commonest renderings per lexeme (above)
 ```
 `manifest.json` is git's small, diffable record of what exists and what it hashes to; each partition is
 keyed by its `content_sha256`.
@@ -231,7 +239,7 @@ keyed by its `content_sha256`.
 Per-language provenance (methods present, per-method row counts, testament, counts, `hi_conf_ge_0.9`,
 spine tags, content hash) lives in `manifest.json`. Every language is produced by the **same pipeline**,
 validated against Clear-Bible manual gold **where it exists** — token-weighted top-1 of ~92–97%
-(Strong's grain) / ~89–92% (lexeme grain — the anchor's headline; `advanced-docs/benchmark.md` in the
+(Strong's grain) / ~89–92% (lexeme grain — the anchor's headline; `docs/benchmark.md` in the
 source repo). Languages without
 usable gold (`ind`; `rus`, whose only manual reference is itself mis-aligned) run the **identical**
 pipeline and are **not lower quality — simply un-cross-checked**. We do **not** stamp a verified/unverified
@@ -241,21 +249,20 @@ tier. Your confidence signal is the same for every language: the row-level `meth
 ## Reproducibility (content-addressed)
 The statistical aligner (eflomal) seeds from `/dev/urandom`, so regeneration varies ~1% run-to-run. This
 is a **content-addressed release**: inputs are pinned (spine tags + each source text's `sha256`,
-`data/pins/`), and each partition is fixed by its **`content_sha256`** in `manifest.json` — that hash
+`config/pins/` in the source repo), and each partition is fixed by its **`content_sha256`** in `manifest.json` — that hash
 *is* the identity of what was released. Consume a specific release by its hash; a rebuild won't match
 byte-for-byte.
 
-## Authentication & publishing (one-time)
-```bash
-python3 -c "from huggingface_hub import login; login()"        # cached → ~/.cache/huggingface/token
-python3 -m lexeme_aligner.export_lex --iso <iso> --lang-name <Name> \
-  --publish bcv-commons/lexeme-alignments --create
-```
-Use a fine-grained write token scoped to the target dataset. The push uploads this language's partition +
-the shared `manifest.json`/`README.md`/companion resource files (`light_lexemes.json`,
-`hebrew_lexeme_strong.json`, `greek_morph_strong.json`, `contest_rule.json` — global, not per-language, but
-small enough to just re-upload each time so they never drift out of sync); other languages' partitions are
-untouched.
+## How it is published
+From the source repo, with `lexeme-aligner publish --iso <iso>` (`pipeline/scripts/publish_safe.py`; a dry run unless `--push`).
+It merges the chosen languages into the manifest that is online and leaves every other language's partition untouched; the
+card and the four companion files are uploaded with each push, so they cannot drift apart.
+
+## Changes worth knowing
+- 2026-12-08: `grc` (Brenton's Septuagint) rebuilt after 658 Hebrew verses, mostly in EXO, LEV, NUM, DEU and JER, were
+  paired with the right Greek verse; rows of that language from before this date carry counts from wrongly paired verses.
+- 2026-11-23: alignment on source word parts (see "Original-language source editions").
+- 2026-11: `top.json` beside each `data.parquet`.
 
 ## Verse mapping
 

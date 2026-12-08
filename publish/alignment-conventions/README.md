@@ -20,7 +20,7 @@ derivation record**, so you can tell a measured fact from a rule an LLM wrote.
 |---|---|---|---|
 | `measured` | counted on a hand-made alignment: what a function word renders and how often | gold source, base text, books, method, script hashes, date, the counts (`figures`) | the gold's (Clear-Bible/Alignments: CC BY 4.0) |
 | `by-construction` | true because of how the data are built (e.g. the tokenizer) | the code that makes it true | CC0 |
-| `llm-authored` | written by an LLM (Claude, Anthropic) in a lexeme-aligner working session | the file, its first and last commit, the evidence the text itself cites; for edition facts the markup it rests on (`basis`) | CC0 |
+| `llm-authored` | written by an LLM (Claude, Anthropic) in a working session of this project | the file, its first and last commit, the evidence the text itself cites; for edition facts the markup it rests on (`basis`) | CC0 |
 
 An `llm-authored` rule carries a `check`: `unchecked`, and where measured rules exist about the same words, their ids
 (`related_measured`). That is a pointer, not a verdict: whether the measured figures confirm the rule is left to the reader until a
@@ -69,4 +69,4 @@ was.
 ## Credits
 
 Clear-Bible/Alignments and Clear-Bible MACULA Hebrew/Greek (CC BY 4.0); the conventions texts and the scripts are by the
-lexeme-aligner project (CC0), LLM-authored rules written with Claude (Anthropic).
+lexeme-aligner project (now github.com/bcv-commons/anaf; CC0), LLM-authored rules written with Claude (Anthropic).

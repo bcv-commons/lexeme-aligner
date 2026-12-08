@@ -1,6 +1,6 @@
 """CDN ingest adapter — fetch target Bible text from `cdn.bibel.wiki` (PKF), by pin.
 
-Recipe layer (advanced-docs/bibles-recipe-layer.md): the text stays at its origin; we hold a **pin**
+Recipe layer (docs/history/bibles-recipe-layer.md): the text stays at its origin; we hold a **pin**
 (hashed pkf filename + `sha256` of the consumed bytes) and a **recipe**. On rebuild we re-fetch and
 verify the hash — a mismatch means upstream drifted, so we re-pin deliberately.
 
@@ -35,7 +35,7 @@ CDN = "https://cdn.bibel.wiki/pkf"
 
 
 # the CDN is Cloudflare-fronted and 403s the default python-urllib UA — send a normal one.
-_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/lexeme-aligner)"
+_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/anaf)"
 
 
 def _get(url: str, retries: int = 5) -> bytes:

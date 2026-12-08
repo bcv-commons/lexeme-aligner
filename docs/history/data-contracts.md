@@ -1,5 +1,7 @@
 # Data contracts — how lexeme-aligner talks to shoresh, the CDNs, and Hugging Face
 
+> **History.** Kept as written; not updated. Paths and names are those of its date (see [README.md](README.md) in this folder). Current state: [../architecture.md](../architecture.md).
+
 **Principle: asynchronous, versioned, file-based data contracts — no live service coupling for the
 core flows.** Every hop is a **pinned artifact** (a dataset/DB with a version + `sha256`), so each
 project rebuilds on its own schedule and re-pins deliberately. No repo imports another; no service has

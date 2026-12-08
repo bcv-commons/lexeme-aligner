@@ -42,7 +42,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/lexeme-aligner)"
+_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/anaf)"
 GRAMBANK_COMMIT = "9e0f34194224204fa6a2058a2c12d43923e8715f"
 GLOTTOLOG_COMMIT = "072ca0d0410039fb8b779be8fc165bac575d2cda"
 _GB = f"https://raw.githubusercontent.com/grambank/grambank/{GRAMBANK_COMMIT}/cldf"

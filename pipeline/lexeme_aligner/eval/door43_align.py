@@ -80,7 +80,7 @@ from pathlib import Path
 
 import usfmtc
 
-_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/lexeme-aligner)"
+_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/anaf)"
 _API_BASE = "https://git.door43.org/api/v1/repos"
 _CACHE_ROOT = Path("pipeline/work/door43_cache")
 _PUBLISH_ROOT = Path("pipeline/work/door43_dumps")     # raw per-book dumps (inputs, not a layer); moved out of publish/ 2026-10-09

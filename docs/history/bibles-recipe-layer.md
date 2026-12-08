@@ -1,5 +1,7 @@
 # Bibles — the recipe layer (source-of-truth ingest for the aligner)
 
+> **History.** Kept as written; not updated. Paths and names are those of its date (see [README.md](README.md) in this folder). Current state: [../architecture.md](../architecture.md).
+
 > **⚠ HISTORICAL — an early prototyping log**, written while the PKF→USFM converter was still
 > being built as a standalone script under `example/`. That script has since been folded into
 > this repo proper at `pipeline/pkf2usfm/export_usfm.mjs` (paths below updated to match) and is

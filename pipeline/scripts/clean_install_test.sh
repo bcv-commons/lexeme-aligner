@@ -7,7 +7,7 @@
 #   pipeline/scripts/clean_install_test.sh --worktree       copy this checkout's tracked + new (not ignored) files instead: test before committing
 #   PY=python3.12 KEEP=1 pipeline/scripts/clean_install_test.sh ...   another interpreter; keep the test folder afterwards
 #   WORK=/some/dir ...                                       where to make the test folder (default: the system temp folder)
-#   REPO_URL=https://github.com/bcv-commons/lexeme-aligner.git ...   clone this instead of origin (an outsider's anonymous clone)
+#   REPO_URL=https://github.com/bcv-commons/anaf.git ...   clone this instead of origin (an outsider's anonymous clone)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
 PY=${PY:-python3}

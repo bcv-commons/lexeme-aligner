@@ -43,7 +43,7 @@ language's own alignment output + a source-anchored content signal so genuinely 
 ("God", "Lord") are never dropped.
 
 A candidate word is rescued out of the list (judged a real content word, not a function word) only when
-**all four** hold — see the lexeme-aligner's `target_stopwords.py`:
+**all four** hold — see `target_stopwords.py` in the source repo (github.com/bcv-commons/anaf, formerly lexeme-aligner):
 
 1. it carries at least **25 aligned occurrences** — a share read off one or two observations is noise,
    and function words are systematically under-aligned, so thin aligned mass is itself evidence;

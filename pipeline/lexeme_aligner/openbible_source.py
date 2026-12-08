@@ -30,7 +30,7 @@ _dns_cache.install()
 CDN = "https://cdn.bibel.wiki"
 ROOTS = ("openbible", "crosswire", "ebible")    # `o` -> openbible, `c` -> crosswire, `e` -> ebible (2026-10-26, same layout)
 BASE = f"{CDN}/openbible"
-_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/lexeme-aligner)"
+_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/anaf)"
 
 
 def _get(url: str, retries: int = 6) -> bytes | None:

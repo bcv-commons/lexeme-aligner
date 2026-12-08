@@ -1,9 +1,11 @@
 # Pipeline overview — what each step does, and what it extracts
 
+> **History.** Kept as written; not updated. Paths and names are those of its date (see [README.md](README.md) in this folder). Current state: [../architecture.md](../architecture.md).
+
 > **Scope note:** this is a deep engineering log, not an onboarding doc — dense internal R&D notes,
 > code snippets, and measured ablation results, written for someone already familiar with this
 > codebase who needs the exact reasoning behind one specific allocation rule. If you're new here,
-> start with [`architecture.md`](architecture.md) instead; come back to this file once you need to
+> start with [`architecture.md`](developer-architecture-2026-10.md) instead; come back to this file once you need to
 > know *why* a specific protection/prior exists or how it was measured.
 
 Step-by-step reference for the 9-step per-language chain (`full_chain.py`), written to answer one

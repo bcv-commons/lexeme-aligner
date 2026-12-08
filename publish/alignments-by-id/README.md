@@ -115,7 +115,7 @@ Greek words on 2+ target words: 7,428, of which 5,316 are `edited-wide` (see its
    [alignment-conventions](https://huggingface.co/datasets/bcv-commons/alignment-conventions).
 3. The `part` rule, measured on 130 hand-graded cases where Jev said "not rendered" for a prefix the aligner had linked.
 
-Code: `lexeme_aligner.alignments_by_id` (github.com/bcv-commons/lexeme-aligner).
+Code: `lexeme_aligner.alignments_by_id` (github.com/bcv-commons/anaf).
 
 ## License
 

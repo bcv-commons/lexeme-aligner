@@ -1,11 +1,13 @@
 # lexeme-aligner — developer architecture
 
+> **History.** Kept as written; not updated. Paths and names are those of its date (see [README.md](README.md) in this folder). Current state: [../architecture.md](../architecture.md).
+
 **Not what you're looking for?** If you just want to *use* the published data, see the
-[root README](../README.md) and [`publish/lexeme-alignments/README.md`](../publish/lexeme-alignments/README.md) instead —
+[root README](../../README.md) and [`publish/lexeme-alignments/README.md`](../../publish/lexeme-alignments/README.md) instead —
 this doc is for building, running, or extending the pipeline itself.
 
 The "you are here" map. **Which external resources the pipeline needs, where each comes from and which step reads it:
-[`docs/architecture.md`](../docs/architecture.md)** (the data structures it produces: [`docs/data-structures.md`](../docs/data-structures.md)).
+[`docs/architecture.md`](resource-map-2026-10-21.md)** (the data structures it produces: [`docs/data-structures.md`](../data-structures.md)).
 Detail lives in the companion docs: **`aligner-plan.md`** (the ensemble +
 projection channels, the full spec), **`bibles-recipe-layer.md`** (target-text ingest),
 **`benchmark.md`** (validation), **`data-contracts.md`** (cross-repo/service flows), **`DATA.md`**

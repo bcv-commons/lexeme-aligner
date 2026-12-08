@@ -1,5 +1,7 @@
 # lexeme-aligner — roadmap
 
+> **History.** Kept as written; not updated. Paths and names are those of its date (see [README.md](README.md) in this folder). Current state: [../architecture.md](../architecture.md).
+
 **This doc mostly describes early-extraction status** (single-language pilots, "next: create the HF
 repo and push `ind`") from the 2026-07 standalone bring-up. The repo has since moved to a
 Makefile-driven onboarding-at-scale workflow and published ~924 languages across 6 dataset trees —

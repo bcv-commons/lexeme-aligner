@@ -28,7 +28,7 @@ _DATA_DIR = Path("pipeline/vendor/gbt")
 GBT_DATA_COMMIT = "5b6a5d89917d04b59cf58fa0eed6c8731eceaa16"
 TREE_API = "https://api.github.com/repos/globalbibletools/data/git/trees/{commit}?recursive=1"
 RAW_BASE = "https://raw.githubusercontent.com/globalbibletools/data/{commit}"
-_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/lexeme-aligner)"
+_UA = "lexeme-aligner/0.1 (+https://github.com/bcv-commons/anaf)"
 
 
 def fetch(commit: str | None = None, data_dir: Path = _DATA_DIR) -> Path:

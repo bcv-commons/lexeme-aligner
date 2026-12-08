@@ -1,12 +1,12 @@
 # Split format (`bcv-split/0.1`): a translation's words divided into parts
 
-Draft 2026-10-26, written with bsb-add-books. A **split file** gives, for every token of one edition, the parts it is made of
+Written 2026-10-26 with bsb-add-books; in use since. A **split file** gives, for every token of one edition, the parts it is made of
 (prefixes, stem, suffixes, infixes, a grammatical tone), so that an aligner can align the parts and fold the links back to the
 written words. Every producer writes the same format: a language store (bsb-add-books' `morphs.py export-split`), a part tagger
-(bcv-commons/hebrew-nt-analysis), or our own segmenter once there is one. The validator is
+(bcv-commons/hebrew-nt-source), or our own splitters (`split-detect`, `family-split`). The validator is
 `python -m lexeme_aligner.split_format check <dir>`.
 
-With a split file, an edition gets **two alignments**: one by written words (as today) and one by parts (`target_parts.py`).
+With a split file an edition is aligned by its parts (`target_parts.py`), and the links are mapped back to the written words with the part recorded.
 
 ## Files
 
@@ -20,14 +20,14 @@ With a split file, an edition gets **two alignments**: one by written words (as 
 | field | meaning |
 |---|---|
 | `spec` | `bcv-split/0.1` |
-| `edition` | the edition id (the compact-alignments edition, e.g. `heb_scg`) |
-| `tokenizer_version` | the bcv tokenizer version whose tokens `i` and `token` follow (today `2`). A file for another version is a different file. |
+| `edition` | the edition id (as in the part-alignments manifest, e.g. `heb_scg`) |
+| `tokenizer_version` | the bcv tokenizer version whose tokens `i` and `token` follow. A file for another version is a different file. |
 | `source` | the default producer: name, version, project, date (e.g. `bsb-add-books store, zinza-nt, 2026-11-02`); a row may name its own |
 | `basis` | the default basis (below); a row may give its own |
 | `sha256` | sha256 of `words.parquet` |
 | `text_licence` | the edition's text licence. **The file holds the edition's words** (`word`, `text`), so it is published only where that licence allows; otherwise it stays with its producer (local mode). |
 | `books` | the books covered |
-| `text_fp` | `{BOOK: hash}`: each book's text fingerprint, the 8-hex hash compact-alignments names its files with (compact README, "The text fingerprint", version `text_fp_version`). A reader without the text can then tell that a file was made on another text of the "same" edition (a newer working copy, other books). |
+| `text_fp` | `{BOOK: hash}`: each book's text fingerprint, the 8-hex hash part-alignments names its files with (`<fp8>` in its card; algorithm in [compact-alignments.md](compact-alignments.md), "The text fingerprint"; version `text_fp_version`). A reader without the text can then tell that a file was made on another text of the "same" edition (a newer working copy, other books). |
 | `text_fp_version` | the fingerprint version (today `1`) |
 | `date` | when the file was written |
 
@@ -81,9 +81,15 @@ For every token:
 
 A file passes only if every token passes.
 
-## Status
+## Status (2026-12-08)
 
-- Today our chain reads the hebrew-nt-analysis `v0.1` file of `heb_scg` (`config/target_parts.json`), the shape this spec grew
-  from (it has `token`, `word`, `part`, `text`, `class`, `lemma`, `source`, `p_split`, but no `slot`, `basis` or header). Once
-  this spec is agreed, the reader will take `bcv-split/0.1` files and that file will be converted to it.
-- Tokenizer v3 (bibles issue #1, Myanmar syllables) will change `i` for some languages; its files will say `tokenizer_version: 3`.
+- The chain reads `bcv-split/0.1` files for every edition aligned by parts (`config/target_parts.json` names the split of each:
+  dataset, revision or local file, sha256). The first file in this shape was bsb-add-books' Zinza; the Hebrew New Testament
+  `heb_scg` is read from [bcv-commons/hebrew-nt-source](https://huggingface.co/datasets/bcv-commons/hebrew-nt-source)
+  (`heb_scg/split.parquet`), which replaced the older hebrew-nt-analysis `v0.1` file this spec grew from.
+- Our own producers write the format too: `lexeme-aligner split-detect` (a split generated from a family template) and
+  `lexeme-aligner family-split` (Bantu). A generated split holds the edition's words, so it stays local unless the text's
+  licence allows publishing.
+- What of a divided word is linked (every part, or the stems only) is a setting of the reader (`link`), not of the file.
+- Tokenizer versions: a file says which version its `i` and `token` follow, and is read only with that version. The published
+  alignments are on tokenizer 3 (each manifest entry says so).

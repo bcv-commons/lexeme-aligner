@@ -3,6 +3,7 @@
 The scheme label comes from fingerprinting the ingested text's verse structure (`detect_scheme`); there is no manual
 per-language override any more (bcv-commons/bibles owns the labels, see internal-docs/repo-responsibilities.md)."""
 import json
+from pathlib import Path
 
 import lexeme_aligner.versification as vf
 
@@ -388,3 +389,27 @@ def test_an_incomplete_block_takes_the_variant_its_other_blocks_share():
     partial_job = {"JOB": {38: 41, 39: 30, 40: 14, 41: 11}}                 # xtepkf: 40 and 41 incomplete -> JOB-eng or JOB-heb
     assert vf.detect_ot_variants(partial_job) == ()                         # ambiguous on its own
     assert vf.detect_ot_variants({**partial_job, "HOS": {13: 16, 14: 9}}) == ("HOS-eng", "JOB-eng")
+
+
+# --- own verse rows of one edition (config/ot_rows_local.json, 2026-12-08): Brenton's Septuagint -------------------------------------
+
+def test_own_rows_win_over_the_scheme_and_leave_every_other_verse_alone():
+    own = vf.ot_own_rows()["BRE-own"]
+    assert own["edition"] == "grc_bre"
+    plain, with_own = vf.remapper_for_scheme("lxx", (), ("JOB-heb",)), vf.remapper_for_scheme("lxx", (), ("BRE-own", "JOB-heb"))
+    assert with_own("1KI", 5, 8) == ("1KI", 5, 1)
+    assert with_own("DEU", 23, 25) == ("DEU", 23, 26) and with_own("DEU", 23, 26) == ("DEU", 23, 25)      # exchanged in the Greek
+    assert with_own("PRO", 30, 15) == ("PRO", 24, 35) and with_own("PRO", 31, 9) == ("PRO", 24, 62)
+    for ref in (("GEN", 1, 1), ("PSA", 23, 1), ("JOB", 40, 1), ("ISA", 9, 1)):
+        assert ref not in own["map"] and with_own(*ref) == plain(*ref)
+
+
+def test_own_row_with_verse_0_says_the_edition_lacks_the_passage():
+    with_own = vf.remapper_for_scheme("lxx", (), ("BRE-own", "JOB-heb"))
+    assert with_own("1KI", 7, 22) == ("1KI", 7, 0)
+    assert with_own("JER", 33, 14)[2] == 0
+
+
+def test_own_rows_hold_one_verse_per_hebrew_verse():
+    rows = json.loads(Path("config/ot_rows_local.json").read_text(encoding="utf-8"))["editions"]["grc_bre"]["map"]
+    assert len({r["o"] for r in rows}) == len(rows) == len(vf.ot_own_rows()["BRE-own"]["map"])

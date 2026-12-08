@@ -316,6 +316,19 @@ _OT_VARIANTS_FILE = Path("pipeline/vendor/versification/ot-variants.json")
 _OT_CACHE: dict[str, tuple] = {}
 
 
+_OT_ROWS_LOCAL = Path("config/ot_rows_local.json")
+
+
+@lru_cache(maxsize=None)
+def ot_own_rows() -> dict:
+    """{name: {"edition": tag, "map": {Hebrew verse: the edition's verse}}}: single rows of one edition that its scheme does not give
+    (config/ot_rows_local.json). Unlike a block variant they replace nothing but their own verses."""
+    if not _OT_ROWS_LOCAL.exists():
+        return {}
+    eds = json.loads(_OT_ROWS_LOCAL.read_text(encoding="utf-8")).get("editions", {})
+    return {e["name"]: {"edition": tag, "map": {_parse(r["o"]): _parse(r["s"]) for r in e["map"]}} for tag, e in eds.items()}
+
+
 @lru_cache(maxsize=None)
 def ot_variant_table() -> dict:
     """{variant name: {"chapters": {"JOB 38": 41, ...}, "map": [{"s", "t", "o"}], ...}}."""
@@ -378,7 +391,7 @@ def edition_ot_variants(tag: str, usj_dir: str | None) -> tuple[str, ...] | None
         found = detect_ot_variants(last)
         scheme, nt = scheme_of(tag, usj_dir), edition_nt_variants(tag, usj_dir)
         _OT_CACHE[usj_dir] = (tuple(v for v in found if ot_variant_changes(scheme, nt, v)),)
-    return _OT_CACHE[usj_dir][0]
+    return _OT_CACHE[usj_dir][0] + tuple(sorted(n for n, o in ot_own_rows().items() if o["edition"] == tag))
 
 
 def ot_variant_changes(scheme: str, nt_variants, variant: str) -> bool:
@@ -581,6 +594,10 @@ def remapper_for_scheme(scheme: str, nt_variants: tuple[str, ...] | None = None,
     OT blocks: `ot_variants` (the edition's own, see `edition_ot_variants`) replace the scheme map in their block (bcv-commons/bibles
     ot-variants.json: Hebrew verse o -> edition verse s; a verse with no row keeps its number; a Hebrew verse whose number the edition
     uses for another verse and that no row places gets verse 0 = no text)."""
+    own = {k: v for n in ot_variants or () for k, v in ot_own_rows().get(n, {}).get("map", {}).items()}
+    if own:                                                      # one edition's own rows win over everything else
+        base = remapper_for_scheme(scheme, nt_variants, tuple(n for n in ot_variants if n not in ot_own_rows()))
+        return lambda book, ch, v: own.get((book, ch, v)) or (base(book, ch, v) if base else (book, ch, v))
     check_spine_numbering()
     ot_h2ed, ot_blocks, ot_moved = ot_variant_maps(ot_variants)
 

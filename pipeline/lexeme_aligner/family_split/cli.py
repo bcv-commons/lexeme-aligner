@@ -19,7 +19,7 @@ are kept per language); every step but dump, bundle and `words --generic` needs 
 $LEXEME_ALIGNER_FAMILY_DATA; default config/family-internal/bantu.json) is the family's internal table file the noun cut reads.
 Each step prints one JSON line with its result; the stages' own lines go to stderr.
 """
-import argparse, json, sys
+import argparse, gzip, json, pickle, sys
 
 from .edition import WORK, Edition
 
@@ -43,6 +43,9 @@ def parser():
                                                 "(default <work>/keys-sticky.json when it exists)")
         p[s].add_argument("--key", default="choose", choices=("choose", "fixed", "of-old", "richer"))
         p[s].add_argument("--halves", action="store_true", help="also the split-half report (<work>/data/<tag>.halves.json)")
+    for s in ("dump", "run"):
+        p[s].add_argument("--books", help="only these books: NT, OT or a list (MAT,MRK); needs a --work of its own, so that a partial dump "
+                                          "never stands in for the whole text")
     p["run"].add_argument("--redo-dump", action="store_true")
     p["run"].add_argument("--heldout", action="store_true")
     p["split"].add_argument("--ref", help="a reference split (parquet: book, chapter, verse, i, part, text, word) to score against")
@@ -68,6 +71,38 @@ def _verdict(ed, a):
     return r
 
 
+def book_list(arg):
+    """`NT`, `OT` or a list of book codes -> the set of codes"""
+    from lexeme_aligner.run_pilot import NT_BOOKS, OT_BOOKS
+    groups = {"NT": set(NT_BOOKS), "OT": set(OT_BOOKS)}
+    out = set()
+    for x in arg.upper().replace(" ", "").split(","):
+        if x not in groups and x not in groups["NT"] | groups["OT"]:
+            raise SystemExit(f"family-split: --books {arg}: {x or 'an empty name'} is no book")
+        out |= groups.get(x, {x})
+    return out
+
+
+def _dump(ed, a, log):
+    """words.dump, then only the books asked for. Here and not in words.py: that file is part of every delivery id (spec.CODE)."""
+    from . import words
+    if not a.books:
+        return {"verses": words.dump(ed, log=log)}
+    if not a.work:
+        raise SystemExit("family-split: --books needs --work DIR (the default work folder holds the whole text)")
+    books = book_list(a.books)
+    whole = ed.raw.with_name(ed.raw.name + ".whole")
+    words.dump(ed, out=whole, log=log)
+    with gzip.open(whole, "rb") as f:
+        verses = [v for v in pickle.load(f) if v["ref"][0] in books]
+    whole.unlink()
+    if not verses:
+        raise SystemExit(f"family-split: no linked verse in --books {a.books}")
+    with gzip.open(ed.raw, "wb") as f:
+        pickle.dump(verses, f)
+    return {"verses": len(verses), "books": sorted({v["ref"][0] for v in verses})}
+
+
 def run_step(a):
     from . import family_data, words
     ed = Edition(a.tag, a.iso, a.work, a.usj, a.out_dir)
@@ -75,7 +110,7 @@ def run_step(a):
         family_data.use(a.family_data)
     log = sys.stderr
     if a.step == "dump":
-        return {"tag": ed.tag, "verses": words.dump(ed, log=log), "dump": str(ed.raw)}
+        return {"tag": ed.tag, **_dump(ed, a, log), "dump": str(ed.raw)}
     if a.step == "words":
         W = words.generic(ed) if a.generic else words.words(ed)
         return {"tag": ed.tag, "types": len(W), "tokens": sum(e["n"] for e in W.values())}
@@ -100,8 +135,8 @@ def run_step(a):
         from . import nouncut
         from .bantu import split
         res = {"tag": ed.tag}
-        if a.redo_dump or not ed.raw.exists():
-            res["verses"] = words.dump(ed, log=log)
+        if a.redo_dump or a.books or not ed.raw.exists():
+            res.update(_dump(ed, a, log))
         res["noun_cut"] = nouncut.run(ed, a.sticky_keys, a.key, a.halves, log=log)
         res["split"] = split.main(ed)["stats"]
         res["verdict"] = _verdict(ed, a)

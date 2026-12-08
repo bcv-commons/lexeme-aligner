@@ -66,6 +66,11 @@ leaves that verse unnumbered (a superscription), so it has no words to link. A k
 the edition. Without the map the positions of such a verse are read against the wrong verse. (Entries published before 2026-12-02
 lacked these keys; they are the same keys and files as compact-alignments'.)
 
+Brenton's Septuagint (`grc_bre`) has rows of its own besides its scheme (`BRE-own` in `versification_ot`; the rows are in the map file).
+There `"JER 33:14": "JER 33:title"` means that the Greek lacks the passage. Corrected on 2026-12-08: 658 Hebrew verses, mostly in EXO,
+LEV, NUM, DEU and JER, were paired with the wrong Greek verse or with none; links made before that date are wrong there, all other verses kept their links.
+PRO 30:1-14 has no links: the Greek has the text in one verse, 24:22.
+
 ## Where the files live: three repos, one path scheme
 
 As compact-alignments did, the dataset is split so no repo passes Hugging Face's recommended 100,000 files:

@@ -441,6 +441,11 @@ config/bibles_vrs/ — versification classification + per-verse crosswalk data, 
     Nehemiah (NEH 10:1 -> 9:38, 10:n -> 10:n-1; read after our book map EZR 11-23 -> NEH 1-13), each checked by bcv-query against
     Brenton + GLAUx; -1 row 1KI 5:18 -> 1KI 5:32 (not a KJV verse; their build drops it). Owner: re-vendor together with the Brenton
     onboarding. Every lxx-scheme edition changes at its next re-run (DAN/NEH/1KI 5:18 only).
+  2026-12-08 re-vendored at bcv-query commit 0950140, sha256 685ab464536dd0f5eca96148746e9f995cf9fd516e9fcf9bbbe482d486b36c29 (was c8365d10…): corrected rows found by
+    comparing Brenton's text with the Hebrew verse by verse. hebrew.tsv is NOT taken from there (ours differs in 5 rows on purpose).
+    `config/ot_rows_local.json` (ours, 175 rows, variant name BRE-own) = the verses where Brenton (grc_bre) differs from the scheme; verse 0 = the
+    Greek lacks the passage. Sources: the text itself, bcv-query (1KI 5:8, GEN 37:1-2, EXO 21:16-17), bcv-commons/bibles' lxx-to-eng map
+    (sha256 e1588c031b65…), bcv-query's test of the first links (ZEP, 1SA, DEU 23, EXO 37-38, PRO 30-31). 658 Hebrew verses change their Greek verse; grc_bre is the only edition on the lxx scheme.
   Real, verified structural finding (not yet acted on further): rus_syn's own structural fingerprint
   (`detect_scheme()`) now resolves to `rso` at 99.68% confidence (previously indistinguishable in effect
   from `vul`/`lxx`, since all three collapsed to the same lxx.tsv-based table) — the new dedicated rso.tsv

@@ -203,14 +203,15 @@ source_ref	standard_ref	action
 1KI 22:52	1KI 22:51	Renumber verse
 1KI 22:53	1KI 22:52	Renumber verse
 1KI 22:54	1KI 22:53	Renumber verse
-1KI 3:1	1KI 4:34	IfEmpty verse
 1KI 4:17	1KI 4:18	Renumber verse*
 1KI 4:18	1KI 4:19	Renumber verse*
 1KI 4:19	1KI 4:17	Renumber verse*
+1KI 5:1	1KI 4:27	Renumber verse (manual)
 1KI 5:10	1KI 4:30	Renumber verse*
 1KI 5:11	1KI 4:31	Renumber verse*
 1KI 5:12	1KI 4:32	Renumber verse*
 1KI 5:13	1KI 4:33	Renumber verse*
+1KI 5:14	1KI 4:34	Renumber verse (manual)
 1KI 5:15	1KI 5:1	Renumber verse*
 1KI 5:16	1KI 5:2	Renumber verse
 1KI 5:17	1KI 5:3	Renumber verse
@@ -228,6 +229,9 @@ source_ref	standard_ref	action
 1KI 5:28	1KI 5:14	Renumber verse
 1KI 5:29	1KI 5:15	Renumber verse*
 1KI 5:3	1KI 4:23	Renumber verse*
+1KI 5:30	1KI 5:16	Renumber verse (manual)
+1KI 5:31	1KI 5:17	Renumber verse (manual)
+1KI 5:32	1KI 5:18	Renumber verse (manual)
 1KI 5:4	1KI 4:24	Renumber verse*
 1KI 5:9	1KI 4:29	Renumber verse*
 1KI 7:1	1KI 7:13	Renumber verse*
@@ -466,44 +470,80 @@ DAN 6:6	DAN 6:5	Renumber verse (manual)
 DAN 6:7	DAN 6:6	Renumber verse (manual)
 DAN 6:8	DAN 6:7	Renumber verse (manual)
 DAN 6:9	DAN 6:8	Renumber verse (manual)
-DEU 14:15	DEU 14:16	Renumber verse
-DEU 14:16	DEU 14:17	Renumber verse
-DEU 14:17	DEU 14:18	Renumber verse
-DEU 14:18	DEU 14:19	Renumber verse
-DEU 14:19	DEU 14:20	Renumber verse
-DEU 14:20	DEU 14:21	Renumber verse
-DEU 14:21	DEU 14:22	Renumber verse
-DEU 14:22	DEU 14:23	Renumber verse
-DEU 14:23	DEU 14:24	Renumber verse
-DEU 14:24	DEU 14:25	Renumber verse
-DEU 14:25	DEU 14:26	Renumber verse
-DEU 14:26	DEU 14:27	Renumber verse
-DEU 14:27	DEU 14:28	Renumber verse
-DEU 14:28	DEU 14:29	Renumber verse
-DEU 24:1	DEU 23:25	Renumber verse
-DEU 24:10	DEU 24:8	Renumber verse
-DEU 24:11	DEU 24:9	Renumber verse
-DEU 24:12	DEU 24:10	Renumber verse
-DEU 24:13	DEU 24:11	Renumber verse
-DEU 24:14	DEU 24:12	Renumber verse
-DEU 24:15	DEU 24:13	Renumber verse
-DEU 24:16	DEU 24:14	Renumber verse
-DEU 24:17	DEU 24:15	Renumber verse
-DEU 24:18	DEU 24:16	Renumber verse
-DEU 24:19	DEU 24:17	Renumber verse
-DEU 24:2	DEU 23:24	Renumber verse
-DEU 24:20	DEU 24:18	Renumber verse
-DEU 24:21	DEU 24:19	Renumber verse
-DEU 24:22	DEU 24:20	Renumber verse
-DEU 24:23	DEU 24:21	Renumber verse
-DEU 24:24	DEU 24:22	Renumber verse
-DEU 24:3	DEU 24:1	Renumber verse
-DEU 24:4	DEU 24:2	Renumber verse
-DEU 24:5	DEU 24:3	Renumber verse
-DEU 24:6	DEU 24:4	Renumber verse
-DEU 24:7	DEU 24:5	Renumber verse
-DEU 24:8	DEU 24:6	Renumber verse
-DEU 24:9	DEU 24:7	Renumber verse
+DEU 13:1	DEU 12:32	Renumber verse (as the Hebrew)
+DEU 13:10	DEU 13:9	Renumber verse (as the Hebrew)
+DEU 13:11	DEU 13:10	Renumber verse (as the Hebrew)
+DEU 13:12	DEU 13:11	Renumber verse (as the Hebrew)
+DEU 13:13	DEU 13:12	Renumber verse (as the Hebrew)
+DEU 13:14	DEU 13:13	Renumber verse (as the Hebrew)
+DEU 13:15	DEU 13:14	Renumber verse (as the Hebrew)
+DEU 13:16	DEU 13:15	Renumber verse (as the Hebrew)
+DEU 13:17	DEU 13:16	Renumber verse (as the Hebrew)
+DEU 13:18	DEU 13:17	Renumber verse (as the Hebrew)
+DEU 13:19	DEU 13:18	Renumber verse (as the Hebrew)
+DEU 13:2	DEU 13:1	Renumber verse (as the Hebrew)
+DEU 13:3	DEU 13:2	Renumber verse (as the Hebrew)
+DEU 13:4	DEU 13:3	Renumber verse (as the Hebrew)
+DEU 13:5	DEU 13:4	Renumber verse (as the Hebrew)
+DEU 13:6	DEU 13:5	Renumber verse (as the Hebrew)
+DEU 13:7	DEU 13:6	Renumber verse (as the Hebrew)
+DEU 13:8	DEU 13:7	Renumber verse (as the Hebrew)
+DEU 13:9	DEU 13:8	Renumber verse (as the Hebrew)
+DEU 23:1	DEU 22:30	Renumber verse (as the Hebrew)
+DEU 23:10	DEU 23:9	Renumber verse (as the Hebrew)
+DEU 23:11	DEU 23:10	Renumber verse (as the Hebrew)
+DEU 23:12	DEU 23:11	Renumber verse (as the Hebrew)
+DEU 23:13	DEU 23:12	Renumber verse (as the Hebrew)
+DEU 23:14	DEU 23:13	Renumber verse (as the Hebrew)
+DEU 23:15	DEU 23:14	Renumber verse (as the Hebrew)
+DEU 23:16	DEU 23:15	Renumber verse (as the Hebrew)
+DEU 23:17	DEU 23:16	Renumber verse (as the Hebrew)
+DEU 23:18	DEU 23:17	Renumber verse (as the Hebrew)
+DEU 23:19	DEU 23:18	Renumber verse (as the Hebrew)
+DEU 23:2	DEU 23:1	Renumber verse (as the Hebrew)
+DEU 23:20	DEU 23:19	Renumber verse (as the Hebrew)
+DEU 23:21	DEU 23:20	Renumber verse (as the Hebrew)
+DEU 23:22	DEU 23:21	Renumber verse (as the Hebrew)
+DEU 23:23	DEU 23:22	Renumber verse (as the Hebrew)
+DEU 23:24	DEU 23:23	Renumber verse (as the Hebrew)
+DEU 23:25	DEU 23:24	Renumber verse (as the Hebrew)
+DEU 23:26	DEU 23:25	Renumber verse (as the Hebrew)
+DEU 23:3	DEU 23:2	Renumber verse (as the Hebrew)
+DEU 23:4	DEU 23:3	Renumber verse (as the Hebrew)
+DEU 23:5	DEU 23:4	Renumber verse (as the Hebrew)
+DEU 23:6	DEU 23:5	Renumber verse (as the Hebrew)
+DEU 23:7	DEU 23:6	Renumber verse (as the Hebrew)
+DEU 23:8	DEU 23:7	Renumber verse (as the Hebrew)
+DEU 23:9	DEU 23:8	Renumber verse (as the Hebrew)
+DEU 28:69	DEU 29:1	Renumber verse (as the Hebrew)
+DEU 29:1	DEU 29:2	Renumber verse (as the Hebrew)
+DEU 29:10	DEU 29:11	Renumber verse (as the Hebrew)
+DEU 29:11	DEU 29:12	Renumber verse (as the Hebrew)
+DEU 29:12	DEU 29:13	Renumber verse (as the Hebrew)
+DEU 29:13	DEU 29:14	Renumber verse (as the Hebrew)
+DEU 29:14	DEU 29:15	Renumber verse (as the Hebrew)
+DEU 29:15	DEU 29:16	Renumber verse (as the Hebrew)
+DEU 29:16	DEU 29:17	Renumber verse (as the Hebrew)
+DEU 29:17	DEU 29:18	Renumber verse (as the Hebrew)
+DEU 29:18	DEU 29:19	Renumber verse (as the Hebrew)
+DEU 29:19	DEU 29:20	Renumber verse (as the Hebrew)
+DEU 29:2	DEU 29:3	Renumber verse (as the Hebrew)
+DEU 29:20	DEU 29:21	Renumber verse (as the Hebrew)
+DEU 29:21	DEU 29:22	Renumber verse (as the Hebrew)
+DEU 29:22	DEU 29:23	Renumber verse (as the Hebrew)
+DEU 29:23	DEU 29:24	Renumber verse (as the Hebrew)
+DEU 29:24	DEU 29:25	Renumber verse (as the Hebrew)
+DEU 29:25	DEU 29:26	Renumber verse (as the Hebrew)
+DEU 29:26	DEU 29:27	Renumber verse (as the Hebrew)
+DEU 29:27	DEU 29:28	Renumber verse (as the Hebrew)
+DEU 29:28	DEU 29:29	Renumber verse (as the Hebrew)
+DEU 29:3	DEU 29:4	Renumber verse (as the Hebrew)
+DEU 29:4	DEU 29:5	Renumber verse (as the Hebrew)
+DEU 29:5	DEU 29:6	Renumber verse (as the Hebrew)
+DEU 29:6	DEU 29:7	Renumber verse (as the Hebrew)
+DEU 29:7	DEU 29:8	Renumber verse (as the Hebrew)
+DEU 29:8	DEU 29:9	Renumber verse (as the Hebrew)
+DEU 29:9	DEU 29:10	Renumber verse (as the Hebrew)
 DEU 5:17	DEU 5:18	Renumber verse*
 DEU 5:18	DEU 5:17	Renumber verse*
 ECC 4:17	ECC 5:1	Renumber verse
@@ -529,68 +569,37 @@ ECC 5:9	ECC 5:10	Renumber verse
 EXO 20:13	EXO 20:14	Renumber verse*
 EXO 20:14	EXO 20:15	Renumber verse*
 EXO 20:15	EXO 20:13	Renumber verse*
-EXO 21:16	EXO 21:17	Renumber verse*
-EXO 21:17	EXO 21:16	Renumber verse*
-EXO 25:10	EXO 25:11	Renumber verse
-EXO 25:11	EXO 25:12	Renumber verse
-EXO 25:12	EXO 25:13	Renumber verse
-EXO 25:13	EXO 25:14	Renumber verse
-EXO 25:14	EXO 25:15	Renumber verse
-EXO 25:15	EXO 25:16	Renumber verse
-EXO 25:16	EXO 25:17	Renumber verse
-EXO 25:17	EXO 25:18	Renumber verse
-EXO 25:18	EXO 25:19	Renumber verse
-EXO 25:19	EXO 25:20	Renumber verse
-EXO 25:20	EXO 25:21	Renumber verse
-EXO 25:21	EXO 25:22	Renumber verse
-EXO 25:22	EXO 25:23	Renumber verse
-EXO 25:23	EXO 25:24	Renumber verse
-EXO 25:24	EXO 25:25	Renumber verse
-EXO 25:25	EXO 25:26	Renumber verse
-EXO 25:26	EXO 25:27	Renumber verse
-EXO 25:27	EXO 25:28	Renumber verse
-EXO 25:28	EXO 25:29	Renumber verse
-EXO 25:29	EXO 25:30	Renumber verse
-EXO 25:30	EXO 25:31	Renumber verse
-EXO 25:31	EXO 25:32	Renumber verse
-EXO 25:32	EXO 25:33	Renumber verse
-EXO 25:33	EXO 25:34	Renumber verse
-EXO 25:34	EXO 25:35	Renumber verse
-EXO 25:6	EXO 25:7	Renumber verse
-EXO 25:7	EXO 25:8	Renumber verse
-EXO 25:8	EXO 25:9	Renumber verse
-EXO 25:9	EXO 25:10	Renumber verse
-EXO 28:26	EXO 28:30	Renumber verse
-EXO 28:27	EXO 28:31	Renumber verse
-EXO 28:28	EXO 28:32	Renumber verse
-EXO 28:29	EXO 28:33	Renumber verse
-EXO 28:30	EXO 28:34	Renumber verse
-EXO 28:31	EXO 28:35	Renumber verse
-EXO 28:32	EXO 28:36	Renumber verse
-EXO 28:33	EXO 28:37	Renumber verse
-EXO 28:34	EXO 28:38	Renumber verse
-EXO 28:35	EXO 28:39	Renumber verse
-EXO 28:36	EXO 28:40	Renumber verse
-EXO 28:37	EXO 28:41	Renumber verse
-EXO 28:38	EXO 28:42	Renumber verse
-EXO 28:39	EXO 28:43	Renumber verse
-EXO 35:10	EXO 35:11	Renumber verse*
-EXO 35:11	EXO 35:12	Renumber verse*
-EXO 35:12	EXO 35:13	Renumber verse*
-EXO 35:12	EXO 35:17	Renumber verse*
-EXO 35:13	EXO 35:14	Renumber verse*
-EXO 35:13	EXO 35:18	Renumber verse*
-EXO 35:14	EXO 35:15	Renumber verse*
-EXO 35:14	EXO 35:8	Renumber verse*
-EXO 35:15	EXO 35:16	Renumber verse*
-EXO 35:15	EXO 35:13	Renumber verse*
-EXO 35:16	EXO 35:17	Renumber verse*
-EXO 35:16	EXO 35:14	Renumber verse*
-EXO 35:17	EXO 35:18	Renumber verse*
-EXO 35:18	EXO 35:19	Renumber verse*
-EXO 35:19	EXO 35:8	Renumber verse*
-EXO 35:8	EXO 35:9	Renumber verse*
-EXO 35:9	EXO 35:10	Renumber verse*
+EXO 21:37	EXO 22:1	Renumber verse (as the Hebrew)
+EXO 22:1	EXO 22:2	Renumber verse (as the Hebrew)
+EXO 22:10	EXO 22:11	Renumber verse (as the Hebrew)
+EXO 22:11	EXO 22:12	Renumber verse (as the Hebrew)
+EXO 22:12	EXO 22:13	Renumber verse (as the Hebrew)
+EXO 22:13	EXO 22:14	Renumber verse (as the Hebrew)
+EXO 22:14	EXO 22:15	Renumber verse (as the Hebrew)
+EXO 22:15	EXO 22:16	Renumber verse (as the Hebrew)
+EXO 22:16	EXO 22:17	Renumber verse (as the Hebrew)
+EXO 22:17	EXO 22:18	Renumber verse (as the Hebrew)
+EXO 22:18	EXO 22:19	Renumber verse (as the Hebrew)
+EXO 22:19	EXO 22:20	Renumber verse (as the Hebrew)
+EXO 22:2	EXO 22:3	Renumber verse (as the Hebrew)
+EXO 22:20	EXO 22:21	Renumber verse (as the Hebrew)
+EXO 22:21	EXO 22:22	Renumber verse (as the Hebrew)
+EXO 22:22	EXO 22:23	Renumber verse (as the Hebrew)
+EXO 22:23	EXO 22:24	Renumber verse (as the Hebrew)
+EXO 22:24	EXO 22:25	Renumber verse (as the Hebrew)
+EXO 22:25	EXO 22:26	Renumber verse (as the Hebrew)
+EXO 22:26	EXO 22:27	Renumber verse (as the Hebrew)
+EXO 22:27	EXO 22:28	Renumber verse (as the Hebrew)
+EXO 22:28	EXO 22:29	Renumber verse (as the Hebrew)
+EXO 22:29	EXO 22:30	Renumber verse (as the Hebrew)
+EXO 22:3	EXO 22:4	Renumber verse (as the Hebrew)
+EXO 22:30	EXO 22:31	Renumber verse (as the Hebrew)
+EXO 22:4	EXO 22:5	Renumber verse (as the Hebrew)
+EXO 22:5	EXO 22:6	Renumber verse (as the Hebrew)
+EXO 22:6	EXO 22:7	Renumber verse (as the Hebrew)
+EXO 22:7	EXO 22:8	Renumber verse (as the Hebrew)
+EXO 22:8	EXO 22:9	Renumber verse (as the Hebrew)
+EXO 22:9	EXO 22:10	Renumber verse (as the Hebrew)
 EXO 36:10	EXO 39:3	Renumber verse*
 EXO 36:11	EXO 39:4	Renumber verse*
 EXO 36:12	EXO 39:5	Renumber verse*
@@ -607,31 +616,18 @@ EXO 36:22	EXO 39:15	Renumber verse*
 EXO 36:23	EXO 39:16	Renumber verse*
 EXO 36:24	EXO 39:17	Renumber verse*
 EXO 36:25	EXO 39:18	Renumber verse*
-EXO 36:25	EXO 39:17	Renumber verse*
 EXO 36:26	EXO 39:19	Renumber verse*
-EXO 36:26	EXO 39:18	Renumber verse*
 EXO 36:27	EXO 39:20	Renumber verse*
-EXO 36:27	EXO 39:19	Renumber verse*
 EXO 36:28	EXO 39:21	Renumber verse*
-EXO 36:28	EXO 39:20	Renumber verse*
 EXO 36:29	EXO 39:22	Renumber verse*
-EXO 36:29	EXO 39:21	Renumber verse*
 EXO 36:30	EXO 39:23	Renumber verse*
-EXO 36:30	EXO 39:22	Renumber verse*
 EXO 36:31	EXO 39:24	Renumber verse*
-EXO 36:31	EXO 39:23	Renumber verse*
 EXO 36:32	EXO 39:25	Renumber verse*
-EXO 36:32	EXO 39:24	Renumber verse*
 EXO 36:33	EXO 39:26	Renumber verse*
-EXO 36:33	EXO 39:25	Renumber verse*
 EXO 36:34	EXO 39:27	Renumber verse*
-EXO 36:34	EXO 39:26	Renumber verse*
 EXO 36:35	EXO 39:28	Renumber verse*
-EXO 36:35	EXO 39:27	Renumber verse*
 EXO 36:36	EXO 39:29	Renumber verse*
-EXO 36:36	EXO 39:28	Renumber verse*
 EXO 36:37	EXO 39:30	Renumber verse*
-EXO 36:37	EXO 39:29	Renumber verse*
 EXO 36:38	EXO 39:31	Renumber verse*
 EXO 36:40	EXO 39:31	Renumber verse*
 EXO 36:9	EXO 39:2	Renumber verse*
@@ -669,16 +665,12 @@ EXO 39:1	EXO 38:24	Renumber verse*
 EXO 39:10	EXO 38:2	Renumber verse*
 EXO 39:13	EXO 39:33	Renumber verse*
 EXO 39:14	EXO 39:35	Renumber verse*
-EXO 39:14	EXO 39:33	Renumber verse*
 EXO 39:15	EXO 39:35	Renumber verse*
 EXO 39:17	EXO 39:37	Renumber verse*
 EXO 39:18	EXO 39:41	Renumber verse*
-EXO 39:18	EXO 39:36	Renumber verse*
 EXO 39:19	EXO 39:40	Renumber verse*
-EXO 39:19	EXO 39:41	Renumber verse*
 EXO 39:2	EXO 38:25	Renumber verse*
 EXO 39:20	EXO 39:34	Renumber verse*
-EXO 39:20	EXO 39:40	Renumber verse*
 EXO 39:21	EXO 39:34	Renumber verse*
 EXO 39:22	EXO 39:42	Renumber verse*
 EXO 39:23	EXO 39:43	Renumber verse*
@@ -687,30 +679,38 @@ EXO 39:6	EXO 38:28	Renumber verse*
 EXO 39:7	EXO 38:29	Renumber verse*
 EXO 39:8	EXO 38:30	Renumber verse*
 EXO 39:9	EXO 38:31	Renumber verse*
-EXO 40:10	EXO 40:12	Renumber verse*
-EXO 40:11	EXO 40:13	Renumber verse*
-EXO 40:12	EXO 40:14	Renumber verse*
-EXO 40:13	EXO 40:15	Renumber verse*
-EXO 40:14	EXO 40:16	Renumber verse*
-EXO 40:15	EXO 40:17	Renumber verse*
-EXO 40:16	EXO 40:18	Renumber verse*
-EXO 40:17	EXO 40:19	Renumber verse*
-EXO 40:18	EXO 40:20	Renumber verse*
-EXO 40:19	EXO 40:21	Renumber verse*
-EXO 40:20	EXO 40:22	Renumber verse*
-EXO 40:21	EXO 40:23	Renumber verse*
-EXO 40:22	EXO 40:24	Renumber verse*
-EXO 40:23	EXO 40:25	Renumber verse*
-EXO 40:24	EXO 40:26	Renumber verse*
-EXO 40:25	EXO 40:27	Renumber verse*
-EXO 40:26	EXO 40:29	Renumber verse*
-EXO 40:27	EXO 40:33	Renumber verse*
-EXO 40:28	EXO 40:34	Renumber verse*
-EXO 40:29	EXO 40:35	Renumber verse*
-EXO 40:30	EXO 40:36	Renumber verse*
-EXO 40:31	EXO 40:37	Renumber verse*
-EXO 40:32	EXO 40:38	Renumber verse*
-EXO 40:7	EXO 40:9	Renumber verse
+EXO 7:26	EXO 8:1	Renumber verse (as the Hebrew)
+EXO 7:27	EXO 8:2	Renumber verse (as the Hebrew)
+EXO 7:28	EXO 8:3	Renumber verse (as the Hebrew)
+EXO 7:29	EXO 8:4	Renumber verse (as the Hebrew)
+EXO 8:1	EXO 8:5	Renumber verse (as the Hebrew)
+EXO 8:10	EXO 8:14	Renumber verse (as the Hebrew)
+EXO 8:11	EXO 8:15	Renumber verse (as the Hebrew)
+EXO 8:12	EXO 8:16	Renumber verse (as the Hebrew)
+EXO 8:13	EXO 8:17	Renumber verse (as the Hebrew)
+EXO 8:14	EXO 8:18	Renumber verse (as the Hebrew)
+EXO 8:15	EXO 8:19	Renumber verse (as the Hebrew)
+EXO 8:16	EXO 8:20	Renumber verse (as the Hebrew)
+EXO 8:17	EXO 8:21	Renumber verse (as the Hebrew)
+EXO 8:18	EXO 8:22	Renumber verse (as the Hebrew)
+EXO 8:19	EXO 8:23	Renumber verse (as the Hebrew)
+EXO 8:2	EXO 8:6	Renumber verse (as the Hebrew)
+EXO 8:20	EXO 8:24	Renumber verse (as the Hebrew)
+EXO 8:21	EXO 8:25	Renumber verse (as the Hebrew)
+EXO 8:22	EXO 8:26	Renumber verse (as the Hebrew)
+EXO 8:23	EXO 8:27	Renumber verse (as the Hebrew)
+EXO 8:24	EXO 8:28	Renumber verse (as the Hebrew)
+EXO 8:25	EXO 8:29	Renumber verse (as the Hebrew)
+EXO 8:26	EXO 8:30	Renumber verse (as the Hebrew)
+EXO 8:27	EXO 8:31	Renumber verse (as the Hebrew)
+EXO 8:28	EXO 8:32	Renumber verse (as the Hebrew)
+EXO 8:3	EXO 8:7	Renumber verse (as the Hebrew)
+EXO 8:4	EXO 8:8	Renumber verse (as the Hebrew)
+EXO 8:5	EXO 8:9	Renumber verse (as the Hebrew)
+EXO 8:6	EXO 8:10	Renumber verse (as the Hebrew)
+EXO 8:7	EXO 8:11	Renumber verse (as the Hebrew)
+EXO 8:8	EXO 8:12	Renumber verse (as the Hebrew)
+EXO 8:9	EXO 8:13	Renumber verse (as the Hebrew)
 EZK 21:1	EZK 20:45	Renumber verse
 EZK 21:10	EZK 21:5	Renumber verse
 EZK 21:11	EZK 21:6	Renumber verse
@@ -755,26 +755,41 @@ EZK 7:6	EZK 7:9	Renumber verse*
 EZK 7:7	EZK 7:3	Renumber verse*
 EZK 7:8	EZK 7:4	Renumber verse*
 EZK 7:9	EZK 7:5	Renumber verse*
+GEN 32:1	GEN 31:55	Renumber verse (as the Hebrew)
+GEN 32:10	GEN 32:9	Renumber verse (as the Hebrew)
+GEN 32:11	GEN 32:10	Renumber verse (as the Hebrew)
+GEN 32:12	GEN 32:11	Renumber verse (as the Hebrew)
+GEN 32:13	GEN 32:12	Renumber verse (as the Hebrew)
+GEN 32:14	GEN 32:13	Renumber verse (as the Hebrew)
+GEN 32:15	GEN 32:14	Renumber verse (as the Hebrew)
+GEN 32:16	GEN 32:15	Renumber verse (as the Hebrew)
+GEN 32:17	GEN 32:16	Renumber verse (as the Hebrew)
+GEN 32:18	GEN 32:17	Renumber verse (as the Hebrew)
+GEN 32:19	GEN 32:18	Renumber verse (as the Hebrew)
+GEN 32:2	GEN 32:1	Renumber verse (as the Hebrew)
+GEN 32:20	GEN 32:19	Renumber verse (as the Hebrew)
+GEN 32:21	GEN 32:20	Renumber verse (as the Hebrew)
+GEN 32:22	GEN 32:21	Renumber verse (as the Hebrew)
+GEN 32:23	GEN 32:22	Renumber verse (as the Hebrew)
+GEN 32:24	GEN 32:23	Renumber verse (as the Hebrew)
+GEN 32:25	GEN 32:24	Renumber verse (as the Hebrew)
+GEN 32:26	GEN 32:25	Renumber verse (as the Hebrew)
+GEN 32:27	GEN 32:26	Renumber verse (as the Hebrew)
+GEN 32:28	GEN 32:27	Renumber verse (as the Hebrew)
+GEN 32:29	GEN 32:28	Renumber verse (as the Hebrew)
+GEN 32:3	GEN 32:2	Renumber verse (as the Hebrew)
+GEN 32:30	GEN 32:29	Renumber verse (as the Hebrew)
+GEN 32:31	GEN 32:30	Renumber verse (as the Hebrew)
+GEN 32:32	GEN 32:31	Renumber verse (as the Hebrew)
+GEN 32:33	GEN 32:32	Renumber verse (as the Hebrew)
+GEN 32:4	GEN 32:3	Renumber verse (as the Hebrew)
+GEN 32:5	GEN 32:4	Renumber verse (as the Hebrew)
+GEN 32:6	GEN 32:5	Renumber verse (as the Hebrew)
+GEN 32:7	GEN 32:6	Renumber verse (as the Hebrew)
+GEN 32:8	GEN 32:7	Renumber verse (as the Hebrew)
+GEN 32:9	GEN 32:8	Renumber verse (as the Hebrew)
 GEN 36:44	GEN 37:1	Renumber verse
 GEN 37:1	GEN 37:2	Renumber verse
-HAG 2:1	HAG 1:15	Renumber verse
-HAG 2:10	HAG 2:9	Renumber verse
-HAG 2:11	HAG 2:10	Renumber verse
-HAG 2:12	HAG 2:11	Renumber verse
-HAG 2:13	HAG 2:12	Renumber verse
-HAG 2:14	HAG 2:13	Renumber verse
-HAG 2:15	HAG 2:14	Renumber verse
-HAG 2:16	HAG 2:15	Renumber verse
-HAG 2:17	HAG 2:16	Renumber verse
-HAG 2:18	HAG 2:17	Renumber verse
-HAG 2:19	HAG 2:18	Renumber verse
-HAG 2:20	HAG 2:19	Renumber verse
-HAG 2:21	HAG 2:20	Renumber verse
-HAG 2:22	HAG 2:21	Renumber verse
-HAG 2:23	HAG 2:22	Renumber verse
-HAG 2:24	HAG 2:23	Renumber verse
-HAG 2:8	HAG 2:7	Renumber verse
-HAG 2:9	HAG 2:8	Renumber verse
 HOS 12:1	HOS 11:12	Renumber verse
 HOS 12:10	HOS 12:9	Renumber verse
 HOS 12:11	HOS 12:10	Renumber verse
@@ -825,16 +840,6 @@ HOS 2:6	HOS 2:4	Renumber verse
 HOS 2:7	HOS 2:5	Renumber verse
 HOS 2:8	HOS 2:6	Renumber verse
 HOS 2:9	HOS 2:7	Renumber verse
-HOS 6:10	HOS 6:9	Renumber verse
-HOS 6:11	HOS 6:10	Renumber verse
-HOS 6:12	HOS 6:11	Renumber verse
-HOS 6:3	HOS 6:2	Renumber verse
-HOS 6:4	HOS 6:3	Renumber verse
-HOS 6:5	HOS 6:4	Renumber verse
-HOS 6:6	HOS 6:5	Renumber verse
-HOS 6:7	HOS 6:6	Renumber verse
-HOS 6:8	HOS 6:7	Renumber verse
-HOS 6:9	HOS 6:8	Renumber verse
 ISA 64:1	ISA 64:2	Renumber verse
 ISA 64:10	ISA 64:11	Renumber verse
 ISA 64:11	ISA 64:12	Renumber verse
@@ -867,18 +872,14 @@ ISA 9:6	ISA 9:7	Renumber verse
 ISA 9:7	ISA 9:8	Renumber verse
 ISA 9:8	ISA 9:9	Renumber verse
 ISA 9:9	ISA 9:10	Renumber verse
+JER 25:13	JER 25:13	Renumber verse (manual)
 JER 25:14	JER 49:34	Renumber verse*
 JER 25:15	JER 49:35	Renumber verse*
 JER 25:16	JER 49:36	Renumber verse*
 JER 25:17	JER 49:37	Renumber verse*
 JER 25:18	JER 49:38	Renumber verse*
 JER 25:19	JER 49:39	Renumber verse*
-JER 25:34	JER 49:34	Renumber verse*
-JER 25:35	JER 49:35	Renumber verse*
-JER 25:36	JER 49:36	Renumber verse*
-JER 25:37	JER 49:37	Renumber verse*
-JER 25:38	JER 49:38	Renumber verse*
-JER 25:39	JER 49:39	Renumber verse*
+JER 25:20	JER 49:34	Renumber verse (manual)
 JER 26:1	JER 46:1	Renumber verse*
 JER 26:10	JER 46:10	Renumber verse*
 JER 26:11	JER 46:11	Renumber verse*
@@ -1017,79 +1018,45 @@ JER 28:64	JER 51:64	Renumber verse*
 JER 28:7	JER 51:7	Renumber verse*
 JER 28:8	JER 51:8	Renumber verse*
 JER 28:9	JER 51:9	Renumber verse*
-JER 29:1	JER 47:1	Renumber verse*
-JER 29:10	JER 49:9	Renumber verse*
-JER 29:10	JER 49:10	Renumber verse*
-JER 29:11	JER 49:10	Renumber verse*
-JER 29:11	JER 49:11	Renumber verse*
-JER 29:12	JER 49:11	Renumber verse*
-JER 29:12	JER 49:12	Renumber verse*
-JER 29:13	JER 49:12	Renumber verse*
-JER 29:13	JER 49:13	Renumber verse*
-JER 29:14	JER 49:13	Renumber verse*
-JER 29:14	JER 49:14	Renumber verse*
-JER 29:15	JER 49:14	Renumber verse*
-JER 29:15	JER 49:15	Renumber verse*
-JER 29:16	JER 49:15	Renumber verse*
-JER 29:16	JER 49:16	Renumber verse*
-JER 29:17	JER 49:16	Renumber verse*
-JER 29:17	JER 49:17	Renumber verse*
-JER 29:18	JER 49:17	Renumber verse*
-JER 29:18	JER 49:18	Renumber verse*
-JER 29:19	JER 49:18	Renumber verse*
-JER 29:19	JER 49:19	Renumber verse*
-JER 29:2	JER 47:2	Renumber verse*
-JER 29:20	JER 49:19	Renumber verse*
-JER 29:20	JER 49:20	Renumber verse*
-JER 29:21	JER 49:20	Renumber verse*
-JER 29:21	JER 49:21	Renumber verse*
-JER 29:22	JER 49:21	Renumber verse*
-JER 29:22	JER 49:22	Renumber verse*
-JER 29:23	JER 49:22	Renumber verse*
-JER 29:3	JER 47:3	Renumber verse*
-JER 29:4	JER 47:4	Renumber verse*
-JER 29:5	JER 47:5	Renumber verse*
-JER 29:6	JER 47:6	Renumber verse*
-JER 29:7	JER 47:7	Renumber verse*
-JER 29:7	JER 49:7	Renumber verse*
-JER 29:8	JER 49:7	Renumber verse*
-JER 29:8	JER 49:8	Renumber verse*
-JER 29:9	JER 49:8	Renumber verse*
-JER 29:9	JER 49:9	Renumber verse*
-JER 30:1	JER 49:1	Renumber verse*
-JER 30:10	JER 49:32	Renumber verse*
-JER 30:11	JER 49:33	Renumber verse*
-JER 30:12	JER 49:23	Renumber verse*
-JER 30:13	JER 49:24	Renumber verse*
-JER 30:14	JER 49:25	Renumber verse*
-JER 30:15	JER 49:26	Renumber verse*
-JER 30:16	JER 49:27	Renumber verse*
-JER 30:17	JER 49:1	Renumber verse*
-JER 30:18	JER 49:2	Renumber verse*
-JER 30:19	JER 49:3	Renumber verse*
-JER 30:2	JER 49:2	Renumber verse*
-JER 30:20	JER 49:4	Renumber verse*
-JER 30:21	JER 49:5	Renumber verse*
-JER 30:22	JER 49:6	IfEmpty verse
-JER 30:23	JER 49:23	Renumber verse*
-JER 30:24	JER 49:24	Renumber verse*
-JER 30:25	JER 49:25	Renumber verse*
-JER 30:26	JER 49:26	Renumber verse*
-JER 30:27	JER 49:27	Renumber verse*
-JER 30:28	JER 49:28	Renumber verse*
-JER 30:29	JER 49:29	Renumber verse*
-JER 30:3	JER 49:3	Renumber verse*
-JER 30:30	JER 49:30	Renumber verse*
-JER 30:31	JER 49:31	Renumber verse*
-JER 30:32	JER 49:32	Renumber verse*
-JER 30:33	JER 49:33	Renumber verse*
-JER 30:4	JER 49:4	Renumber verse*
-JER 30:5	JER 49:5	Renumber verse*
-JER 30:6	JER 49:28	Renumber verse*
-JER 30:6	JER 49:6	IfEmpty verse*
-JER 30:7	JER 49:29	Renumber verse*
-JER 30:8	JER 49:30	Renumber verse*
-JER 30:9	JER 49:31	Renumber verse*
+JER 29:1	JER 47:1	Renumber verse (manual)
+JER 29:2	JER 47:2	Renumber verse (manual)
+JER 29:3	JER 47:3	Renumber verse (manual)
+JER 29:4	JER 47:4	Renumber verse (manual)
+JER 29:5	JER 47:5	Renumber verse (manual)
+JER 29:6	JER 47:6	Renumber verse (manual)
+JER 29:7	JER 47:7	Renumber verse (manual)
+JER 30:1	JER 49:7	Renumber verse (manual)
+JER 30:10	JER 49:16	Renumber verse (manual)
+JER 30:11	JER 49:17	Renumber verse (manual)
+JER 30:12	JER 49:18	Renumber verse (manual)
+JER 30:13	JER 49:19	Renumber verse (manual)
+JER 30:14	JER 49:20	Renumber verse (manual)
+JER 30:15	JER 49:21	Renumber verse (manual)
+JER 30:16	JER 49:22	Renumber verse (manual)
+JER 30:17	JER 49:1	Renumber verse (manual)
+JER 30:18	JER 49:2	Renumber verse (manual)
+JER 30:19	JER 49:3	Renumber verse (manual)
+JER 30:2	JER 49:8	Renumber verse (manual)
+JER 30:20	JER 49:4	Renumber verse (manual)
+JER 30:21	JER 49:5	Renumber verse (manual)
+JER 30:23	JER 49:28	Renumber verse (manual)
+JER 30:24	JER 49:29	Renumber verse (manual)
+JER 30:25	JER 49:30	Renumber verse (manual)
+JER 30:26	JER 49:31	Renumber verse (manual)
+JER 30:27	JER 49:32	Renumber verse (manual)
+JER 30:28	JER 49:33	Renumber verse (manual)
+JER 30:29	JER 49:23	Renumber verse (manual)
+JER 30:3	JER 49:9	Renumber verse (manual)
+JER 30:30	JER 49:24	Renumber verse (manual)
+JER 30:31	JER 49:25	Renumber verse (manual)
+JER 30:32	JER 49:26	Renumber verse (manual)
+JER 30:33	JER 49:27	Renumber verse (manual)
+JER 30:4	JER 49:10	Renumber verse (manual)
+JER 30:5	JER 49:11	Renumber verse (manual)
+JER 30:6	JER 49:12	Renumber verse (manual)
+JER 30:7	JER 49:13	Renumber verse (manual)
+JER 30:8	JER 49:14	Renumber verse (manual)
+JER 30:9	JER 49:15	Renumber verse (manual)
 JER 31:1	JER 48:1	Renumber verse*
 JER 31:10	JER 48:10	Renumber verse*
 JER 31:11	JER 48:11	Renumber verse*
@@ -1134,39 +1101,22 @@ JER 31:6	JER 48:6	Renumber verse*
 JER 31:7	JER 48:7	Renumber verse*
 JER 31:8	JER 48:8	Renumber verse*
 JER 31:9	JER 48:9	Renumber verse*
-JER 32:1	JER 25:15	Renumber verse*
-JER 32:10	JER 25:24	Renumber verse*
-JER 32:11	JER 25:25	Renumber verse*
-JER 32:12	JER 25:26	Renumber verse*
-JER 32:13	JER 25:27	Renumber verse*
-JER 32:14	JER 25:28	Renumber verse*
-JER 32:15	JER 25:29	Renumber verse*
+JER 32:13	JER 25:13	Renumber verse (manual)
 JER 32:15	JER 25:15	Renumber verse*
-JER 32:16	JER 25:30	Renumber verse*
 JER 32:16	JER 25:16	Renumber verse*
-JER 32:17	JER 25:31	Renumber verse*
 JER 32:17	JER 25:17	Renumber verse*
-JER 32:18	JER 25:32	Renumber verse*
 JER 32:18	JER 25:18	Renumber verse*
-JER 32:19	JER 25:33	Renumber verse*
 JER 32:19	JER 25:19	Renumber verse*
-JER 32:2	JER 25:16	Renumber verse*
-JER 32:20	JER 25:34	Renumber verse*
 JER 32:20	JER 25:20	Renumber verse*
-JER 32:21	JER 25:35	Renumber verse*
 JER 32:21	JER 25:21	Renumber verse*
-JER 32:22	JER 25:36	Renumber verse*
 JER 32:22	JER 25:22	Renumber verse*
-JER 32:23	JER 25:37	Renumber verse*
 JER 32:23	JER 25:23	Renumber verse*
-JER 32:24	JER 25:38	Renumber verse*
 JER 32:24	JER 25:24	Renumber verse*
 JER 32:25	JER 25:25	Renumber verse*
 JER 32:26	JER 25:26	Renumber verse*
 JER 32:27	JER 25:27	Renumber verse*
 JER 32:28	JER 25:28	Renumber verse*
 JER 32:29	JER 25:29	Renumber verse*
-JER 32:3	JER 25:17	Renumber verse*
 JER 32:30	JER 25:30	Renumber verse*
 JER 32:31	JER 25:31	Renumber verse*
 JER 32:32	JER 25:32	Renumber verse*
@@ -1176,12 +1126,6 @@ JER 32:35	JER 25:35	Renumber verse*
 JER 32:36	JER 25:36	Renumber verse*
 JER 32:37	JER 25:37	Renumber verse*
 JER 32:38	JER 25:38	Renumber verse*
-JER 32:4	JER 25:18	Renumber verse*
-JER 32:5	JER 25:19	Renumber verse*
-JER 32:6	JER 25:20	Renumber verse*
-JER 32:7	JER 25:21	Renumber verse*
-JER 32:8	JER 25:22	Renumber verse*
-JER 32:9	JER 25:23	Renumber verse*
 JER 33:1	JER 26:1	Renumber verse*
 JER 33:10	JER 26:10	Renumber verse*
 JER 33:11	JER 26:11	Renumber verse*
@@ -1206,45 +1150,27 @@ JER 33:6	JER 26:6	Renumber verse*
 JER 33:7	JER 26:7	Renumber verse*
 JER 33:8	JER 26:8	Renumber verse*
 JER 33:9	JER 26:9	Renumber verse*
-JER 34:1	JER 27:2	Renumber verse*
 JER 34:1	JER 27:1	Renumber verse*
-JER 34:10	JER 27:12	Renumber verse*
 JER 34:10	JER 27:10	Renumber verse*
-JER 34:11	JER 27:14	Renumber verse*
 JER 34:11	JER 27:11	Renumber verse*
-JER 34:12	JER 27:15	Renumber verse*
 JER 34:12	JER 27:12	Renumber verse*
-JER 34:13	JER 27:16	Renumber verse*
 JER 34:13	JER 27:13	Renumber verse*
-JER 34:14	JER 27:17	Renumber verse*
 JER 34:14	JER 27:14	Renumber verse*
-JER 34:15	JER 27:18	Renumber verse*
 JER 34:15	JER 27:15	Renumber verse*
-JER 34:16	JER 27:19	Renumber verse*
 JER 34:16	JER 27:16	Renumber verse*
-JER 34:17	JER 27:20	Renumber verse*
 JER 34:17	JER 27:17	Renumber verse*
-JER 34:18	JER 27:22	Renumber verse*
 JER 34:18	JER 27:18	Renumber verse*
 JER 34:19	JER 27:19	Renumber verse*
-JER 34:2	JER 27:3	Renumber verse*
 JER 34:2	JER 27:2	Renumber verse*
 JER 34:20	JER 27:20	Renumber verse*
 JER 34:21	JER 27:21	Renumber verse*
 JER 34:22	JER 27:22	Renumber verse*
-JER 34:3	JER 27:4	Renumber verse*
 JER 34:3	JER 27:3	Renumber verse*
-JER 34:4	JER 27:5	Renumber verse*
 JER 34:4	JER 27:4	Renumber verse*
-JER 34:5	JER 27:6	Renumber verse*
 JER 34:5	JER 27:5	Renumber verse*
-JER 34:6	JER 27:8	Renumber verse*
 JER 34:6	JER 27:6	Renumber verse*
-JER 34:7	JER 27:9	Renumber verse*
 JER 34:7	JER 27:7	Renumber verse*
-JER 34:8	JER 27:10	Renumber verse*
 JER 34:8	JER 27:8	Renumber verse*
-JER 34:9	JER 27:11	Renumber verse*
 JER 34:9	JER 27:9	Renumber verse*
 JER 35:1	JER 28:1	Renumber verse*
 JER 35:10	JER 28:10	Renumber verse*
@@ -1348,11 +1274,8 @@ JER 38:32	JER 31:32	Renumber verse*
 JER 38:33	JER 31:33	Renumber verse*
 JER 38:34	JER 31:34	Renumber verse*
 JER 38:35	JER 31:37	Renumber verse*
-JER 38:35	JER 31:35	Renumber verse*
 JER 38:36	JER 31:35	Renumber verse*
-JER 38:36	JER 31:36	Renumber verse*
 JER 38:37	JER 31:36	Renumber verse*
-JER 38:37	JER 31:37	Renumber verse*
 JER 38:38	JER 31:38	Renumber verse*
 JER 38:39	JER 31:39	Renumber verse*
 JER 38:4	JER 31:4	Renumber verse*
@@ -1694,91 +1617,40 @@ JOB 39:32	JOB 40:2	Renumber verse
 JOB 39:33	JOB 40:3	Renumber verse
 JOB 39:34	JOB 40:4	Renumber verse
 JOB 39:35	JOB 40:5	Renumber verse
-JOB 40:1	JOB 40:6	Renumber verse
-JOB 40:10	JOB 40:15	Renumber verse
-JOB 40:11	JOB 40:16	Renumber verse
-JOB 40:12	JOB 40:17	Renumber verse
-JOB 40:13	JOB 40:18	Renumber verse
-JOB 40:14	JOB 40:19	Renumber verse
-JOB 40:15	JOB 40:20	Renumber verse
-JOB 40:16	JOB 40:21	Renumber verse
-JOB 40:17	JOB 40:22	Renumber verse
-JOB 40:18	JOB 40:23	Renumber verse
-JOB 40:19	JOB 40:24	Renumber verse
-JOB 40:2	JOB 40:7	Renumber verse
-JOB 40:20	JOB 41:1	Renumber verse
-JOB 40:21	JOB 41:2	Renumber verse
-JOB 40:22	JOB 41:3	Renumber verse
-JOB 40:23	JOB 41:4	Renumber verse
-JOB 40:24	JOB 41:5	Renumber verse
-JOB 40:25	JOB 41:1	Renumber verse
-JOB 40:25	JOB 41:6	Renumber verse
-JOB 40:26	JOB 41:2	Renumber verse
-JOB 40:26	JOB 41:7	Renumber verse
-JOB 40:27	JOB 41:3	Renumber verse
-JOB 40:28	JOB 41:4	Renumber verse
-JOB 40:29	JOB 41:5	Renumber verse
-JOB 40:3	JOB 40:8	Renumber verse
-JOB 40:30	JOB 41:6	Renumber verse
-JOB 40:31	JOB 41:7	Renumber verse
-JOB 40:32	JOB 41:8	Renumber verse
-JOB 40:4	JOB 40:9	Renumber verse
-JOB 40:5	JOB 40:10	Renumber verse
-JOB 40:6	JOB 40:11	Renumber verse
-JOB 40:7	JOB 40:12	Renumber verse
-JOB 40:8	JOB 40:13	Renumber verse
-JOB 40:9	JOB 40:14	Renumber verse
-JOB 41:1	JOB 41:9	Renumber verse
-JOB 41:1	JOB 41:10	Renumber verse
-JOB 41:10	JOB 41:18	Renumber verse
-JOB 41:10	JOB 41:19	Renumber verse
-JOB 41:11	JOB 41:19	Renumber verse
-JOB 41:11	JOB 41:20	Renumber verse
-JOB 41:12	JOB 41:20	Renumber verse
-JOB 41:12	JOB 41:21	Renumber verse
-JOB 41:13	JOB 41:21	Renumber verse
-JOB 41:13	JOB 41:22	Renumber verse
-JOB 41:14	JOB 41:22	Renumber verse
-JOB 41:14	JOB 41:23	Renumber verse
-JOB 41:15	JOB 41:23	Renumber verse
-JOB 41:15	JOB 41:24	Renumber verse
-JOB 41:16	JOB 41:24	Renumber verse
-JOB 41:16	JOB 41:25	Renumber verse
-JOB 41:17	JOB 41:25	Renumber verse
-JOB 41:17	JOB 41:26	Renumber verse
-JOB 41:18	JOB 41:26	Renumber verse
-JOB 41:18	JOB 41:27	Renumber verse
-JOB 41:19	JOB 41:27	Renumber verse
-JOB 41:19	JOB 41:28	Renumber verse
-JOB 41:2	JOB 41:10	Renumber verse
-JOB 41:2	JOB 41:11	Renumber verse
-JOB 41:20	JOB 41:28	Renumber verse
-JOB 41:20	JOB 41:29	Renumber verse
-JOB 41:21	JOB 41:29	Renumber verse
-JOB 41:21	JOB 41:30	Renumber verse
-JOB 41:22	JOB 41:30	Renumber verse
-JOB 41:22	JOB 41:31	Renumber verse
-JOB 41:23	JOB 41:31	Renumber verse
-JOB 41:23	JOB 41:32	Renumber verse
-JOB 41:24	JOB 41:32	Renumber verse
-JOB 41:24	JOB 41:33	Renumber verse
-JOB 41:25	JOB 41:33	Renumber verse
-JOB 41:25	JOB 41:34	Renumber verse
-JOB 41:26	JOB 41:34	Renumber verse
-JOB 41:3	JOB 41:11	Renumber verse
-JOB 41:3	JOB 41:12	Renumber verse
-JOB 41:4	JOB 41:12	Renumber verse
-JOB 41:4	JOB 41:13	Renumber verse
-JOB 41:5	JOB 41:13	Renumber verse
-JOB 41:5	JOB 41:14	Renumber verse
-JOB 41:6	JOB 41:14	Renumber verse
-JOB 41:6	JOB 41:15	Renumber verse
-JOB 41:7	JOB 41:15	Renumber verse
-JOB 41:7	JOB 41:16	Renumber verse
-JOB 41:8	JOB 41:16	Renumber verse
-JOB 41:8	JOB 41:17	Renumber verse
-JOB 41:9	JOB 41:17	Renumber verse
-JOB 41:9	JOB 41:18	Renumber verse
+JOB 40:25	JOB 41:1	Renumber verse (as the Hebrew)
+JOB 40:26	JOB 41:2	Renumber verse (as the Hebrew)
+JOB 40:27	JOB 41:3	Renumber verse (as the Hebrew)
+JOB 40:28	JOB 41:4	Renumber verse (as the Hebrew)
+JOB 40:29	JOB 41:5	Renumber verse (as the Hebrew)
+JOB 40:30	JOB 41:6	Renumber verse (as the Hebrew)
+JOB 40:31	JOB 41:7	Renumber verse (as the Hebrew)
+JOB 40:32	JOB 41:8	Renumber verse (as the Hebrew)
+JOB 41:1	JOB 41:9	Renumber verse (as the Hebrew)
+JOB 41:10	JOB 41:18	Renumber verse (as the Hebrew)
+JOB 41:11	JOB 41:19	Renumber verse (as the Hebrew)
+JOB 41:12	JOB 41:20	Renumber verse (as the Hebrew)
+JOB 41:13	JOB 41:21	Renumber verse (as the Hebrew)
+JOB 41:14	JOB 41:22	Renumber verse (as the Hebrew)
+JOB 41:15	JOB 41:23	Renumber verse (as the Hebrew)
+JOB 41:16	JOB 41:24	Renumber verse (as the Hebrew)
+JOB 41:17	JOB 41:25	Renumber verse (as the Hebrew)
+JOB 41:18	JOB 41:26	Renumber verse (as the Hebrew)
+JOB 41:19	JOB 41:27	Renumber verse (as the Hebrew)
+JOB 41:2	JOB 41:10	Renumber verse (as the Hebrew)
+JOB 41:20	JOB 41:28	Renumber verse (as the Hebrew)
+JOB 41:21	JOB 41:29	Renumber verse (as the Hebrew)
+JOB 41:22	JOB 41:30	Renumber verse (as the Hebrew)
+JOB 41:23	JOB 41:31	Renumber verse (as the Hebrew)
+JOB 41:24	JOB 41:32	Renumber verse (as the Hebrew)
+JOB 41:25	JOB 41:33	Renumber verse (as the Hebrew)
+JOB 41:26	JOB 41:34	Renumber verse (as the Hebrew)
+JOB 41:3	JOB 41:11	Renumber verse (as the Hebrew)
+JOB 41:4	JOB 41:12	Renumber verse (as the Hebrew)
+JOB 41:5	JOB 41:13	Renumber verse (as the Hebrew)
+JOB 41:6	JOB 41:14	Renumber verse (as the Hebrew)
+JOB 41:7	JOB 41:15	Renumber verse (as the Hebrew)
+JOB 41:8	JOB 41:16	Renumber verse (as the Hebrew)
+JOB 41:9	JOB 41:17	Renumber verse (as the Hebrew)
 JOL 3:1	JOL 2:28	Renumber verse
 JOL 3:2	JOL 2:29	Renumber verse
 JOL 3:3	JOL 2:30	Renumber verse
@@ -1819,53 +1691,45 @@ JON 2:9	JON 2:8	Renumber verse
 JOS 24:29	JOS 24:31	Renumber verse*
 JOS 24:30	JOS 24:29	Renumber verse*
 JOS 24:31	JOS 24:30	Renumber verse*
-LEV 6:31	LEV 7:1	Renumber verse
-LEV 6:32	LEV 7:2	Renumber verse
-LEV 6:33	LEV 7:3	Renumber verse
-LEV 6:34	LEV 7:4	Renumber verse
-LEV 6:35	LEV 7:5	Renumber verse
-LEV 6:36	LEV 7:6	Renumber verse
-LEV 6:37	LEV 7:7	Renumber verse
-LEV 6:38	LEV 7:8	Renumber verse
-LEV 6:39	LEV 7:9	Renumber verse
-LEV 6:40	LEV 7:10	Renumber verse
-LEV 7:1	LEV 7:11	Renumber verse
-LEV 7:10	LEV 7:20	Renumber verse
-LEV 7:11	LEV 7:21	Renumber verse
-LEV 7:12	LEV 7:22	Renumber verse
-LEV 7:13	LEV 7:23	Renumber verse
-LEV 7:14	LEV 7:24	Renumber verse
-LEV 7:15	LEV 7:25	Renumber verse
-LEV 7:16	LEV 7:26	Renumber verse
-LEV 7:17	LEV 7:27	Renumber verse
-LEV 7:18	LEV 7:28	Renumber verse
-LEV 7:19	LEV 7:29	Renumber verse
-LEV 7:2	LEV 7:12	Renumber verse
-LEV 7:20	LEV 7:30	Renumber verse
-LEV 7:21	LEV 7:31	Renumber verse
-LEV 7:22	LEV 7:32	Renumber verse
-LEV 7:23	LEV 7:33	Renumber verse
-LEV 7:24	LEV 7:34	Renumber verse
-LEV 7:25	LEV 7:35	Renumber verse
-LEV 7:26	LEV 7:36	Renumber verse
-LEV 7:27	LEV 7:37	Renumber verse
-LEV 7:28	LEV 7:38	Renumber verse
-LEV 7:3	LEV 7:13	Renumber verse
-LEV 7:4	LEV 7:14	Renumber verse
-LEV 7:5	LEV 7:15	Renumber verse
-LEV 7:6	LEV 7:16	Renumber verse
-LEV 7:7	LEV 7:17	Renumber verse
-LEV 7:8	LEV 7:18	Renumber verse
-LEV 7:9	LEV 7:19	Renumber verse
+LEV 5:20	LEV 6:1	Renumber verse (as the Hebrew)
+LEV 5:21	LEV 6:2	Renumber verse (as the Hebrew)
+LEV 5:22	LEV 6:3	Renumber verse (as the Hebrew)
+LEV 5:23	LEV 6:4	Renumber verse (as the Hebrew)
+LEV 5:24	LEV 6:5	Renumber verse (as the Hebrew)
+LEV 5:25	LEV 6:6	Renumber verse (as the Hebrew)
+LEV 5:26	LEV 6:7	Renumber verse (as the Hebrew)
+LEV 6:1	LEV 6:8	Renumber verse (as the Hebrew)
+LEV 6:10	LEV 6:17	Renumber verse (as the Hebrew)
+LEV 6:11	LEV 6:18	Renumber verse (as the Hebrew)
+LEV 6:12	LEV 6:19	Renumber verse (as the Hebrew)
+LEV 6:13	LEV 6:20	Renumber verse (as the Hebrew)
+LEV 6:14	LEV 6:21	Renumber verse (as the Hebrew)
+LEV 6:15	LEV 6:22	Renumber verse (as the Hebrew)
+LEV 6:16	LEV 6:23	Renumber verse (as the Hebrew)
+LEV 6:17	LEV 6:24	Renumber verse (as the Hebrew)
+LEV 6:18	LEV 6:25	Renumber verse (as the Hebrew)
+LEV 6:19	LEV 6:26	Renumber verse (as the Hebrew)
+LEV 6:2	LEV 6:9	Renumber verse (as the Hebrew)
+LEV 6:20	LEV 6:27	Renumber verse (as the Hebrew)
+LEV 6:21	LEV 6:28	Renumber verse (as the Hebrew)
+LEV 6:22	LEV 6:29	Renumber verse (as the Hebrew)
+LEV 6:23	LEV 6:30	Renumber verse (as the Hebrew)
+LEV 6:3	LEV 6:10	Renumber verse (as the Hebrew)
+LEV 6:4	LEV 6:11	Renumber verse (as the Hebrew)
+LEV 6:5	LEV 6:12	Renumber verse (as the Hebrew)
+LEV 6:6	LEV 6:13	Renumber verse (as the Hebrew)
+LEV 6:7	LEV 6:14	Renumber verse (as the Hebrew)
+LEV 6:8	LEV 6:15	Renumber verse (as the Hebrew)
+LEV 6:9	LEV 6:16	Renumber verse (as the Hebrew)
 MAL 3:19	MAL 4:1	Renumber verse
 MAL 3:20	MAL 4:2	Renumber verse
 MAL 3:21	MAL 4:3	Renumber verse
-MAL 3:22	MAL 4:6	Renumber verse
-MAL 3:23	MAL 4:4	Renumber verse
-MAL 3:24	MAL 4:5	Renumber verse
-MAL 4:4	MAL 4:6	Renumber verse*
-MAL 4:5	MAL 4:4	Renumber verse*
-MAL 4:6	MAL 4:5	Renumber verse*
+MAL 3:22	MAL 4:5	Renumber verse (manual)
+MAL 3:23	MAL 4:6	Renumber verse (manual)
+MAL 3:24	MAL 4:4	Renumber verse (manual)
+MAL 4:4	MAL 4:5	Renumber verse (manual)
+MAL 4:5	MAL 4:6	Renumber verse (manual)
+MAL 4:6	MAL 4:4	Renumber verse (manual)
 MIC 4:14	MIC 5:1	Renumber verse
 MIC 5:1	MIC 5:2	Renumber verse
 MIC 5:10	MIC 5:11	Renumber verse
@@ -1960,40 +1824,34 @@ NEH 4:9	NEH 4:15	Renumber verse
 NUM 10:34	NUM 10:35	Renumber verse*
 NUM 10:35	NUM 10:36	Renumber verse*
 NUM 10:36	NUM 10:34	Renumber verse*
-NUM 13:1	NUM 12:16	Renumber verse
-NUM 13:10	NUM 13:9	Renumber verse
-NUM 13:11	NUM 13:10	Renumber verse
-NUM 13:12	NUM 13:11	Renumber verse
-NUM 13:13	NUM 13:12	Renumber verse
-NUM 13:14	NUM 13:13	Renumber verse
-NUM 13:15	NUM 13:14	Renumber verse
-NUM 13:16	NUM 13:15	Renumber verse
-NUM 13:17	NUM 13:16	Renumber verse
-NUM 13:18	NUM 13:17	Renumber verse
-NUM 13:19	NUM 13:18	Renumber verse
-NUM 13:2	NUM 13:1	Renumber verse
-NUM 13:20	NUM 13:19	Renumber verse
-NUM 13:21	NUM 13:20	Renumber verse
-NUM 13:22	NUM 13:21	Renumber verse
-NUM 13:23	NUM 13:22	Renumber verse
-NUM 13:24	NUM 13:23	Renumber verse
-NUM 13:25	NUM 13:24	Renumber verse
-NUM 13:26	NUM 13:25	Renumber verse
-NUM 13:27	NUM 13:26	Renumber verse
-NUM 13:28	NUM 13:27	Renumber verse
-NUM 13:29	NUM 13:28	Renumber verse
-NUM 13:3	NUM 13:2	Renumber verse
-NUM 13:30	NUM 13:29	Renumber verse
-NUM 13:31	NUM 13:30	Renumber verse
-NUM 13:32	NUM 13:31	Renumber verse
-NUM 13:33	NUM 13:32	Renumber verse
-NUM 13:34	NUM 13:33	Renumber verse
-NUM 13:4	NUM 13:3	Renumber verse
-NUM 13:5	NUM 13:4	Renumber verse
-NUM 13:6	NUM 13:5	Renumber verse
-NUM 13:7	NUM 13:6	Renumber verse
-NUM 13:8	NUM 13:7	Renumber verse
-NUM 13:9	NUM 13:8	Renumber verse
+NUM 17:1	NUM 16:36	Renumber verse (as the Hebrew)
+NUM 17:10	NUM 16:45	Renumber verse (as the Hebrew)
+NUM 17:11	NUM 16:46	Renumber verse (as the Hebrew)
+NUM 17:12	NUM 16:47	Renumber verse (as the Hebrew)
+NUM 17:13	NUM 16:48	Renumber verse (as the Hebrew)
+NUM 17:14	NUM 16:49	Renumber verse (as the Hebrew)
+NUM 17:15	NUM 16:50	Renumber verse (as the Hebrew)
+NUM 17:16	NUM 17:1	Renumber verse (as the Hebrew)
+NUM 17:17	NUM 17:2	Renumber verse (as the Hebrew)
+NUM 17:18	NUM 17:3	Renumber verse (as the Hebrew)
+NUM 17:19	NUM 17:4	Renumber verse (as the Hebrew)
+NUM 17:2	NUM 16:37	Renumber verse (as the Hebrew)
+NUM 17:20	NUM 17:5	Renumber verse (as the Hebrew)
+NUM 17:21	NUM 17:6	Renumber verse (as the Hebrew)
+NUM 17:22	NUM 17:7	Renumber verse (as the Hebrew)
+NUM 17:23	NUM 17:8	Renumber verse (as the Hebrew)
+NUM 17:24	NUM 17:9	Renumber verse (as the Hebrew)
+NUM 17:25	NUM 17:10	Renumber verse (as the Hebrew)
+NUM 17:26	NUM 17:11	Renumber verse (as the Hebrew)
+NUM 17:27	NUM 17:12	Renumber verse (as the Hebrew)
+NUM 17:28	NUM 17:13	Renumber verse (as the Hebrew)
+NUM 17:3	NUM 16:38	Renumber verse (as the Hebrew)
+NUM 17:4	NUM 16:39	Renumber verse (as the Hebrew)
+NUM 17:5	NUM 16:40	Renumber verse (as the Hebrew)
+NUM 17:6	NUM 16:41	Renumber verse (as the Hebrew)
+NUM 17:7	NUM 16:42	Renumber verse (as the Hebrew)
+NUM 17:8	NUM 16:43	Renumber verse (as the Hebrew)
+NUM 17:9	NUM 16:44	Renumber verse (as the Hebrew)
 NUM 1:24	NUM 1:26	Renumber verse*
 NUM 1:25	NUM 1:27	Renumber verse*
 NUM 1:26	NUM 1:28	Renumber verse*
@@ -2058,10 +1916,6 @@ NUM 30:6	NUM 30:5	Renumber verse
 NUM 30:7	NUM 30:6	Renumber verse
 NUM 30:8	NUM 30:7	Renumber verse
 NUM 30:9	NUM 30:8	Renumber verse
-NUM 6:24	NUM 6:25	Renumber verse*
-NUM 6:25	NUM 6:26	Renumber verse*
-NUM 6:26	NUM 6:27	Renumber verse*
-NUM 6:27	NUM 6:24	Renumber verse*
 PSA 100:1	PSA 101:1	Renumber verse
 PSA 100:2	PSA 101:2	Renumber verse
 PSA 100:3	PSA 101:3	Renumber verse
@@ -2721,6 +2575,7 @@ PSA 12:2	PSA 13:1	Renumber verse
 PSA 12:3	PSA 13:2	Renumber verse
 PSA 12:4	PSA 13:3	Renumber verse
 PSA 12:5	PSA 13:4	Renumber verse
+PSA 12:6	PSA 13:6	Renumber verse (manual)
 PSA 130:1	PSA 131:1	Renumber verse
 PSA 130:2	PSA 131:2	Renumber verse
 PSA 130:3	PSA 131:3	Renumber verse
@@ -4524,42 +4379,24 @@ PSA 9:19	PSA 9:18	Renumber verse
 PSA 9:2	PSA 9:1	Renumber verse
 PSA 9:20	PSA 9:19	Renumber verse
 PSA 9:21	PSA 9:20	Renumber verse
-PSA 9:21	PSA 10:1	Renumber verse
 PSA 9:22	PSA 10:1	Renumber verse
-PSA 9:22	PSA 10:2	Renumber verse
 PSA 9:23	PSA 10:2	Renumber verse
-PSA 9:23	PSA 10:3	Renumber verse
 PSA 9:24	PSA 10:3	Renumber verse
-PSA 9:24	PSA 10:4	Renumber verse
 PSA 9:25	PSA 10:4	Renumber verse
-PSA 9:25	PSA 10:5	Renumber verse
 PSA 9:26	PSA 10:5	Renumber verse
-PSA 9:26	PSA 10:6	Renumber verse
 PSA 9:27	PSA 10:6	Renumber verse
-PSA 9:27	PSA 10:7	Renumber verse
 PSA 9:28	PSA 10:7	Renumber verse
-PSA 9:28	PSA 10:8	Renumber verse
 PSA 9:29	PSA 10:8	Renumber verse
-PSA 9:29	PSA 10:9	Renumber verse
 PSA 9:3	PSA 9:2	Renumber verse
 PSA 9:30	PSA 10:9	Renumber verse
-PSA 9:30	PSA 10:10	Renumber verse
 PSA 9:31	PSA 10:10	Renumber verse
-PSA 9:31	PSA 10:11	Renumber verse
 PSA 9:32	PSA 10:11	Renumber verse
-PSA 9:32	PSA 10:12	Renumber verse
 PSA 9:33	PSA 10:12	Renumber verse
-PSA 9:33	PSA 10:13	Renumber verse
 PSA 9:34	PSA 10:13	Renumber verse
-PSA 9:34	PSA 10:14	Renumber verse
 PSA 9:35	PSA 10:14	Renumber verse
-PSA 9:35	PSA 10:15	Renumber verse
 PSA 9:36	PSA 10:15	Renumber verse
-PSA 9:36	PSA 10:16	Renumber verse
 PSA 9:37	PSA 10:16	Renumber verse
-PSA 9:37	PSA 10:17	Renumber verse
 PSA 9:38	PSA 10:17	Renumber verse
-PSA 9:38	PSA 10:18	Renumber verse
 PSA 9:39	PSA 10:18	Renumber verse
 PSA 9:4	PSA 9:3	Renumber verse
 PSA 9:5	PSA 9:4	Renumber verse
@@ -4598,12 +4435,4 @@ ZEC 2:6	ZEC 2:2	Renumber verse
 ZEC 2:7	ZEC 2:3	Renumber verse
 ZEC 2:8	ZEC 2:4	Renumber verse
 ZEC 2:9	ZEC 2:5	Renumber verse
-ZEC 3:10	ZEC 3:9	Renumber verse
-ZEC 3:11	ZEC 3:10	Renumber verse
-ZEC 3:4	ZEC 3:3	Renumber verse
-ZEC 3:5	ZEC 3:4	Renumber verse
-ZEC 3:6	ZEC 3:5	Renumber verse
-ZEC 3:7	ZEC 3:6	Renumber verse
-ZEC 3:8	ZEC 3:7	Renumber verse
-ZEC 3:9	ZEC 3:8	Renumber verse
 ZEP 3:1	ZEP 2:15	Renumber verse

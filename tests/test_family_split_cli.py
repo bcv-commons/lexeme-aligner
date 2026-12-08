@@ -142,3 +142,19 @@ def test_one_edition_through_the_steps(tmp_path, capsys):
         assert family_data.path() == fam
     finally:
         family_data.use(None)
+
+
+def test_dump_of_some_books_keeps_only_those_and_needs_its_own_work_folder(tmp_path, monkeypatch):
+    def whole(ed, out=None, log=None):
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(out, "wb") as f:
+            pickle.dump([{"ref": (b, 1, 1)} for b in ("GEN", "MAT", "MRK", "REV")], f)
+    monkeypatch.setattr(words, "dump", whole)
+    run = lambda *x: cli.run_step(cli.parser().parse_args(["dump", "--tag", "abc_x", *x]))
+    r = run("--work", str(tmp_path), "--books", "NT")
+    assert (r["verses"], r["books"]) == (3, ["MAT", "MRK", "REV"])
+    assert run("--work", str(tmp_path), "--books", "gen, MRK")["books"] == ["GEN", "MRK"]
+    assert [p.name for p in (tmp_path / "data").iterdir()] == ["abc_x.raw.pkl.gz"]          # the whole dump does not stay
+    for bad in (["--books", "NT"], ["--work", str(tmp_path), "--books", "MAT,XYZ"], ["--work", str(tmp_path), "--books", "EXO"]):
+        with pytest.raises(SystemExit):
+            run(*bad)

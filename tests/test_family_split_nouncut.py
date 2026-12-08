@@ -1,5 +1,6 @@
 """family_split.nouncut on a toy corpus (invented words) with a toy family table: the stages end to end, the pattern key choice
 with a sticky key, the family data file, and the small pure rules."""
+import collections
 import csv
 import gzip
 import io
@@ -176,3 +177,23 @@ def test_the_vowel_after_a_prefix_cut_before_it_tells_the_class(monkeypatch):
 def test_fill_is_not_part_of_1(monkeypatch):
     monkeypatch.setenv("FAMILY_SPLIT_CLASS_FIX", "1")
     assert pairs.class_fix("vowel") and not pairs.class_fix("fill")
+
+
+def test_weak_pair_drops_words_that_only_end_alike():
+    C = collections.Counter
+    row = lambda sg, pl, score: {"sg": sg, "pl": pl, "score": score}
+    # 'heaven' stands for the singular far more often than the word taken for its singular
+    assert pairs.weak_pair(row("olugulu", "igulu", 0.02), {"sg": C(olugulu=4, igulu=143), "pl": C(igulu=82)})
+    # 'face' and 'eyes' share two letters
+    assert pairs.weak_pair(row("obuso", "méeso", 0.18), {"sg": C(obuso=16, méeso=15), "pl": C(méeso=4)})
+    # a true pair: the tone mark does not shorten the shared ending
+    assert not pairs.weak_pair(row("omukóno", "emikono", 0.13), {"sg": C(omukóno=20, emikono=3), "pl": C(emikono=9)})
+    # two letters, but the usual forms of the word
+    assert not pairs.weak_pair(row("elíiso", "améeso", 0.39), {"sg": C(elíiso=22), "pl": C(améeso=37)})
+
+
+def test_weak_is_not_part_of_the_general_switch(monkeypatch):
+    monkeypatch.setenv("FAMILY_SPLIT_CLASS_FIX", "1")
+    assert not pairs.class_fix("weak")
+    monkeypatch.setenv("FAMILY_SPLIT_CLASS_FIX", "weak")
+    assert pairs.class_fix("weak")

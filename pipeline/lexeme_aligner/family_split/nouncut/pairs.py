@@ -25,15 +25,16 @@ NULL = _Null()
 
 
 def class_fix(which):
-    """FAMILY_SPLIT_CLASS_FIX=1, or some of glide,pair,lone,cap,vowel,fill (off unless asked for; 2026-12-07): six faults in how a noun gets its class.
+    """FAMILY_SPLIT_CLASS_FIX=1, or some of glide,pair,lone,cap,vowel,fill,weak (off unless asked for; 2026-12-07): seven faults in how a noun gets its class.
       glide   -y before a vowel comes from a class vowel i only, -w from u only (number.fit: vy- is 8, not 2)
       pair    m|wanafunzi ~ |wanafunzi -> mw|anafunzi ~ w|anafunzi (own_glide)
       lone    a prefix pair under 3 nouns show whose 'plural' is mostly singular in the source is no pair (mchafu ~ uchafu)
       cap     12 observations per noun and role, shared out in proportion, not 12 per form (patterns.cluster: kabila la 110, ya 26)
       vowel   the vowel after a prefix that a pair left without it (number.fit_next: eb|igambo is 8, not 14)
-      fill    a guessed prefix gives a class where initial vowel, consonant and vowel all fit one class only (not part of `1`)"""
+      fill    a guessed prefix gives a class where initial vowel, consonant and vowel all fit one class only (not part of `1`)
+      weak    a rare prefix pair on thin ground is no pair (weak_pair: obuso 'face' ~ méeso 'eyes'; not part of `1`)"""
     on = os.environ.get("FAMILY_SPLIT_CLASS_FIX", "")
-    return (on == "1" and which != "fill") or which in on.split(",")
+    return (on == "1" and which not in ("fill", "weak")) or which in on.split(",")
 
 
 def load(path):
@@ -142,6 +143,16 @@ def regularise(pairs, share=0.85, min_members=4):
     return pairs
 
 
+def weak_pair(p, forms):
+    """For a prefix pair under 3 nouns show: two words of one source word that only end alike. Either the 'plural' stands for the singular
+    ten times as often as the 'singular' does (olugulu 4, igulu 143), or they share two letters or fewer (tone marks aside) and the pair is rare among the word's forms."""
+    if forms["sg"][p["pl"]] >= 10 * forms["sg"][p["sg"]]:
+        return True
+    a, b = ("".join(c for c in unicodedata.normalize("NFD", x) if not unicodedata.combining(c)) for x in (p["sg"], p["pl"]))
+    k = common_suffix(a, b)
+    return k <= 2 and k < min(len(a), len(b)) and p["score"] < 0.2
+
+
 def own_glide(p):
     """a consonant prefix on one side, none on the other, and the shared part begins with a glide + vowel: the glide is the prefix's"""
     one = p["a"] or p["b"]
@@ -182,6 +193,8 @@ def find_pairs(V, toks, vowel_first=None):
             if class_fix("lone"):
                 bad |= {(p["sg"], p["pl"]) for p in pairs if types[p["a"], p["b"]] < 3
                         and number[p["pl"]]["sg"] >= 0.7 * sum(number[p["pl"]].values())}
+            if class_fix("weak"):
+                bad |= {(p["sg"], p["pl"]) for p in pairs if types[p["a"], p["b"]] < 3 and weak_pair(p, by[p["lex"]])}
             if not bad:
                 break
             banned |= bad

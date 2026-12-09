@@ -186,6 +186,14 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   the content tokens), 0 = a function word (compact's `_fn` index). `carrier` = the unit that carries the word's lexeme; the written
   word is the units with that `token` together.
 - **Span grammar** (compact's): `3` one word, `3-5` a run, `3,7` scattered; positions in the edition's own verse text.
+- **Repeated words in one verse** (editions whose manifest entry has `repeat_repair`; "where you go I will go", "your people
+  my people"): two source words of one lexeme that were linked to the same target word are attached in order to that word's
+  occurrences, when the verse has exactly as many free occurrences (no other link points to them) as such source words. A
+  token that holds two source words (`key` with `+`) takes a second target word (`19,22`) when the same form stands free
+  within three words. Only identical forms are moved (not `goest` / `go`); the meta channels describe the link as it was
+  built. Judged against alignments made by people (Hebrew Bible; English, Arabic, Spanish): of the moved links 50 / 17 / 20
+  became right and 3 / 1 / 6 became wrong; of the tokens given a second word 35 of 38, 9 of 10, 28 of 33 are right. It
+  changes about 160 verses of a Bible.
 - **`<fp8>`** = the text fingerprint of the edition's book (as compact): fingerprint YOUR copy of the text (`text_fingerprint.mjs` in
   compact-alignments) and take the file with that name; a revised text finds no file rather than a wrong one.
 - Units with no link are left out. In an LLM layer `srcOrd:_` means: checked, the unit renders nothing in this translation.

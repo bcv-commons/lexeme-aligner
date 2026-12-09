@@ -157,7 +157,10 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
     from lexeme_aligner.versification import remapper
     heb = heb or HebrewSource(spine_db=spine_db)
     remap = remapper(tag, str(usj_dir))
-    by_ref, side = build_compact(tag, usj_dir, heb, out_dir, books, methods, contest, cross_edition_iso=iso, all_units=True)
+    from lexeme_aligner import repeat_repair
+    words = {} if repeat_repair.enabled() and not llm_cell else None      # a layer made by a model or by people is left as it is
+    by_ref, side = build_compact(tag, usj_dir, heb, out_dir, books, methods, contest, cross_edition_iso=iso, all_units=True,
+                                 raw_tokens=words)
     from lexeme_aligner import takedown
     from lexeme_aligner.compact_align import LAYER_METHODS, build_layer
     layer = {} if llm_cell else build_layer(tag, usj_dir, heb, out_dir, books, base=by_ref, layer_methods=LAYER_METHODS, all_units=True)
@@ -183,6 +186,11 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
         refs = list(index)
         marks = none_marks(llm_cell.format(BOOK=book), book, out_dir, heb, usj_dir, remap) if llm_cell else {}
         array = [_with_none(by_ref.get(r, ""), marks.get(r, [])) if marks.get(r) else by_ref.get(r, "") for r in refs]
+        if words is not None:                            # repeated words of one verse (repeat_repair): twins in order, joined tokens
+            for n, r in enumerate(refs):
+                if array[n] and words.get(r):
+                    through_parts = {int(z.partition(":")[0]) for z in side["parts"].get(r, "").split()}
+                    array[n], _ = repeat_repair.repair_entry(array[n], index[r]["tokens"], words[r], skip=through_parts)
         if not any(array):
             continue
         book_fp, chapter_fps = tf.usj_fingerprints(usj_path)
@@ -382,7 +390,9 @@ def main(argv=None) -> int:
         edir = a.dest / a.publish_iso[0] / a.publish_iso / edition
         used = _has_parts_channel({b: edir / f for b, f in files.items()})     # a config entry alone is not a parts run (align-text, words)
         nts = spine_nt_source(SPINE_DB)
+        from lexeme_aligner import repeat_repair
         entry = {"tag": a.iso, "methods": methods, "books": files, "source": sources.get(a.iso, {}),   # the text's licence pointer
+                 **({"repeat_repair": repeat_repair.RULE} if repeat_repair.enabled() else {}),
                  **({"parts": pin} if pin and used else {}), **({"nt_source": nts} if nts else {}),
                  **verse_numbering(a.iso, a.usj_dir, a.dest, SPINE_DB)}
         if a.not_in_statistics_pool:

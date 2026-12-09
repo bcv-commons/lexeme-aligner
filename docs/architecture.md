@@ -164,6 +164,10 @@ over our own alignments of the language; each fact names its origin. The record 
   settings over several runs each.
 - For languages without such gold, the published trust signals do the work: `runs`, `pairs`, `lexn`, `dom` in the
   part-alignments meta files say how often a link recurs.
+- Repeated words in one verse are repaired when part-alignments is written (`repeat_repair.py`: same-lexeme source words on
+  one target word are attached in order to the word's free occurrences; a joined source token takes a second occurrence
+  within three words; `ALIGNER_REPEAT_REPAIR=0` turns it off; the manifest entry says `repeat_repair`). It is measured on the
+  same human-made alignments. An edition gets it at its next build.
 
 ## 7. Language models
 

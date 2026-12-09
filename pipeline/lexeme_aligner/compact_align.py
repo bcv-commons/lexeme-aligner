@@ -680,8 +680,12 @@ def _resolve(mp: dict, methods, contest: dict | None):
 
 def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OUT,
                   books: list[str] = ALL_BOOKS, methods=METHODS,
-                  contest: dict | None = None, cross_edition_iso: str | None = None, all_units: bool = False) -> tuple[dict, dict]:
+                  contest: dict | None = None, cross_edition_iso: str | None = None, all_units: bool = False,
+                  raw_tokens: dict | None = None) -> tuple[dict, dict]:
     """Per-language compact array, position-parallel to build_index()'s canonical ordinal index.
+
+    `raw_tokens` (a dict, filled when given): ref -> the target block's raw tokens, the words the published positions count
+    (part_alignments' repair of repeated words reads them).
 
     Target-token positions (`span` in "srcOrd:span") are published in RAW-TEXT coordinates — indices
     into `tokenize()` of the edition's UNMODIFIED verse text — even though the alignment itself ran
@@ -821,6 +825,8 @@ def build_compact(iso: str, usj_dir: Path, heb: HebrewSource, out_dir: Path = OU
                                 bonus.append(f"{ordinal}:{ti}:{count}:{round(pct * 100)}")
                 ref = f"{book} {ch}:{anchor_v}"
                 by_ref[ref] = " ".join(parts)
+                if raw_tokens is not None:
+                    raw_tokens[ref] = raw_toks
                 side["method"][ref] = "".join(meth)
                 side["conf"][ref] = "".join(conf)
                 side["contested"][ref] = " ".join(contested)

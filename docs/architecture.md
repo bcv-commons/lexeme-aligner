@@ -229,7 +229,10 @@ there. `ALIGNER_GEZA_ROOT`, `ALIGNER_LANGUAGES_DB`, `ALIGNER_GEZA_MACULA_DIR` an
 The inputs are pinned: the spine by content checksum, each text by the sha256 of what was fetched. The statistical
 aligner has no seed, so a rebuild gives slightly different links. A published file is therefore identified by what is
 in it: `content_sha256` in the lexeme-alignments manifest, and in part-alignments a file name that carries the
-fingerprint of the text it was made on, so that a reader with a revised text finds no file instead of a wrong one.
+fingerprint of the text it was made on, so that a reader with a revised text finds no file instead of a wrong one. Each
+language folder of part-alignments has a language map `_fingerprints.txt` (all its editions' book and chapter fingerprints, plus,
+prefixed `<dataset>/<layer id>`, those of editions that have only a full alignment) and `_editions.json` (verse map, tokenizer
+version and index folder per edition); `publish_safe.py` rewrites both at every publish of the language.
 
 ## 11. Where things are in the code
 

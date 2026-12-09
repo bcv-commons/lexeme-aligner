@@ -11778,24 +11778,31 @@
     },
     "fin": {
       "base_texts": [
+        "FIN38CB",
         "FINELC",
         "fin_bib"
       ],
-      "books": 342,
+      "books": 598,
       "by_base_text": {
+        "FIN38CB": 9386,
         "FINELC": 13650,
         "fin_bib": 2963
       },
-      "content_sha256": "826f3f3a0a61c48e187c32ca4285e360df99d0858ae8f4f6433fd41814efb66e",
+      "content_sha256": "9f7562845d9ed31774eddea7b003d2b99b9be3484e8255d881ed2307eee502ab",
       "file": "iso=fin/data.parquet",
       "language": "Finnish",
-      "lexemes": 5068,
+      "lexemes": 6360,
       "method": "spanext+eflomal+gloss+gapfill",
       "min_count": 1,
-      "phrases": 15874,
-      "rows": 16613,
+      "phrases": 24060,
+      "rows": 25999,
       "scattered_dropped": 0,
       "sources": {
+        "FIN38CB": {
+          "edition": "FIN38CB",
+          "license_url": "https://evl.fi/frontpage",
+          "provider": "4.dbt.io (Digital Bible Platform / Bible Brain)"
+        },
         "FINELC": {
           "edition": "FINELC",
           "license_url": null,
@@ -36308,6 +36315,7 @@
     },
     "spa": {
       "base_texts": [
+        "SPABDA",
         "SPAERV",
         "SPANTV",
         "spa_bes",
@@ -36317,8 +36325,9 @@
         "spa_r09",
         "spa_vbl"
       ],
-      "books": 2088,
+      "books": 2350,
       "by_base_text": {
+        "SPABDA": 17922,
         "SPAERV": 21718,
         "SPANTV": 18618,
         "spa_bes": 20781,
@@ -36328,16 +36337,21 @@
         "spa_r09": 14921,
         "spa_vbl": 22417
       },
-      "content_sha256": "2d632a89317e2cccfaff4cbf998417a62498751c4ef6316e87c90d13f268d67f",
+      "content_sha256": "ca4ac116be6d1746fbc0aefa87ee57d84ed55d1546c8a3e321e14c160cb25927",
       "file": "iso=spa/data.parquet",
       "language": "Spanish",
-      "lexemes": 10679,
+      "lexemes": 10883,
       "method": "spanext+eflomal+gloss+gapfill",
       "min_count": 1,
-      "phrases": 71767,
-      "rows": 153048,
+      "phrases": 78310,
+      "rows": 170970,
       "scattered_dropped": 0,
       "sources": {
+        "SPABDA": {
+          "edition": "SPABDA",
+          "license_url": "http://www.lacasadelabiblia.es/",
+          "provider": "4.dbt.io (Digital Bible Platform / Bible Brain)"
+        },
         "SPAERV": {
           "edition": "SPAERV",
           "license_url": null,

@@ -3577,19 +3577,25 @@
     },
     "fin": {
       "base_texts": [
+        "FIN38CB",
         "FINELC"
       ],
-      "books": 342,
-      "content_sha256": "5b1bf47f1c4c4cfc14232197ea8720ba01849fa7a7565525020a4be6d7f3b0c3",
+      "books": 598,
+      "content_sha256": "c23d7aa1fd57d8c1ee9d00236de5dfbdda7ffdbf5484138f119811663da6e6ff",
       "file": "iso=fin/data.parquet",
       "language": "Finnish",
-      "lexeme_stem_senses": 16853,
-      "lexemes": 8430,
+      "lexeme_stem_senses": 17544,
+      "lexemes": 8688,
       "method": "eflomal+gapfill+gloss+spanext",
       "min_count": 1,
-      "rows": 121685,
+      "rows": 234738,
       "source_corpus": "WLC",
       "sources": {
+        "FIN38CB": {
+          "edition": "FIN38CB",
+          "license_url": "https://evl.fi/frontpage",
+          "provider": "4.dbt.io (Digital Bible Platform / Bible Brain)"
+        },
         "FINELC": {
           "edition": "FINELC",
           "license_url": null,
@@ -3601,7 +3607,7 @@
           "provider": "bible.helloao.org"
         }
       },
-      "surfaces": 45185,
+      "surfaces": 68983,
       "testament": "OT"
     },
     "fra": {
@@ -10525,6 +10531,7 @@
     },
     "spa": {
       "base_texts": [
+        "SPABDA",
         "SPAERV",
         "SPANTV",
         "spa_bes",
@@ -10534,17 +10541,22 @@
         "spa_r09",
         "spa_vbl"
       ],
-      "books": 2088,
-      "content_sha256": "d71fa1822bd4323923b2c600c964dba21137e1ab2b0c44af57e195bc6dd38783",
+      "books": 2350,
+      "content_sha256": "b087bfe8372ef7de8833fd88d17288a6a7e3c42337bedd813ff8323d3ef7509c",
       "file": "iso=spa/data.parquet",
       "language": "Spanish",
-      "lexeme_stem_senses": 17706,
-      "lexemes": 8748,
+      "lexeme_stem_senses": 17719,
+      "lexemes": 8754,
       "method": "eflomal+gapfill+gloss+spanext",
       "min_count": 1,
-      "rows": 775706,
+      "rows": 872363,
       "source_corpus": "WLC",
       "sources": {
+        "SPABDA": {
+          "edition": "SPABDA",
+          "license_url": "http://www.lacasadelabiblia.es/",
+          "provider": "4.dbt.io (Digital Bible Platform / Bible Brain)"
+        },
         "SPAERV": {
           "edition": "SPAERV",
           "license_url": null,
@@ -10586,7 +10598,7 @@
           "provider": "bible.helloao.org"
         }
       },
-      "surfaces": 107955,
+      "surfaces": 116681,
       "testament": "OT"
     },
     "spp": {

@@ -57,7 +57,10 @@ _layer.json              version, flags (`lists`, `keyed`), the `spine_index_sha
 ```
 
 `<hash>` = the first 8 hex characters of the book's text fingerprint (compact-alignments README, "The text fingerprint"), the same
-name the compact file of that text has, so a file only matches the exact text it was built on.
+name the compact file of that text has, so a file only matches the exact text it was built on. Each layer folder holds a
+`_fingerprints.txt` (one line per book: book, the 8-hex book fingerprint, build date, the 5-hex fingerprint of each chapter). The
+same lines, prefixed by `<dataset>/<layer id>`, are in the language map of bcv-commons/part-alignments (`<iso[0]>/<iso>/_fingerprints.txt`)
+for editions that have only a full alignment (since 2026-12-09; before that in compact-alignments).
 
 **Channels** (in `.meta.json`):
 

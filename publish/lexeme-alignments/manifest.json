@@ -16982,25 +16982,27 @@
     },
     "fin": {
       "base_texts": [
+        "FIN38CB",
         "FINELC",
         "fin_bib"
       ],
       "books": 66,
       "by_base_text": {
+        "FIN38CB": 139060,
         "FINELC": 152101,
         "fin_bib": 43355
       },
       "by_method": {
-        "eflomal": 123042,
-        "gapfill": 1994,
-        "gloss": 67082,
-        "spanext": 3338
+        "eflomal": 208275,
+        "gapfill": 3032,
+        "gloss": 117973,
+        "spanext": 5236
       },
-      "content_sha256": "d6340efb2263c24a3e7a198285b072f565c483cba4c732910407a80c319488dc",
+      "content_sha256": "a2445925db9b452f11d210c6d98cdb4f61c5423c012a3e253af000eb91ce49d6",
       "file": "iso=fin/data.parquet",
-      "hi_conf_ge_0.9": 85380,
+      "hi_conf_ge_0.9": 148092,
       "language": "Finnish",
-      "lexemes": 13673,
+      "lexemes": 13968,
       "methods": [
         "spanext",
         "eflomal",
@@ -17008,8 +17010,13 @@
         "gapfill"
       ],
       "min_count": 1,
-      "rows": 195456,
+      "rows": 334516,
       "sources": {
+        "FIN38CB": {
+          "edition": "FIN38CB",
+          "license_url": "https://evl.fi/frontpage",
+          "provider": "4.dbt.io (Digital Bible Platform / Bible Brain)"
+        },
         "FINELC": {
           "edition": "FINELC",
           "license_url": null,
@@ -17021,8 +17028,8 @@
           "provider": "bible.helloao.org"
         }
       },
-      "strongs": 12821,
-      "surfaces": 66674,
+      "strongs": 13087,
+      "surfaces": 95352,
       "testament": "NT+OT"
     },
     "flh": {
@@ -52349,6 +52356,7 @@
     },
     "spa": {
       "base_texts": [
+        "SPABDA",
         "SPAERV",
         "SPANTV",
         "spa_bes",
@@ -52360,6 +52368,7 @@
       ],
       "books": 66,
       "by_base_text": {
+        "SPABDA": 115733,
         "SPAERV": 119702,
         "SPANTV": 119049,
         "spa_bes": 107709,
@@ -52370,14 +52379,14 @@
         "spa_vbl": 122483
       },
       "by_method": {
-        "eflomal": 538222,
-        "gapfill": 20796,
-        "gloss": 252849,
-        "spanext": 98132
+        "eflomal": 609423,
+        "gapfill": 23830,
+        "gloss": 283327,
+        "spanext": 109152
       },
-      "content_sha256": "101fbad48d5538008e9d2deed5a3b94a3fbbcafa786cc0d70970ca731772f972",
+      "content_sha256": "dc8bf424d9bacea767bf3d88babf57b5d11ed5c74765d0ed1b4fee4a841b1f16",
       "file": "iso=spa/data.parquet",
-      "hi_conf_ge_0.9": 274884,
+      "hi_conf_ge_0.9": 309711,
       "language": "Spanish",
       "lexemes": 14041,
       "methods": [
@@ -52387,8 +52396,13 @@
         "gapfill"
       ],
       "min_count": 1,
-      "rows": 909999,
+      "rows": 1025732,
       "sources": {
+        "SPABDA": {
+          "edition": "SPABDA",
+          "license_url": "http://www.lacasadelabiblia.es/",
+          "provider": "4.dbt.io (Digital Bible Platform / Bible Brain)"
+        },
         "SPAERV": {
           "edition": "SPAERV",
           "license_url": null,
@@ -52431,7 +52445,7 @@
         }
       },
       "strongs": 13159,
-      "surfaces": 129327,
+      "surfaces": 139549,
       "testament": "NT+OT"
     },
     "spl": {

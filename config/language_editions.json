@@ -7,6 +7,12 @@
     ]
   },
   "editions": {
+    "fin": [
+      {"source": "dbt", "param": "FINELC", "edition_code": "FINELC", "note": "the pooled default before 2026-12-09 (its first fetchable edition)"},
+      {"source": "helloao", "param": "fin_bib", "edition_code": "fin_bib", "note": "the pooled default before 2026-12-09"},
+      {"source": "dbt", "param": "FIN38CB", "edition_code": "FIN38CB",
+       "note": "Vuoden 1938 kirkkoraamattu (Bible Brain FIN38CB, text FIN38VN_ET / FIN38VO_ET; bibel.wiki calls it FIN38); added 2026-12-09 on bibel.wiki's request (owner's go). The catalog's FIN38C id is unknown to Bible Brain (404): the pool never ingested it"}
+    ],
     "spa": [
       {"source": "helloao", "param": "spa_r09", "edition_code": "spa_r09",
        "note": "canonical anchor — grouped with dbt:SPNR02 as the same text; our currently-published edition"},
@@ -23,7 +29,9 @@
       {"source": "dbt", "param": "SPANTV", "edition_code": "SPANTV",
        "note": "distinct_translation (NT-classified; OT classification still pending)"},
       {"source": "dbt", "param": "SPAERV", "edition_code": "SPAERV",
-       "note": "unclassified (no likely verdict yet either way — grouped with dbt:SPAWTC as the same text; kept pending the producer's next fingerprinting pass rather than assumed redundant"}
+       "note": "unclassified (no likely verdict yet either way — grouped with dbt:SPAWTC as the same text; kept pending the producer's next fingerprinting pass rather than assumed redundant"},
+      {"source": "dbt", "param": "SPABDA", "edition_code": "SPABDA",
+       "note": "Biblia de América (Bible Brain SPABDA, text SPNBDAN_ET / SPNBDAO_ET; bibel.wiki calls it SPNBDA); added 2026-12-09 on bibel.wiki's request (owner's go)"}
     ],
     "por": [
       {"source": "dbt", "param": "PORJFA", "edition_code": "PORJFA",

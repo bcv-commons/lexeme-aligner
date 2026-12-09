@@ -4418,7 +4418,8 @@
   "case_marking": {
    "gated_source": "no direction known for this language, so nothing is extended",
    "pos": [
-    "name"
+    "name",
+    "noun"
    ],
    "source": "grambank:GB070,GB072,GB074,GB075",
    "value": false
@@ -4427,8 +4428,32 @@
    "source": "measured vs gold — see config/fertility_flags.json",
    "value": false
   },
+  "possession_affix": {
+   "direction": "before",
+   "pos": [
+    "noun"
+   ],
+   "source": "grambank:GB432,GB433",
+   "value": true
+  },
+  "subject_indexing": {
+   "gated_source": "audit finding only: no alignment mechanism implements this risk",
+   "pos": [
+    "verb"
+   ],
+   "source": "grambank:GB090",
+   "value": false
+  },
+  "tam_auxiliary": {
+   "gated_source": "audit finding only: no alignment mechanism implements this risk",
+   "pos": [
+    "verb"
+   ],
+   "source": "grambank:GB121",
+   "value": false
+  },
   "target_normalization": {
-   "source": "self-derived (target_morph.py tokens/type=5.79)",
+   "source": "self-derived (target_morph.py tokens/type=6.82)",
    "value": "stem"
   }
  },
@@ -13060,6 +13085,7 @@
    "edition_overrides": {
     "spa_onbv": "stem",
     "spa_vbl": "stem",
+    "spabda": "stem",
     "spantv": "stem"
    },
    "source": "self-derived (target_morph.py tokens/type=17.58)",

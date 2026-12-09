@@ -195,6 +195,44 @@ def test_language_map_layers_respect_the_publish_gate(tmp_path):
     assert list(got) == ["full-alignments-manual-sa/eng_glt+manual+door43"]   # has a compact edition / held: not listed
 
 
+def test_part_alignments_language_map_gets_the_full_alignment_only_lines(tmp_path):
+    # bibel.wiki 2026-12-09: the layer-only editions' fingerprints in part-alignments' language map, as compact had them (compact frozen)
+    pa = tmp_path / "publish/part-alignments"
+    tf.update_map(pa / "e/eng/eng_A", {"RUT": "RUT 11111111 2026-10-16 aaaaa"})
+    (pa / "manifest.json").write_text(json.dumps({"languages": {"eng": {"editions": {"eng_A": {"tag": "enga"}}}}}))
+    root = tmp_path / "publish/full-alignments-manual-sa"
+    for lid in ("eng_A+manual+door43", "eng_glt+manual+door43"):
+        tf.update_map(root / "e/eng" / lid, {"RUT": "RUT 33333333 2026-10-16 ddddd"}, language=False)
+    (root / "manifest.json").write_text(json.dumps({"languages": {"eng": {"layers": {
+        lid: {"edition": lid.split("+")[0], "license": "CC BY-SA 4.0"} for lid in ("eng_A+manual+door43", "eng_glt+manual+door43")}}}}))
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config/fullalign_publish.json").write_text(json.dumps({"open_licence": r"\bcc[- ]?by\b",
+                                                                         "text_licences": {"eng_glt": {"licence": "CC BY-SA 4.0"}}}))
+    assert ps.refresh_language_maps(["eng"], tmp_path, target="part-alignments") == 1
+    lines = (pa / "e/eng" / tf.MAP_NAME).read_text().splitlines()
+    assert lines == ["eng_A RUT 11111111 2026-10-16 aaaaa",                                            # the edition's own line stays first
+                     "full-alignments-manual-sa/eng_glt+manual+door43 RUT 33333333 2026-10-16 ddddd"]   # eng_A has a part-alignments folder
+
+
+def test_editions_file_and_the_files_a_parts_and_fullalign_publish_upload(tmp_path):
+    entry = {"editions": {"eng_B": {"tag": "b", "verse_map": "_versification_eng.json", "tokenizer_version": 3, "books": {}},
+                          "eng-hm_B": {"index": "_index-heb_scg", "tokenizer_version": 3, "verse_map": "_v.json"}}}
+    assert ps.editions_file(entry) == {"eng-hm_B": {"verse_map": "_v.json", "tokenizer_version": 3, "index": "_index-heb_scg"},
+                                       "eng_B": {"verse_map": "_versification_eng.json", "tokenizer_version": 3, "index": "_index"}}
+    pa = tmp_path / "pa"
+    (pa / "e/eng/eng_B").mkdir(parents=True)
+    (pa / "_index").mkdir()
+    assert ps.write_editions_files(pa, {"languages": {"eng": entry}}, ["eng"]) == 1
+    assert ps.write_editions_files(pa, {"languages": {"eng": entry}}, ["eng"]) == 0                    # unchanged: not rewritten
+    sel = ps.selected_files("part-alignments", "parts", ["eng"], pa, set())
+    assert sel.count("e/eng/_editions.json") == 1 and len(sel) == len(set(sel))                 # listed once (staging links each file once)
+    fa = tmp_path / "fa"
+    tf.update_map(fa / "e/eng/eng_glt+manual+door43", {"RUT": "RUT 33333333 2026-10-16 ddddd"}, language=False)
+    (fa / "e/eng/eng_glt+manual+door43/RUT_33333333.json").write_text("[]")
+    got = ps.selected_files("full-alignments-manual-sa", "fullalign", ["eng"], fa, set())
+    assert "e/eng/eng_glt+manual+door43/_fingerprints.txt" in got and "e/eng/eng_glt+manual+door43/RUT_33333333.json" in got
+
+
 def test_manual_manifest_update_writes_the_layer_map(tmp_path):
     # 2026-10-21: _update_manual_manifests called tf without importing it (NameError after the layer files were written)
     from lexeme_aligner import fullalign_build as fb

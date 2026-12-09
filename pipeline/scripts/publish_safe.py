@@ -479,11 +479,13 @@ def selected_files(name: str, kind: str, isos: list[str], local_root: Path, held
         files = [f for f in files if compact_layers.layer_of(f, "part-alignments") == "main" and Path(f).parts[2] not in held]
         files += [str(p.relative_to(local_root)) for i in isos for p in (local_root / i[0] / i).rglob("_fingerprints.txt")
                   if p.relative_to(local_root).parts[2] not in held]
+        # <iso[0]>/<iso>/_editions.json comes with the *.json sweep above (layer "main")
         files += [str(p.relative_to(local_root)) for p in (local_root / "_index").glob("*.json")]
         for folder in sorted(parts_index_folders(local_root, isos, held)):     # an edition aligned against another NT source
             files += [str(p.relative_to(local_root)) for p in (local_root / folder).iterdir() if p.suffix in (".json", ".tsv")]
         return sorted(files) + [f for f in PARTS_COMPANIONS if (local_root / f).exists()]
     if kind == "fullalign":                                                 # one repo holds a layer's main + meta + _layer.json
+        files += [str(p.relative_to(local_root)) for i in isos for p in (local_root / i[0] / i).glob(f"*/{tf.MAP_NAME}")]   # a layer's own map
         files = [f for f in files if Path(f).parts[2] not in held]          # <iso[0]>/<iso>/<layer id>/...
         return sorted(files) + [f for f in ("README.md",) if (local_root / f).exists()]
     files = [f for f in files if compact_layers.layer_of(f) == "main"]      # sidecars go to their own repos (publish_layer)
@@ -601,10 +603,11 @@ def ready_report(isos: list[str], ledger: dict, busy: set[str], lex: dict, comp:
     return ready, blocked
 
 
-def language_map_layers(iso: str, repo: Path = REPO) -> dict[str, Path]:
-    """{"<dataset>/<layer id>": layer folder} for the full-align layers of `iso` whose edition has NO compact edition folder and that pass
-    the publish gate (fullalign_publish.json): the extra lines of compact's language map (text_fingerprint.update_language_map)."""
-    comp_root = repo / "publish/compact-alignments"
+def language_map_layers(iso: str, repo: Path = REPO, target: str = "compact-alignments") -> dict[str, Path]:
+    """{"<dataset>/<layer id>": layer folder} for the full-align layers of `iso` whose edition has NO edition folder in `target`
+    (compact-alignments or part-alignments) and that pass the publish gate (fullalign_publish.json): the extra lines of the target's
+    language map (text_fingerprint.update_language_map). part-alignments since 2026-12-09 (bibel.wiki: drop compact entirely)."""
+    comp_root = repo / "publish" / target
     comp = json.loads((comp_root / "manifest.json").read_text(encoding="utf-8"))["languages"]
     tag_of = {ed: info.get("tag", ed) for e in comp.values() for ed, info in e.get("editions", {}).items()}
     cfg = json.loads((repo / FA_PUBLISH.relative_to(REPO)).read_text(encoding="utf-8"))
@@ -623,16 +626,47 @@ def language_map_layers(iso: str, repo: Path = REPO) -> dict[str, Path]:
     return out
 
 
-def refresh_language_maps(isos: list[str], repo: Path = REPO) -> int:
-    """Rewrite compact's per-language _fingerprints.txt for `isos` with exactly the layer-only editions that may be published now
-    (a layer that becomes held disappears from the map). Returns the number of layer lines written."""
+def refresh_language_maps(isos: list[str], repo: Path = REPO, target: str = "compact-alignments") -> int:
+    """Rewrite the target's (compact-alignments or part-alignments) per-language _fingerprints.txt for `isos` with exactly the
+    layer-only editions that may be published now (a layer that becomes held disappears from the map). Returns the number of layer
+    lines written."""
     n = 0
     for iso in isos:
-        lang_dir = repo / "publish/compact-alignments" / iso[0] / iso
+        lang_dir = repo / "publish" / target / iso[0] / iso
         if lang_dir.is_dir():
-            layers = language_map_layers(iso, repo)
+            layers = language_map_layers(iso, repo, target)
             tf.update_language_map(lang_dir, layers)
             n += sum(len(tf.read_map(d)) for d in layers.values())
+    return n
+
+
+EDITIONS_NAME = "_editions.json"
+
+
+def editions_file(entry: dict) -> dict:
+    """{edition: {verse_map, tokenizer_version, index}} of one part-alignments language entry: what a client needs to read an edition
+    without the whole manifest (bibel.wiki 2026-12-09). index = the folder of the edition's parts index (`_index` unless the entry names
+    another, e.g. `_index-heb_scg`); verse_map None when the edition has none."""
+    return {ed: {"verse_map": v.get("verse_map"), "tokenizer_version": v.get("tokenizer_version"), "index": v.get("index", "_index")}
+            for ed, v in sorted(entry.get("editions", {}).items())}
+
+
+def write_editions_files(local_root: Path, local: dict, isos: list[str]) -> int:
+    """Write <i>/<iso>/_editions.json for `isos` from `local` (the manifest as it will be published, held editions dropped); only when
+    the content changes (the push cache then skips it). Returns the number of files written."""
+    n = 0
+    for iso in isos:
+        e = local.get("languages", {}).get(iso)
+        d = local_root / iso[0] / iso
+        if not e or not d.is_dir():
+            continue
+        text = json.dumps(editions_file(e), indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+        f = d / EDITIONS_NAME
+        if not f.exists() or f.read_text(encoding="utf-8") != text:
+            tmp = d / f".{EDITIONS_NAME}.{os.getpid()}.tmp"
+            tmp.write_text(text, encoding="utf-8")
+            os.replace(tmp, f)
+            n += 1
     return n
 
 
@@ -642,6 +676,9 @@ def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch:
     repo, kind = DATASETS[name]
     if kind == "compact":
         print(f"[publish_safe] {name}: language maps refreshed ({refresh_language_maps(isos)} full-alignment-only line(s))", file=sys.stderr)
+    if kind == "parts":
+        print(f"[publish_safe] {name}: language maps refreshed ({refresh_language_maps(isos, target=name)} full-alignment-only line(s))",
+              file=sys.stderr)
     local_root = REPO / "publish" / name
     local = json.loads((local_root / "manifest.json").read_text(encoding="utf-8"))
     local, why = publishable(name, local_root, local)          # full-align / part-alignments LLM layers that must stay local
@@ -649,6 +686,8 @@ def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch:
         print(f"[publish_safe] {name}: NOT published {lid} — {w} ({FA_PUBLISH.name})", file=sys.stderr)
     held = set(why)
     isos = [i for i in isos if i in local.get("languages", {})]
+    if kind == "parts":
+        print(f"[publish_safe] {name}: {write_editions_files(local_root, local, isos)} {EDITIONS_NAME} file(s) written", file=sys.stderr)
     if not isos:
         print(f"[publish_safe] {name}: none of the selected languages has a local entry — nothing to do", file=sys.stderr)
         return {"dataset": name, "pushed": []}

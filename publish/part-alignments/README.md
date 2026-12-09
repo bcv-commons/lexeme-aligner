@@ -167,6 +167,9 @@ _index/_versification_<scheme>[+...].json  key -> the edition's verse, where the
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.meta.json   per entry: method, conf, contested, bonus, rule, rend, parts[, pairs][, runs]
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.extra.json  the residual layer (links for units the main array leaves out)
 <iso[0]>/<iso>/<edition>/_fingerprints.txt        book and chapter text fingerprints of the aligned text
+<iso[0]>/<iso>/_fingerprints.txt                  the language map: every edition's lines, prefixed by its folder name; then the
+                                                  editions that have ONLY a full alignment, prefixed by "<dataset>/<layer id>"
+<iso[0]>/<iso>/_editions.json                     {edition: {verse_map, tokenizer_version, index}}: what a reader needs per edition
 <iso[0]>/<iso>/<edition>+llm+<name>/...           an LLM-checked layer, same shape; `srcOrd:_` = checked, renders nothing
 <iso[0]>/<iso>/<edition>+parts/...                the same text with every word part linked, same shape; meta also has `low`
 manifest.json                             per edition: books (file names), methods, tokenizer_version, text licence pointer[, grain,
@@ -176,6 +179,15 @@ read_verse.py / read_verse.mjs            the example above
 bcv_tokenize.py / tokenize.js             the tokenizer every target position refers to (bcv-commons/bibles, CC0)
 ```
 
+- **Which edition is this text?** Hash the text on screen as the bibles fingerprint does and look its book or chapter
+  fingerprints up in the language map `<iso[0]>/<iso>/_fingerprints.txt` (one request per language). A first field with a `/`
+  (e.g. `full-alignments-manual-sa/hin_higlt+manual+door43`) names an edition that has only a full alignment: the dataset and folder
+  that hold its files (bcv-commons/full-alignments-manual, -manual-sa, -llm; each layer folder has the same lines in its own
+  `_fingerprints.txt`). These lines were in compact-alignments' maps before 2026-12-09; the form is unchanged.
+- **`_editions.json`** (2026-12-09) gives per edition the `verse_map` file in the index folder (null = no renumbering), the
+  `tokenizer_version` and `index` (the parts index folder the edition is keyed to: `_index`, or e.g. `_index-heb_scg` for a New
+  Testament aligned to the Hebrew New Testament), so a reader need not load the whole `manifest.json`. Written from the manifest at
+  every publish of the language.
 - **A unit** is one part of word-parts v1.1. Greek: a Nestle 1904 word cut into preverb / augment / reduplication / stem / ending /
   fused / particle (article, relatives and indeclinables stay one `particle`). Hebrew: a MACULA part (prefixed particles and
   pronominal suffixes are already parts there) cut into prefix (yiqtol person) / stem / ending / fused. The part id is the word id

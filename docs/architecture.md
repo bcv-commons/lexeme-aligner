@@ -240,6 +240,10 @@ every language the file does not list, and each entry names the measurement it r
 verb also takes the grammar words just before it), `verb_article_drop` (English: a Hebrew finite verb's link to an article is
 removed) and `shared_target_low` (English, Spanish, Arabic New Testament: a small word's link to a word a content word also links
 is marked in the meta channel `low`). An edition built with one carries the rule's name in its manifest entry.
+`kind_mismatch` (`lexeme_aligner.kind_mismatch`; Swahili and Ganda, the Hebrew-sourced New Testament editions) is a step on a built
+edition, because it reads the `runs` channel of the three-run merge: a link between words of different kinds (Hebrew finite verb and
+target noun or uncut word; Hebrew noun and target finite verb) is removed when fewer than three runs made it and listed in the meta
+channel `kind` when all three did. It is per language, never per family: the removal did not hold in Ndebele.
 
 ## 11. Where things are in the code
 

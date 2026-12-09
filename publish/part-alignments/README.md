@@ -198,8 +198,11 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
 - **Per-language rules** (2026-12-09): an edition's manifest entry names the rules its build used, each switched on only for languages
   where it was measured to help: `grammar_words` (a linked verb also takes the grammar words just before it, e.g. "he will"),
   `verb_article_drop` (a Hebrew finite verb's link to an article is removed), `shared_target_low` (the meta channel `low`, written like
-  `parts`, lists a small word's links to a target word that a content word of the verse also links: less sure, never removed). An edition
-  carries them from its next build.
+  `parts`, lists a small word's links to a target word that a content word of the verse also links: less sure, never removed),
+  `kind_mismatch` (Hebrew-sourced Swahili and Ganda New Testaments: where a Hebrew finite verb is linked to a word the cut reads as a
+  noun or leaves uncut, or a Hebrew noun to a finite verb, the link is removed when fewer than three of the three runs made it; when
+  all three made it, the meta channel `kind` lists the entry's source order: less sure, kept). An edition carries them from its next
+  build.
 - **A unit** is one part of word-parts v1.1. Greek: a Nestle 1904 word cut into preverb / augment / reduplication / stem / ending /
   fused / particle (article, relatives and indeclinables stay one `particle`). Hebrew: a MACULA part (prefixed particles and
   pronominal suffixes are already parts there) cut into prefix (yiqtol person) / stem / ending / fused. The part id is the word id

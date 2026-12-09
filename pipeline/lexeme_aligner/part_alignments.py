@@ -161,7 +161,8 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
     from lexeme_aligner import repeat_repair, shared_target, language_switches as lsw
     grammar_words = bool(lsw.setting("grammar_words", iso)) and not llm_cell        # per-language switches (config/language_switches.json)
     article_drop = bool(lsw.setting("verb_article_drop", iso)) and not llm_cell
-    words = {} if (repeat_repair.enabled() or grammar_words or article_drop) and not llm_cell else None   # a layer made by a model or by people is left as it is
+    reattach = (lsw.setting("reattach", iso) or None) if not llm_cell else None          # small_word_reattach: rule names
+    words = {} if (repeat_repair.enabled() or grammar_words or article_drop or reattach) and not llm_cell else None   # a layer made by a model or by people is left as it is
     by_ref, side = build_compact(tag, usj_dir, heb, out_dir, books, methods, contest, cross_edition_iso=iso, all_units=True,
                                  raw_tokens=words)
     from lexeme_aligner import takedown
@@ -186,6 +187,9 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
         articles = lsw.article_words((by_ref.get(r, ""), ix[r]["tokens"], words.get(r)) for b in books if b not in _NT
                                      and (usj_dir / f"{_BOOK_FILE_NUM[b]}-{b}.json").exists() for ix in [_index(b)] for r in ix)
     word_of, feat = lsw.verb_features(spine_db, books) if grammar_words else ({}, {})
+    if reattach:
+        from lexeme_aligner import small_word_reattach as swr
+        swr_tab = swr.table(lsw._config()["reattach"][iso]["table"]); swr_parts = swr.word_parts(spine_db, books)
     switch_counts = collections.Counter()
     for book in books:
         usj_path = usj_dir / f"{_BOOK_FILE_NUM[book]}-{book}.json"
@@ -219,6 +223,15 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
             for n, r in enumerate(refs):
                 array[n], k = lsw.grammar_words_entry(array[n], index[r]["tokens"], words.get(r) or [], iso, word_of, feat)
                 switch_counts["grammar_words"] += k
+        if reattach:                                     # small_word_reattach: a small word moves to the source word its grammar names
+            for n, r in enumerate(refs):
+                new, moves, origin = swr.reattach(array[n], index[r]["units"], index[r]["tokens"], [w.lower() for w in words.get(r) or []],
+                                                  swr_parts, swr_tab, rules=tuple(reattach))
+                if moves:
+                    vals = swr.realign(array[n], new, origin, {c: side[c].get(r, "") for c in side})
+                    for c, v in vals.items():
+                        side[c][r] = v
+                    array[n] = new; switch_counts["reattach"] += len(moves)
         if not any(array):
             continue
         book_fp, chapter_fps = tf.usj_fingerprints(usj_path)
@@ -432,6 +445,8 @@ def main(argv=None) -> int:
                     if any(shared_target.enabled(a.publish_iso, b) for b in files) and not a.llm_cell else {}),
                  **({"grammar_words": lsw.GRAMMAR_WORDS_RULE} if on("grammar_words") else {}),
                  **({"verb_article_drop": lsw.ARTICLE_RULE} if on("verb_article_drop") else {}),
+                 **({"reattach": __import__("lexeme_aligner.small_word_reattach", fromlist=["RULE"]).RULE.format(
+                     rules=", ".join(lsw.setting("reattach", a.publish_iso)))} if on("reattach") else {}),
                  **({"parts": pin} if pin and used else {}), **({"nt_source": nts} if nts else {}),
                  **verse_numbering(a.iso, a.usj_dir, a.dest, SPINE_DB)}
         if a.not_in_statistics_pool:

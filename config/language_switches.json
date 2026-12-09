@@ -16,5 +16,9 @@
  "kind_mismatch": {
   "swh": {"value": "drop+mark", "editions": ["swh-hm_ulb"], "source": "adopted by the owner 2026-12-09 on a held claim, without an adoption trial: research's verdict bantu_kind_check_v1 D5 (kind-mismatched links with fewer than three runs are wrong .83-.86; cost on the counted half: 1,089 links dropped, 834 wrong, 148 right; precision +.023, recall -.005); three-run mismatches are a mark only (wrong .39-.50). Measured on this Hebrew-sourced NT edition only; nde_kind_transfer_v1: the drop does not carry to another language. pipeline/work/bantu-kind-check/RESULT.md"},
   "lug": {"value": "drop+mark", "editions": ["lug-hm_bib"], "source": "adopted by the owner 2026-12-09 on a held claim, without an adoption trial: research's verdict bantu_kind_check_v1 D5 (kind-mismatched links with fewer than three runs are wrong .83-.88; cost on the counted half: 1,673 links dropped, 1,286 wrong, 215 right; precision +.033, recall -.008); three-run mismatches are a mark only (wrong .46-.62). Measured on this Hebrew-sourced NT edition only; nde_kind_transfer_v1: the drop does not carry to another language. pipeline/work/bantu-kind-check/RESULT.md"}
+ },
+ "reattach": {
+  "eng": {"value": ["of-construct", "the-construct", "possessive-suffix", "possessive-pronoun"], "table": "config/language-switches/reattach.eng.json",
+          "source": "research's verdict: small_word_reattach_v1 (adoption bar held for these four: F1 +.0097/+.0096, +.0023/+.0022, +.0003/+.0004, +.0044/+.0030 in two runs; of-genitive missed A2, to-article missed A1; the four not measured as a set; pipeline/work/small-word-reattach/RESULT.md); owner 2026-12-09"}
  }
 }

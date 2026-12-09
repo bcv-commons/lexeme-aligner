@@ -201,8 +201,11 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   `parts`, lists a small word's links to a target word that a content word of the verse also links: less sure, never removed),
   `kind_mismatch` (Hebrew-sourced Swahili and Ganda New Testaments: where a Hebrew finite verb is linked to a word the cut reads as a
   noun or leaves uncut, or a Hebrew noun to a finite verb, the link is removed when fewer than three of the three runs made it; when
-  all three made it, the meta channel `kind` lists the entry's source order: less sure, kept). An edition carries them from its next
-  build.
+  all three made it, the meta channel `kind` lists the entry's source order: less sure, kept), `reattach` (English: a small word moves
+  to the neighbouring source word the source grammar names: "of" after a Hebrew noun in the construct state to the next word, "the" to
+  such a noun, a possessive to a Hebrew word with a pronoun suffix or from a Greek article to the genitive pronoun after it; no linked
+  word is added or removed; a word moved to a unit that had no link gets a new entry that takes the method and confidence of the entry
+  it came from and 0 in `rend`, `pairs`, `lexn`). An edition carries them from its next build.
 - **A unit** is one part of word-parts v1.1. Greek: a Nestle 1904 word cut into preverb / augment / reduplication / stem / ending /
   fused / particle (article, relatives and indeclinables stay one `particle`). Hebrew: a MACULA part (prefixed particles and
   pronominal suffixes are already parts there) cut into prefix (yiqtol person) / stem / ending / fused. The part id is the word id

@@ -29,6 +29,7 @@ Run with ALIGNER_SPINE_DB = the parts spine (source_parts.py) on the align files
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import sqlite3
 import sys
@@ -157,8 +158,10 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
     from lexeme_aligner.versification import remapper
     heb = heb or HebrewSource(spine_db=spine_db)
     remap = remapper(tag, str(usj_dir))
-    from lexeme_aligner import repeat_repair
-    words = {} if repeat_repair.enabled() and not llm_cell else None      # a layer made by a model or by people is left as it is
+    from lexeme_aligner import repeat_repair, shared_target, language_switches as lsw
+    grammar_words = bool(lsw.setting("grammar_words", iso)) and not llm_cell        # per-language switches (config/language_switches.json)
+    article_drop = bool(lsw.setting("verb_article_drop", iso)) and not llm_cell
+    words = {} if (repeat_repair.enabled() or grammar_words or article_drop) and not llm_cell else None   # a layer made by a model or by people is left as it is
     by_ref, side = build_compact(tag, usj_dir, heb, out_dir, books, methods, contest, cross_edition_iso=iso, all_units=True,
                                  raw_tokens=words)
     from lexeme_aligner import takedown
@@ -172,11 +175,23 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
     idx_dir.mkdir(parents=True, exist_ok=True)
     edir = dest / iso[0] / iso / edition
     written, map_lines = {}, {}
+    from lexeme_aligner.pa_fold import NT_BOOKS as _NT
+    indexes = {}
+    def _index(book):
+        if book not in indexes:
+            indexes[book] = book_index(heb, book, part_ids(spine_db, book), full_lexeme=folder != "_index")
+        return indexes[book]
+    articles = set()
+    if article_drop:                                     # the edition's article-like words, over its Hebrew Bible books
+        articles = lsw.article_words((by_ref.get(r, ""), ix[r]["tokens"], words.get(r)) for b in books if b not in _NT
+                                     and (usj_dir / f"{_BOOK_FILE_NUM[b]}-{b}.json").exists() for ix in [_index(b)] for r in ix)
+    word_of, feat = lsw.verb_features(spine_db, books) if grammar_words else ({}, {})
+    switch_counts = collections.Counter()
     for book in books:
         usj_path = usj_dir / f"{_BOOK_FILE_NUM[book]}-{book}.json"
         if not usj_path.exists():
             continue
-        index = book_index(heb, book, part_ids(spine_db, book), full_lexeme=folder != "_index")
+        index = _index(book)
         ifp = idx_dir / f"{book}_parts.json"
         if ifp.exists():
             if json.loads(ifp.read_text(encoding="utf-8")) != index:
@@ -186,11 +201,24 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
         refs = list(index)
         marks = none_marks(llm_cell.format(BOOK=book), book, out_dir, heb, usj_dir, remap) if llm_cell else {}
         array = [_with_none(by_ref.get(r, ""), marks.get(r, [])) if marks.get(r) else by_ref.get(r, "") for r in refs]
-        if words is not None:                            # repeated words of one verse (repeat_repair): twins in order, joined tokens
+        if words is not None and repeat_repair.enabled():   # repeated words of one verse (repeat_repair): twins in order, joined tokens
             for n, r in enumerate(refs):
                 if array[n] and words.get(r):
                     through_parts = {int(z.partition(":")[0]) for z in side["parts"].get(r, "").split()}
                     array[n], _ = repeat_repair.repair_entry(array[n], index[r]["tokens"], words[r], skip=through_parts)
+        if articles and book not in _NT:                 # verb_article_drop: a Hebrew finite verb's one-word link to an article-like word
+            for n, r in enumerate(refs):
+                drop = lsw.drop_srcords(array[n], index[r]["tokens"], words.get(r) or [], articles)
+                if drop:
+                    vals = {c: side[c].get(r, "") for c in side}
+                    array[n], vals = lsw.remove_links(array[n], vals, drop)
+                    for c, v in vals.items():
+                        side[c][r] = v
+                    switch_counts["verb_article_drop"] += len(drop)
+        if grammar_words:                                # grammar_words: a linked verb takes the grammar words just before it
+            for n, r in enumerate(refs):
+                array[n], k = lsw.grammar_words_entry(array[n], index[r]["tokens"], words.get(r) or [], iso, word_of, feat)
+                switch_counts["grammar_words"] += k
         if not any(array):
             continue
         book_fp, chapter_fps = tf.usj_fingerprints(usj_path)
@@ -206,11 +234,17 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
                 if not (c in ("rend", "pairs", "lexn", "dom") and takedown.rend_scope(tag) == "none")   # `pairs`, `lexn` follow `rend`'s takedown
                 and not (c in ("pairs", "lexn", "dom") and llm_cell)}          # a layer is built a book at a time: no edition-wide count
         meta = {c: v for c, v in meta.items() if c not in SPARSE_IF_USED or any(v)}   # every channel; `parts` / `fn` only when used
+        if shared_target.enabled(iso, book) and not llm_cell:   # low trust: a function unit's link to a word a content unit also links
+            low = [shared_target.low_entry(array[n], index[r]["tokens"], side["parts"].get(r, "")) for n, r in enumerate(refs)]
+            if any(low):
+                meta[shared_target.CHANNEL] = low
         if any(any(v) for v in meta.values()):
             (edir / f"{book}_{digest}.meta.json").write_text(json.dumps(meta, ensure_ascii=False) + "\n", encoding="utf-8")
         written[book] = name
     if map_lines:
         tf.update_map(edir, map_lines)                 # _fingerprints.txt, as compact
+    if switch_counts:
+        print(f"[part_alignments] {edition}: language switches {dict(switch_counts)} (links)", file=sys.stderr)
     return written
 
 
@@ -390,9 +424,14 @@ def main(argv=None) -> int:
         edir = a.dest / a.publish_iso[0] / a.publish_iso / edition
         used = _has_parts_channel({b: edir / f for b, f in files.items()})     # a config entry alone is not a parts run (align-text, words)
         nts = spine_nt_source(SPINE_DB)
-        from lexeme_aligner import repeat_repair
+        from lexeme_aligner import repeat_repair, shared_target, language_switches as lsw
+        on = lambda name: bool(lsw.setting(name, a.publish_iso)) and not a.llm_cell
         entry = {"tag": a.iso, "methods": methods, "books": files, "source": sources.get(a.iso, {}),   # the text's licence pointer
                  **({"repeat_repair": repeat_repair.RULE} if repeat_repair.enabled() else {}),
+                 **({"shared_target_low": shared_target.RULE + ("" if lsw.setting("shared_target_low", a.publish_iso) != "nt" else "; New Testament only")}
+                    if any(shared_target.enabled(a.publish_iso, b) for b in files) and not a.llm_cell else {}),
+                 **({"grammar_words": lsw.GRAMMAR_WORDS_RULE} if on("grammar_words") else {}),
+                 **({"verb_article_drop": lsw.ARTICLE_RULE} if on("verb_article_drop") else {}),
                  **({"parts": pin} if pin and used else {}), **({"nt_source": nts} if nts else {}),
                  **verse_numbering(a.iso, a.usj_dir, a.dest, SPINE_DB)}
         if a.not_in_statistics_pool:

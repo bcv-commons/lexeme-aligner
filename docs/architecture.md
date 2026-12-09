@@ -232,7 +232,14 @@ in it: `content_sha256` in the lexeme-alignments manifest, and in part-alignment
 fingerprint of the text it was made on, so that a reader with a revised text finds no file instead of a wrong one. Each
 language folder of part-alignments has a language map `_fingerprints.txt` (all its editions' book and chapter fingerprints, plus,
 prefixed `<dataset>/<layer id>`, those of editions that have only a full alignment) and `_editions.json` (verse map, tokenizer
-version and index folder per edition); `publish_safe.py` rewrites both at every publish of the language.
+version and index folder per edition); `publish_safe.py` rewrites both at every publish of the language, and writes the verse-label
+files `<index folder>/verses/<verse map>/<BOOK>.json` (the edition's own verse label of every index line, one file per book and map).
+
+Per-language switches of the builder live in `config/language_switches.json` (`lexeme_aligner.language_switches`): each is off for
+every language the file does not list, and each entry names the measurement it rests on. Now: `grammar_words` (English: a linked
+verb also takes the grammar words just before it), `verb_article_drop` (English: a Hebrew finite verb's link to an article is
+removed) and `shared_target_low` (English, Spanish, Arabic New Testament: a small word's link to a word a content word also links
+is marked in the meta channel `low`). An edition built with one carries the rule's name in its manifest entry.
 
 ## 11. Where things are in the code
 

@@ -1,0 +1,16 @@
+{
+ "_doc": "Per-language switches of the part-alignments builder (lexeme_aligner.language_switches). Each switch is OFF for every language not listed. Each entry names its evidence; the owner switched each on (2026-12-09). An environment variable per switch forces it off for a run (ALIGNER_<NAME>=0).",
+ "grammar_words": {
+  "eng": {"value": true, "table": "config/language-switches/grammar_words.eng.json",
+          "source": "measured: grammar_word_pass_adopt_v2 (research's adoption bar, held: F1 +.0027 / +.0029 in two runs, nothing worse; pipeline/work/grammar-pass-adopt2/RESULT.md); owner 2026-12-09"}
+ },
+ "verb_article_drop": {
+  "eng": {"value": true,
+          "source": "measured: grammar-facts step 5 rule A (Hebrew finite verb linked to an article-like word: 1,223 links, .86 wrong, .004 of right verb links lost; odd .88 / even .84; pipeline/work/grammar-facts/step5/RESULT.md); owner 2026-12-09: on where it helps (English; Spanish .66, Arabic none)"}
+ },
+ "shared_target_low": {
+  "eng": {"value": "all", "source": "described: marked links wrong .64 (Hebrew Bible) / .73 (NT) against .34 / .31 for all small-word links (pipeline/work/w14-function-parts/DESCRIBE.md); owner 2026-12-09"},
+  "spa": {"value": "all", "source": "described: .81 / .80 against .69 / .42 (DESCRIBE.md); owner 2026-12-09"},
+  "arb": {"value": "nt", "source": "described: NT .81 against .42; Hebrew Bible .29 against .22, where the mark misleads (DESCRIBE.md); owner 2026-12-09: New Testament only"}
+ }
+}

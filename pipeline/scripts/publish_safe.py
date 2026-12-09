@@ -481,8 +481,10 @@ def selected_files(name: str, kind: str, isos: list[str], local_root: Path, held
                   if p.relative_to(local_root).parts[2] not in held]
         # <iso[0]>/<iso>/_editions.json comes with the *.json sweep above (layer "main")
         files += [str(p.relative_to(local_root)) for p in (local_root / "_index").glob("*.json")]
+        files += [str(p.relative_to(local_root)) for p in (local_root / "_index" / VERSES_DIR).rglob("*.json")]   # verse labels
         for folder in sorted(parts_index_folders(local_root, isos, held)):     # an edition aligned against another NT source
             files += [str(p.relative_to(local_root)) for p in (local_root / folder).iterdir() if p.suffix in (".json", ".tsv")]
+            files += [str(p.relative_to(local_root)) for p in (local_root / folder / VERSES_DIR).rglob("*.json")]
         return sorted(files) + [f for f in PARTS_COMPANIONS if (local_root / f).exists()]
     if kind == "fullalign":                                                 # one repo holds a layer's main + meta + _layer.json
         files += [str(p.relative_to(local_root)) for i in isos for p in (local_root / i[0] / i).glob(f"*/{tf.MAP_NAME}")]   # a layer's own map
@@ -670,6 +672,43 @@ def write_editions_files(local_root: Path, local: dict, isos: list[str]) -> int:
     return n
 
 
+VERSES_DIR = "verses"
+
+
+def verse_label_files(local_root: Path, local: dict, isos: list[str]) -> dict[Path, str]:
+    """{path: text} of the verse-label files the `isos`' editions use (bibel.wiki 2026-12-09, owner's yes): for each pair (index folder,
+    verse map) of an edition, <index folder>/verses/<verse map without .json>/<BOOK>.json = the edition's own verse label ("C:V", or
+    "C:title" for a Psalm superscription the edition leaves unnumbered) of every line of that book's parts index, in the index's order.
+    A reader keys the links by the edition's own verses without applying the map. Shared by every edition with the same map."""
+    pairs = {(v.get("index", "_index"), v["verse_map"]) for i in isos for v in local.get("languages", {}).get(i, {}).get("editions", {}).values()
+             if v.get("verse_map")}
+    out: dict[Path, str] = {}
+    for folder, vm_name in sorted(pairs):
+        vm_file, idx_dir = local_root / "_index" / vm_name, local_root / folder
+        if not vm_file.is_file() or not idx_dir.is_dir():
+            continue
+        vm = json.loads(vm_file.read_text(encoding="utf-8"))["map"]
+        for ip in sorted(idx_dir.glob("*_parts.json")):
+            keys = list(json.loads(ip.read_text(encoding="utf-8")))
+            labels = [vm.get(k, k).split(" ", 1)[1] for k in keys]
+            out[idx_dir / VERSES_DIR / vm_name.removesuffix(".json") / f"{ip.name.removesuffix('_parts.json')}.json"] = \
+                json.dumps(labels, ensure_ascii=False, separators=(",", ":")) + "\n"
+    return out
+
+
+def write_verse_labels(local_root: Path, local: dict, isos: list[str]) -> int:
+    """Write the verse-label files (verse_label_files) whose content changed. Returns the number written."""
+    n = 0
+    for f, text in verse_label_files(local_root, local, isos).items():
+        if not f.exists() or f.read_text(encoding="utf-8") != text:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            tmp = f.with_name(f".{f.name}.{os.getpid()}.tmp")
+            tmp.write_text(text, encoding="utf-8")
+            os.replace(tmp, f)
+            n += 1
+    return n
+
+
 def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch: Path, schema_change: bool = False,
                     carry_numbering: bool = False) -> dict:
     from lexeme_aligner.hf_bulk_publish import publish_chunked
@@ -688,6 +727,7 @@ def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch:
     isos = [i for i in isos if i in local.get("languages", {})]
     if kind == "parts":
         print(f"[publish_safe] {name}: {write_editions_files(local_root, local, isos)} {EDITIONS_NAME} file(s) written", file=sys.stderr)
+        print(f"[publish_safe] {name}: {write_verse_labels(local_root, local, isos)} verse-label file(s) written", file=sys.stderr)
     if not isos:
         print(f"[publish_safe] {name}: none of the selected languages has a local entry — nothing to do", file=sys.stderr)
         return {"dataset": name, "pushed": []}

@@ -163,6 +163,7 @@ unit ids: the book names and verse keys are the same in both folders, so nothing
 _index/<BOOK>_parts.json                  per verse: units [part id, kind, text, token] and tokens [key, lexeme, content, carrier]
 _index/_source.json                       format, the word-parts pin, the parts spine's content pin
 _index/_versification_<scheme>[+...].json  key -> the edition's verse, where the numbers differ (manifest entry `verse_map`)
+_index/verses/<verse map>/<BOOK>.json     the edition's own verse label ("C:V") of every line of _index/<BOOK>_parts.json, same order
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.json        ["srcOrd:span srcOrd:span ...", ...]  one string per index verse, index order
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.meta.json   per entry: method, conf, contested, bonus, rule, rend, parts[, pairs][, runs]
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.extra.json  the residual layer (links for units the main array leaves out)
@@ -184,10 +185,21 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   (e.g. `full-alignments-manual-sa/hin_higlt+manual+door43`) names an edition that has only a full alignment: the dataset and folder
   that hold its files (bcv-commons/full-alignments-manual, -manual-sa, -llm; each layer folder has the same lines in its own
   `_fingerprints.txt`). These lines were in compact-alignments' maps before 2026-12-09; the form is unchanged.
-- **`_editions.json`** (2026-12-09) gives per edition the `verse_map` file in the index folder (null = no renumbering), the
+- **`_editions.json`** (2026-12-09) gives per edition the `verse_map` file in `_index/` (every edition has one; where its numbering is the
+  source's, the file's map is empty), the
   `tokenizer_version` and `index` (the parts index folder the edition is keyed to: `_index`, or e.g. `_index-heb_scg` for a New
   Testament aligned to the Hebrew New Testament), so a reader need not load the whole `manifest.json`. Written from the manifest at
   every publish of the language.
+- **Links in the edition's own verse numbering** (2026-12-09): `<index folder>/verses/<verse map without .json>/<BOOK>.json` is a list
+  with one label per line of that book's parts index, in the same order: the verse as THIS edition numbers it (`"31:55"` where the
+  source has GEN 32:1; `"3:title"` for a Psalm superscription the edition leaves unnumbered). Line n of an edition's book file belongs
+  to label n, so a reader keys the links by the edition's verses without applying the map. One file per book and verse map, shared by
+  every edition with that map (name it from `_editions.json`); rewritten at every publish.
+- **Per-language rules** (2026-12-09): an edition's manifest entry names the rules its build used, each switched on only for languages
+  where it was measured to help: `grammar_words` (a linked verb also takes the grammar words just before it, e.g. "he will"),
+  `verb_article_drop` (a Hebrew finite verb's link to an article is removed), `shared_target_low` (the meta channel `low`, written like
+  `parts`, lists a small word's links to a target word that a content word of the verse also links: less sure, never removed). An edition
+  carries them from its next build.
 - **A unit** is one part of word-parts v1.1. Greek: a Nestle 1904 word cut into preverb / augment / reduplication / stem / ending /
   fused / particle (article, relatives and indeclinables stay one `particle`). Hebrew: a MACULA part (prefixed particles and
   pronominal suffixes are already parts there) cut into prefix (yiqtol person) / stem / ending / fused. The part id is the word id

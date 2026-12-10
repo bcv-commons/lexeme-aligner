@@ -19,7 +19,9 @@
  },
  "reattach": {
   "eng": {"value": ["of-construct", "the-construct", "possessive-suffix", "possessive-pronoun"], "table": "config/language-switches/reattach.eng.json",
-          "source": "research's verdict: small_word_reattach_v1 (adoption bar held for these four: F1 +.0097/+.0096, +.0023/+.0022, +.0003/+.0004, +.0044/+.0030 in two runs; of-genitive missed A2, to-article missed A1; the four not measured as a set; pipeline/work/small-word-reattach/RESULT.md); owner 2026-12-09"}
+          "source": "research's verdict: small_word_reattach_v1 (adoption bar held for these four: F1 +.0097/+.0096, +.0023/+.0022, +.0003/+.0004, +.0044/+.0030 in two runs; of-genitive missed A2, to-article missed A1; the four not measured as a set; pipeline/work/small-word-reattach/RESULT.md); owner 2026-12-09"},
+  "spa": {"value": ["possessive-suffix", "possessive-pronoun"], "table": "config/language-switches/reattach.spa.json",
+          "source": "research's verdict: reattach_spa_v1 (adoption bar held for both: F1 +.0009/+.0010 and +.0008/+.0008 in the published and a fresh build, together +.0016/+.0019; the suffix rule works in the Hebrew Bible, the pronoun rule in the NT; the other four rules were not put up for Spanish; pipeline/work/reattach-other/RESULT.md); owner 2026-12-10"}
  },
  "trust_score": {
   "eng": {"value": true, "model": "config/language-switches/trust.eng.json", "fitted_on": "eng_BSB",

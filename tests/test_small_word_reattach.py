@@ -37,3 +37,16 @@ def test_possessive_to_unlinked_greek_pronoun_makes_new_item_and_realigns_meta()
 
 def test_entry_with_unknown_item_is_left_alone():
     assert swr.reattach("0:_ 1:1", [["a" * 13, "stem", "", 0]] * 2, [], ["x", "y"], {}, TAB)[1] == []
+
+
+def test_spanish_setting_and_table():
+    """Spanish (reattach_spa_v1): the two possessive rules only, with a table of its own; the table equals the measured one's list."""
+    import json
+    from lexeme_aligner import language_switches as lsw
+    cfg = lsw._config()["reattach"]["spa"]
+    assert cfg["value"] == ["possessive-suffix", "possessive-pronoun"]
+    tab = swr.table(cfg["table"])
+    assert set(tab) == {"possessive"} and {"su", "sus", "nuestro"} <= tab["possessive"]
+    measured = swr.REPO / "pipeline/work/reattach-other/reattach.spa.json"
+    if measured.exists():
+        assert tab["possessive"] == set(json.loads(measured.read_text(encoding="utf-8"))["possessive"])

@@ -214,7 +214,7 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   to the neighbouring source word the source grammar names: "of" after a Hebrew noun in the construct state to the next word, "the" to
   such a noun, a possessive to a Hebrew word with a pronoun suffix or from a Greek article to the genitive pronoun after it; no linked
   word is added or removed; a word moved to a unit that had no link gets a new entry that takes the method and confidence of the entry
-  it came from and 0 in `rend`, `pairs`, `lexn`), `trust_score` (English: the meta channel `trust` gives every linked target word a
+  it came from and 0 in `rend`, `pairs`, `lexn`; Spanish, from an edition's next build: the two possessive moves only), `trust_score` (English: the meta channel `trust` gives every linked target word a
   digit 0-9, the tenth of a trust score; per entry item, in entry order and separated by spaces, one digit per target position of the
   item, lowest position first; "" where the verse was not scored. The score weighs signals the edition already carries (method, conf,
   pairs, dom, how many words the source word has, whether another source word holds the word, source word kind x small word, the word's

@@ -2,8 +2,9 @@
 // for the rules). No dependencies. Published with bcv-commons/part-alignments as fold.mjs.
 //
 //   import { foldVerse, foldBook, compactIndex } from "./fold.mjs";
-//   const index = await (await fetch(".../_index/MRK_parts.json")).json();
+//   const index = await (await fetch(".../_index/MRK.json")).json();          // the index file a fold needs (no units file)
 //   const [main, meta, extra] = foldBook(index, partMain, partMeta, partExtra);   // compact's three arrays
+//   joinIndex(index, await (await fetch(".../_index/MRK_units.json")).json())     // the full index: part ids, kinds, letters
 //
 //   foldBook(index, partMain, partMeta, partExtra, "stem")                          // fold rule "stem": carrier unit only
 //
@@ -68,9 +69,32 @@ function cmpKey(a, b) {
   return 0;
 }
 
+// The index is published as two files per book (2026-12-09): <BOOK>.json {"BOOK C:V": {tokens, unit_token}} and
+// <BOOK>_units.json {"BOOK C:V": [[kind, text] | [kind, text, id], ...]}. A unit's id = its token's key + its number within the token;
+// only a unit of a joined token (key "A+B") carries its id. joinIndex makes the full form {units: [[id, kind, text, tok]], tokens}.
+export function joinIndex(base, units) {
+  const out = {};
+  for (const [ref, b] of Object.entries(base)) {
+    const nth = new Map();
+    const us = units[ref];
+    if (us.length !== b.unit_token.length) throw new Error(`${ref}: the units file does not match the index`);
+    out[ref] = {
+      units: us.map((u, n) => {
+        const t = b.unit_token[n];
+        nth.set(t, (nth.get(t) || 0) + 1);
+        const key = t >= 0 && t < b.tokens.length ? b.tokens[t][0] : "";
+        return [u.length > 2 ? u[2] : `${key}${nth.get(t)}`, u[0], u[1], t];
+      }),
+      tokens: b.tokens,
+    };
+  }
+  return out;
+}
+
 export function foldVerse(verse, main, meta = {}, extra = "", foldRule = "fold") {
   if (!FOLD_RULES.includes(foldRule)) throw new Error(`foldRule must be one of ${FOLD_RULES}, not ${foldRule}`);
-  const { units, tokens } = verse;
+  const tokens = verse.tokens;
+  const units = verse.units || (verse.unit_token || []).map((t) => [null, null, null, t]);
   const all = entries(main);
   const links = new Map([...all].filter(([, sp]) => sp !== NONE));
   const linkedOrder = [...all].filter(([, sp]) => sp !== NONE).map(([o]) => o).sort((a, b) => a - b);
@@ -207,7 +231,8 @@ async function cli(argv) {
     for (const name of fs.readdirSync(dir).sort()) {
       if (!name.endsWith(".json") || name.endsWith(".meta.json") || name.endsWith(".extra.json") || name.startsWith("_")) continue;
       const book = name.split("_")[0], stem = name.slice(0, -5);
-      const index = load(path.join(parts, folder, `${book}_parts.json`));
+      const full = path.join(parts, folder, `${book}_parts.json`);   // a local build; the published form is <BOOK>.json
+      const index = load(fs.existsSync(full) ? full : path.join(parts, folder, `${book}.json`));
       checkIndex(index, book, edOf, unitIds);
       const mfp = path.join(dir, stem + ".meta.json"), xfp = path.join(dir, stem + ".extra.json");
       const meta = fs.existsSync(mfp) ? load(mfp) : {};
@@ -237,8 +262,8 @@ export function editionIndex(manifest, iso, edition) {
 export function checkIndex(index, book, edition, unitIds = "") {
   if (!NT_BOOKS.includes(book)) return;
   for (const verse of Object.values(index)) {
-    if (verse.units.length) {
-      const uid = verse.units[0][0];
+    if ((verse.units || verse.unit_token || []).length) {
+      const uid = verse.units ? verse.units[0][0] : verse.tokens[0][0];
       if (!(unitIds ? uid.startsWith(unitIds) : !uid.includes(":")))
         throw new Error(`${edition} ${book}: this index's unit ids (${uid}) are not the edition's (${unitIds ? unitIds + "..." : "plain word-parts ids"}): read the index folder its manifest entry names in \`index\` (absent = _index); the files belong to another NT source`);
       return;

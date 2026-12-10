@@ -3,11 +3,16 @@
 Standard library only, so the file can be copied out and used alone (it is published with bcv-commons/part-alignments as fold.py).
 
 part-alignments links every SOURCE UNIT (a word part: stem, ending, prefix, preverb ...) to target words. compact-alignments links every
-content TOKEN (a Greek word, a Hebrew MACULA part) to target words. A token is its units together; `_index/<BOOK>_parts.json` lists
-both per verse:
+content TOKEN (a Greek word, a Hebrew MACULA part) to target words. A token is its units together. The index is published as two
+files per book, no field in both (2026-12-09):
 
-    "units":  [[part id, kind, text, tok], ...]          srcOrd = position here
-    "tokens": [[key, lexeme, content, carrier], ...]     carrier = srcOrd of the unit that carries the token's lexeme
+    <index folder>/<BOOK>.json        {"BOOK C:V": {"tokens": [[key, lexeme, content, carrier], ...], "unit_token": [tok, ...]}}
+    <index folder>/<BOOK>_units.json  {"BOOK C:V": [[kind, text] | [kind, text, id], ...]}
+
+`unit_token[n]` = the token of unit n (srcOrd = n); carrier = srcOrd of the unit that carries the token's lexeme. A unit's id is its
+token's key + its number within the token (1, 2, ...); only a unit of a joined token (key "A+B") carries its id as a third value.
+Folding needs <BOOK>.json only. `join_index` makes the full verse {"units": [[part id, kind, text, tok], ...], "tokens": [...]} from the
+two; `load_index` reads either form (a local build writes the full form as <BOOK>_parts.json).
 
 The fold, per verse:
   1. A token's target words = its carrier unit's words, plus every other unit's words that no other token's carrier claims (the
@@ -83,7 +88,7 @@ def fold_verse(verse: dict, main: str, meta: dict[str, str] | None = None, extra
     """One verse of part-alignments -> (compact entry, {channel: compact meta entry}, compact extra entry)."""
     if fold_rule not in FOLD_RULES:
         raise ValueError(f"fold_rule must be one of {FOLD_RULES}, not {fold_rule!r}")
-    units, tokens = verse["units"], verse["tokens"]
+    units, tokens = verse.get("units") or [[None, None, None, t] for t in verse.get("unit_token", [])], verse["tokens"]
     meta = meta or {}
     links = {o: sp for o, sp in entries(main).items() if sp != NONE}
     linked_order = [o for o, sp in sorted(entries(main).items()) if sp != NONE]       # dense channels follow the linked entries
@@ -184,6 +189,30 @@ def _load(fp: Path):
     return json.loads(fp.read_text(encoding="utf-8"))
 
 
+def join_index(base: dict, units: dict) -> dict:
+    """The full index of a book from its two published files (<BOOK>.json, <BOOK>_units.json)."""
+    out = {}
+    for ref, b in base.items():
+        nth: dict[int, int] = {}
+        full = []
+        for u, t in zip(units[ref], b["unit_token"]):
+            nth[t] = nth.get(t, 0) + 1
+            key = b["tokens"][t][0] if 0 <= t < len(b["tokens"]) else ""
+            full.append([u[2] if len(u) > 2 else f"{key}{nth[t]}", u[0], u[1], t])
+        if len(full) != len(b["unit_token"]):
+            raise ValueError(f"{ref}: the units file does not match the index")
+        out[ref] = {"units": full, "tokens": b["tokens"]}
+    return out
+
+
+def load_index(folder: Path, book: str, full: bool = True) -> dict:
+    """A book's index from an index folder: the full form (`full`, or a local build's <BOOK>_parts.json), else <BOOK>.json alone."""
+    if (folder / f"{book}_parts.json").exists():
+        return _load(folder / f"{book}_parts.json")
+    base = _load(folder / f"{book}.json")
+    return join_index(base, _load(folder / f"{book}_units.json")) if full else base
+
+
 def _dump(fp: Path, data, compact_sep: bool = False) -> None:
     fp.parent.mkdir(parents=True, exist_ok=True)
     fp.write_text(json.dumps(data, ensure_ascii=False, **({"separators": (",", ":")} if compact_sep else {})) + "\n", encoding="utf-8")
@@ -208,8 +237,8 @@ def check_index(index: dict, book: str, edition: str, unit_ids: str = "") -> Non
     if book not in NT_BOOKS:
         return
     for verse in index.values():
-        if verse["units"]:
-            uid = verse["units"][0][0]
+        if verse.get("units") or verse.get("unit_token"):
+            uid = verse["units"][0][0] if verse.get("units") else verse["tokens"][0][0]
             if not (uid.startswith(unit_ids) if unit_ids else ":" not in uid):
                 raise SystemExit(f"{edition} {book}: this index's unit ids ({uid}) are not the edition's "
                                  f"({unit_ids + '...' if unit_ids else 'plain word-parts ids'}): read the index folder its manifest "
@@ -227,7 +256,7 @@ def fold_edition(parts_root: Path, edition_dir: Path, out_root: Path, fold_rule:
         if name.endswith((".meta.json", ".extra.json")) or name.startswith("_"):
             continue
         book = name.split("_", 1)[0]
-        index = _load(parts_root / folder / f"{book}_parts.json")
+        index = load_index(parts_root / folder, book, full=False)
         check_index(index, book, rel.parts[-1], unit_ids)
         stem = name[:-len(".json")]
         meta_fp, extra_fp = fp.with_name(stem + ".meta.json"), fp.with_name(stem + ".extra.json")

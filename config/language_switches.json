@@ -20,5 +20,9 @@
  "reattach": {
   "eng": {"value": ["of-construct", "the-construct", "possessive-suffix", "possessive-pronoun"], "table": "config/language-switches/reattach.eng.json",
           "source": "research's verdict: small_word_reattach_v1 (adoption bar held for these four: F1 +.0097/+.0096, +.0023/+.0022, +.0003/+.0004, +.0044/+.0030 in two runs; of-genitive missed A2, to-article missed A1; the four not measured as a set; pipeline/work/small-word-reattach/RESULT.md); owner 2026-12-09"}
+ },
+ "trust_score": {
+  "eng": {"value": true, "model": "config/language-switches/trust.eng.json", "fitted_on": "eng_BSB",
+          "source": "research's verdict: trust_score_eng_v1 (E1 held; E2 held under its named limit: material read before by a like cut; E3 held; precision at recall - .01 +.023 / +.026 over the low mark; pipeline/work/trust-score-eng/RESULT.md); a mark only, no link changed; fitted and read on eng_BSB against Clear only: every other English edition carries it UNTESTED; owner 2026-12-09: per linked word, all English editions"}
  }
 }

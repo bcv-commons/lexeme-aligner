@@ -480,10 +480,12 @@ def selected_files(name: str, kind: str, isos: list[str], local_root: Path, held
         files += [str(p.relative_to(local_root)) for i in isos for p in (local_root / i[0] / i).rglob("_fingerprints.txt")
                   if p.relative_to(local_root).parts[2] not in held]
         # <iso[0]>/<iso>/_editions.json comes with the *.json sweep above (layer "main")
-        files += [str(p.relative_to(local_root)) for p in (local_root / "_index").glob("*.json")]
+        # the index as published: <BOOK>.json + <BOOK>_units.json (write_index_files); the builder's <BOOK>_parts.json stays local
+        files += [str(p.relative_to(local_root)) for p in (local_root / "_index").glob("*.json") if not p.name.endswith(PARTS_SUFFIX)]
         files += [str(p.relative_to(local_root)) for p in (local_root / "_index" / VERSES_DIR).rglob("*.json")]   # verse labels
         for folder in sorted(parts_index_folders(local_root, isos, held)):     # an edition aligned against another NT source
-            files += [str(p.relative_to(local_root)) for p in (local_root / folder).iterdir() if p.suffix in (".json", ".tsv")]
+            files += [str(p.relative_to(local_root)) for p in (local_root / folder).iterdir()
+                      if p.suffix in (".json", ".tsv") and not p.name.endswith(PARTS_SUFFIX)]
             files += [str(p.relative_to(local_root)) for p in (local_root / folder / VERSES_DIR).rglob("*.json")]
         return sorted(files) + [f for f in PARTS_COMPANIONS if (local_root / f).exists()]
     if kind == "fullalign":                                                 # one repo holds a layer's main + meta + _layer.json
@@ -673,6 +675,26 @@ def write_editions_files(local_root: Path, local: dict, isos: list[str]) -> int:
 
 
 VERSES_DIR = "verses"
+PARTS_SUFFIX = "_parts.json"
+
+
+def write_index_files(local_root: Path, local: dict, isos: list[str]) -> int:
+    """Write, for every index folder the `isos`' editions use, each book's published index pair from the builder's <BOOK>_parts.json
+    (lexeme_aligner.index_split: <BOOK>.json = tokens + each unit's token; <BOOK>_units.json = each unit's kind, text and, for a joined
+    token only, its id). Only files whose content changed are written. Returns the number written."""
+    from lexeme_aligner.index_split import SUFFIX_UNITS, join, split
+    folders = {"_index"} | {v.get("index", "_index") for i in isos for v in local.get("languages", {}).get(i, {}).get("editions", {}).values()}
+    n = 0
+    for folder in sorted(folders):
+        for ip in sorted((local_root / folder).glob(f"*{PARTS_SUFFIX}")):
+            index = json.loads(ip.read_text(encoding="utf-8")); base, units = split(index)
+            assert join(base, units) == index, ip
+            book = ip.name.removesuffix(PARTS_SUFFIX)
+            for f, doc in ((ip.with_name(f"{book}.json"), base), (ip.with_name(f"{book}{SUFFIX_UNITS}"), units)):
+                text = json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n"
+                if not f.exists() or f.read_text(encoding="utf-8") != text:
+                    tmp = f.with_name(f".{f.name}.{os.getpid()}.tmp"); tmp.write_text(text, encoding="utf-8"); os.replace(tmp, f); n += 1
+    return n
 
 
 def verse_label_files(local_root: Path, local: dict, isos: list[str]) -> dict[Path, str]:
@@ -728,6 +750,7 @@ def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch:
     if kind == "parts":
         print(f"[publish_safe] {name}: {write_editions_files(local_root, local, isos)} {EDITIONS_NAME} file(s) written", file=sys.stderr)
         print(f"[publish_safe] {name}: {write_verse_labels(local_root, local, isos)} verse-label file(s) written", file=sys.stderr)
+        print(f"[publish_safe] {name}: {write_index_files(local_root, local, isos)} index file(s) written", file=sys.stderr)
     if not isos:
         print(f"[publish_safe] {name}: none of the selected languages has a local entry — nothing to do", file=sys.stderr)
         return {"dataset": name, "pushed": []}

@@ -47,10 +47,18 @@ whole words (compact-alignments view, by the fold):
 The files behind it:
 
 ```
-_index/MRK_parts.json      "MRK 1:1": {"units":  [["410010010011", "stem", "Ἀρχ", 0], ["410010010012", "ending", "ὴ", 0], ...],
-                                       "tokens": [["41001001001", "746", 1, 0], ["41001001002", "3588", 0, 2], ...]}
+_index/MRK.json            "MRK 1:1": {"tokens": [["41001001001", "746", 1, 0], ["41001001002", "3588", 0, 2], ...],
+                                       "unit_token": [0, 0, 1, 2, ...]}
+_index/MRK_units.json      "MRK 1:1": [["stem", "Ἀρχ"], ["ending", "ὴ"], ...]
 f/fra/fra_lsg/MRK_<fp8>.json   [..., "0:0 2:1-2 3:3 4:3-4 5:5 6:6 7:6 8:7 9:8 10:9", ...]     one string per verse of the index
 ```
+
+**Two index files per book, no field in both.** `<BOOK>.json` is all a display needs: per verse the source tokens (MACULA key, lexeme,
+content 1/0, carrier = the unit that carries the token's lexeme) and `unit_token`, the token of every unit (a unit = a word part; its
+position is the `srcOrd` the links use). Fold a unit's links onto its token and you have word-level links. `<BOOK>_units.json` adds,
+per unit in the same order, its kind and its letters; the unit's id is its token's key + its number within that token (1, 2, ...), so
+`410010010011` above is the first part of token `41001001001`. Only a unit of a token that joins two source words (key `A+B`, about
+0.4 % of the units) carries its id as a third value. `joinIndex` (fold.mjs) / `join_index` (fold.py) put the two together.
 
 `0:0` = unit 0 (Ἀρχ) links target word 0 (*Commencement*); `4:3-4` = unit 4 (the ending ου) links words 3-4 (*Évangile de*).
 Target positions count the verse's words as `bcv_tokenize.py` / `tokenize.js` (in this repo) cut them: `l’Évangile` is two words.
@@ -133,7 +141,7 @@ target part numbers of `heb_scg`, `heb_scg+llm+jev-v4` and `heb_mod+llm+jev-v4` 
 Such an edition has its own source index, because its units are Hebrew parts, not Greek ones:
 
 ```
-_index-heb_scg/<BOOK>_parts.json   the 27 NT books: units [part id, kind, text, token] and tokens [key, lexeme, content, carrier]
+_index-heb_scg/<BOOK>.json, <BOOK>_units.json   the 27 NT books, in the two-file form above (Hebrew parts as units)
 _index-heb_scg/_source.json        the hebrew-nt-source pin (tag, revision, sha256 of its files) and the rules below
 _index-heb_scg/verse_keys.tsv      every Hebrew verse that stands under a key other than its own number
 ```
@@ -160,10 +168,11 @@ unit ids: the book names and verse keys are the same in both folders, so nothing
 ## Files
 
 ```
-_index/<BOOK>_parts.json                  per verse: units [part id, kind, text, token] and tokens [key, lexeme, content, carrier]
+_index/<BOOK>.json                        per verse: tokens [key, lexeme, content, carrier] and unit_token (each unit's token)
+_index/<BOOK>_units.json                  per verse, per unit: [kind, text] (+ id for a unit of a joined token)
 _index/_source.json                       format, the word-parts pin, the parts spine's content pin
 _index/_versification_<scheme>[+...].json  key -> the edition's verse, where the numbers differ (manifest entry `verse_map`)
-_index/verses/<verse map>/<BOOK>.json     the edition's own verse label ("C:V") of every line of _index/<BOOK>_parts.json, same order
+_index/verses/<verse map>/<BOOK>.json     the edition's own verse label ("C:V") of every line of _index/<BOOK>.json, same order
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.json        ["srcOrd:span srcOrd:span ...", ...]  one string per index verse, index order
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.meta.json   per entry: method, conf, contested, bonus, rule, rend, parts[, pairs][, runs]
 <iso[0]>/<iso>/<edition>/<BOOK>_<fp8>.extra.json  the residual layer (links for units the main array leaves out)
@@ -205,7 +214,13 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   to the neighbouring source word the source grammar names: "of" after a Hebrew noun in the construct state to the next word, "the" to
   such a noun, a possessive to a Hebrew word with a pronoun suffix or from a Greek article to the genitive pronoun after it; no linked
   word is added or removed; a word moved to a unit that had no link gets a new entry that takes the method and confidence of the entry
-  it came from and 0 in `rend`, `pairs`, `lexn`). An edition carries them from its next build.
+  it came from and 0 in `rend`, `pairs`, `lexn`), `trust_score` (English: the meta channel `trust` gives every linked target word a
+  digit 0-9, the tenth of a trust score; per entry item, in entry order and separated by spaces, one digit per target position of the
+  item, lowest position first; "" where the verse was not scored. The score weighs signals the edition already carries (method, conf,
+  pairs, dom, how many words the source word has, whether another source word holds the word, source word kind x small word, the word's
+  position against the source word's other words). It was fitted on eng_BSB against Clear's human alignment; there, in the registered
+  reading, links in the lowest tenth were wrong about 90 % of the time and links in the highest about 6 %. On every other English
+  edition the score is carried UNTESTED, and its manifest entry says so. It changes no link). An edition carries them from its next build.
 - **A unit** is one part of word-parts v1.1. Greek: a Nestle 1904 word cut into preverb / augment / reduplication / stem / ending /
   fused / particle (article, relatives and indeclinables stay one `particle`). Hebrew: a MACULA part (prefixed particles and
   pronominal suffixes are already parts there) cut into prefix (yiqtol person) / stem / ending / fused. The part id is the word id
@@ -274,7 +289,7 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
 
 ```python
 from fold import fold_book
-index = json.load(open("_index/MRK_parts.json"))
+index = json.load(open("_index/MRK.json"))          # folding needs this file only
 main, meta, extra = fold_book(index, json.load(open(".../MRK_<fp8>.json")), json.load(open(".../MRK_<fp8>.meta.json")))
 ```
 

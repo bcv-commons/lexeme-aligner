@@ -228,10 +228,11 @@ def test_part_alignments_files_split_and_preflight(tmp_path):
     for n in ("MRK_0000abcd.json", "MRK_0000abcd.meta.json", "MRK_0000abcd.extra.json", "_fingerprints.txt"):
         (ed / n).write_text("[]")
     (root / "_index").mkdir()
-    (root / "_index" / "MRK_parts.json").write_text("{}")
+    for n in ("MRK_parts.json", "MRK.json", "MRK_units.json"):
+        (root / "_index" / n).write_text("{}")
     (root / "fold.py").write_text("")
-    files = ps.selected_files("part-alignments", "parts", ["fra"], root)
-    assert files == ["_index/MRK_parts.json", "f/fra/x/MRK_0000abcd.json", "f/fra/x/_fingerprints.txt", "fold.py"]
+    files = ps.selected_files("part-alignments", "parts", ["fra"], root)        # the builder's MRK_parts.json stays local
+    assert files == ["_index/MRK.json", "_index/MRK_units.json", "f/fra/x/MRK_0000abcd.json", "f/fra/x/_fingerprints.txt", "fold.py"]
     assert ps.layer_files(["fra"], "meta", root, "part-alignments") == ["f/fra/x/MRK_0000abcd.meta.json"]
     comp = {"languages": {"fra": {"editions": {"x": {"books": ["MRK"]}, "y": {"books": ["MRK"]}}}}}
     pa = {"languages": {"fra": {"editions": {"x": {"books": ["MRK", "LUK"]}}}}}
@@ -264,7 +265,8 @@ def test_an_editions_own_index_folder_is_published_with_it(tmp_path):
     for ed in ("swh_x", "swh-h_x"):
         (root / "s" / "swh" / ed).mkdir(parents=True)
         (root / "s" / "swh" / ed / "MRK_00000000.json").write_text("[]")
-    for folder, names in (("_index", ["MRK_parts.json"]), ("_index-heb_scg", ["MRK_parts.json", "_source.json", "verse_keys.tsv"])):
+    for folder, names in (("_index", ["MRK_parts.json", "MRK.json", "MRK_units.json"]),
+                          ("_index-heb_scg", ["MRK_parts.json", "MRK.json", "MRK_units.json", "_source.json", "verse_keys.tsv"])):
         (root / folder).mkdir()
         for n in names:
             (root / folder / n).write_text("{}")
@@ -273,7 +275,8 @@ def test_an_editions_own_index_folder_is_published_with_it(tmp_path):
     assert ps.parts_index_folders(root, ["swh"]) == {"_index-heb_scg"} and ps.parts_index_folders(root, ["fra"]) == set()
     assert ps.parts_index_folders(root, ["swh"], {"swh-h_x"}) == set()                    # a held edition brings nothing along
     files = ps.selected_files("part-alignments", "parts", ["swh"], root)
-    assert {"_index-heb_scg/MRK_parts.json", "_index-heb_scg/_source.json", "_index-heb_scg/verse_keys.tsv", "_index/MRK_parts.json"} <= set(files)
+    assert {"_index-heb_scg/MRK.json", "_index-heb_scg/MRK_units.json", "_index-heb_scg/_source.json", "_index-heb_scg/verse_keys.tsv",
+            "_index/MRK.json", "_index/MRK_units.json"} <= set(files) and not [f for f in files if f.endswith("_parts.json")]
     assert not [f for f in ps.selected_files("part-alignments", "parts", ["fra"], root) if f.startswith("_index-heb_scg")]
 
 
@@ -368,3 +371,15 @@ def test_stamps_are_written_one_line_per_language():
     text = ps.stamps_text(doc)
     assert json.loads(text) == doc
     assert sum('"aa": {"revision": "r1"}' in line for line in text.splitlines()) == 1
+
+
+def test_index_pair_written_from_the_builders_index(tmp_path):
+    from lexeme_aligner.index_split import join
+    root = tmp_path / "pa"; (root / "_index").mkdir(parents=True)
+    idx = {"MRK 1:1": {"units": [["410010010011", "stem", "a", 0], ["410010010012", "ending", "b", 0], ["41001001002141001001003 1", "stem", "c", 1]],
+                       "tokens": [["41001001001", "746", 1, 0], ["41001001002+41001001003", "2424", 1, 2]]}}
+    (root / "_index" / "MRK_parts.json").write_text(json.dumps(idx))
+    assert ps.write_index_files(root, {"languages": {}}, []) == 2 and ps.write_index_files(root, {"languages": {}}, []) == 0
+    base = json.loads((root / "_index" / "MRK.json").read_text()); units = json.loads((root / "_index" / "MRK_units.json").read_text())
+    assert base["MRK 1:1"] == {"tokens": idx["MRK 1:1"]["tokens"], "unit_token": [0, 0, 1]}
+    assert units["MRK 1:1"] == [["stem", "a"], ["ending", "b"], ["stem", "c", "41001001002141001001003 1"]] and join(base, units) == idx

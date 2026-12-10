@@ -1,0 +1,128 @@
+{
+ "_doc": "lexeme_aligner.trust_score model, English. Fitted by pipeline/work/trust-score-eng/model.py: logistic regression (L2, C 1.0, seed 0) on 150738 pairs of eng_BSB's FIT books (EST JOL EXO RUT EZR JON NEH 1KI 2JN PHM COL 2PE 1PE MAT PHP 1JN GAL 3JN ROM TIT 1CH NAM ZEC EPH REV JHN) against Clear's human alignment; the registered procedure of trust_score_eng_v1 (M3), refitted on the edition as rebuilt with every English switch.",
+ "rule": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1)",
+ "signals": [
+  "method",
+  "conf",
+  "pairs",
+  "dom",
+  "ntw",
+  "shared",
+  "widened",
+  "cell",
+  "pos"
+ ],
+ "intercept": 0.31851699173047443,
+ "weights": {
+  "method=E": 0.49980149704916693,
+  "method=G": 0.2826271690378719,
+  "method=e": -0.44163962078189267,
+  "method=f": -0.9401106164338886,
+  "method=g": -0.17683401409782476,
+  "method=x": 1.086215167497642,
+  "conf=1": -0.22865537232726724,
+  "conf=2": 0.5387149545987759,
+  "pairs=0": 0.827840117527355,
+  "pairs=1": -0.511781996378215,
+  "pairs=2-4": -0.1833214892344635,
+  "pairs=20+": 0.14893364449190585,
+  "pairs=5-19": 0.028389305865233024,
+  "dom=0": -0.06718755425763386,
+  "dom=1": 0.37724713652926123,
+  "ntw=1": 0.26377846217185685,
+  "ntw=2": 0.18172093628652325,
+  "ntw=3": -0.13543981618658257,
+  "shared=0": 0.4939472519342693,
+  "shared=1": -0.18388766966273587,
+  "widened=0": -0.15483787608850663,
+  "widened=1": 0.4648974583602742,
+  "cell=grc article -> other": -0.624203762933666,
+  "cell=grc article -> small": 0.5367463420773799,
+  "cell=grc conjunction -> other": 0.3251510521964603,
+  "cell=grc conjunction -> small": 0.46239400149373516,
+  "cell=grc noun -> other": -0.23069155719811082,
+  "cell=grc noun -> small": -1.5688817061336,
+  "cell=grc other content -> other": 0.009390347853326434,
+  "cell=grc other function -> other": 0.4202659624982286,
+  "cell=grc other function -> small": 0.5495695931126053,
+  "cell=grc preposition -> other": 0.4399917209491689,
+  "cell=grc preposition -> small": 0.4968032981578096,
+  "cell=grc pronoun or suffix -> other": 0.4205170976341405,
+  "cell=grc pronoun or suffix -> small": 0.5752702277729465,
+  "cell=grc verb -> other": 0.5562548196460877,
+  "cell=grc verb -> small": -0.15931717929109254,
+  "cell=hbo article -> other": 0.12828076824708104,
+  "cell=hbo article -> small": 0.08463947285969323,
+  "cell=hbo conjunction -> other": -0.3203389661295778,
+  "cell=hbo conjunction -> small": 0.008968207911324187,
+  "cell=hbo noun -> other": -0.12163390269927203,
+  "cell=hbo noun -> small": -0.38744980255188693,
+  "cell=hbo other content -> other": -0.1115602507293013,
+  "cell=hbo other content -> small": -0.23588122696927113,
+  "cell=hbo other function -> other": 0.09011078598505202,
+  "cell=hbo other function -> small": 0.11931896430100664,
+  "cell=hbo preposition -> other": 0.051949262117256166,
+  "cell=hbo preposition -> small": 0.08092913040724176,
+  "cell=hbo pronoun or suffix -> other": -0.46466576481384697,
+  "cell=hbo pronoun or suffix -> small": -0.6879732099298485,
+  "cell=hbo verb -> other": 0.3776300941544925,
+  "cell=hbo verb -> small": -0.5115242377246538,
+  "pos=alone": 0.26377846217185685,
+  "pos=edge": 0.6053585576105073,
+  "pos=far": -1.302019508695383,
+  "pos=inside": 1.3271690828103917,
+  "pos=one apart": -0.5842270116256745
+ },
+ "wrong share per tenth (ruled reading, run1; tenth, pairs, wrong share)": [
+  [
+   0.0,
+   164,
+   0.9024
+  ],
+  [
+   0.1,
+   664,
+   0.8494
+  ],
+  [
+   0.2,
+   1069,
+   0.6819
+  ],
+  [
+   0.3,
+   1317,
+   0.6507
+  ],
+  [
+   0.4,
+   2151,
+   0.5026
+  ],
+  [
+   0.5,
+   2454,
+   0.4315
+  ],
+  [
+   0.6,
+   4405,
+   0.3124
+  ],
+  [
+   0.7,
+   6289,
+   0.2401
+  ],
+  [
+   0.8,
+   15623,
+   0.1188
+  ],
+  [
+   0.9,
+   15759,
+   0.0577
+  ]
+ ]
+}

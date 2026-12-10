@@ -4,8 +4,9 @@
 //
 //   node read_verse.mjs ROOT ISO EDITION "MRK 1:1" "the verse text as the edition has it"
 //
-// In a browser: fetch the same three files (manifest.json, _index/<BOOK>_parts.json, the edition's book file) and call report().
-import { checkIndex, editionIndex, entries, foldVerse, positions } from "./fold.mjs";
+// In a browser: fetch manifest.json, _index/<BOOK>.json, _index/<BOOK>_units.json and the edition's book file, join the two index
+// files with joinIndex and call report().
+import { checkIndex, editionIndex, entries, foldVerse, joinIndex, positions } from "./fold.mjs";
 import { tokenize } from "./tokenize.js";
 
 const pad = (s, n) => String(s).padEnd(n);
@@ -46,7 +47,9 @@ async function main(argv) {
   const load = (fp) => JSON.parse(fs.readFileSync(fp, "utf8"));
   const manifest = load(path.join(root, "manifest.json"));
   const [folderName, unitIds] = editionIndex(manifest, iso, edition);   // an edition aligned against another NT source names its own
-  const index = load(path.join(root, folderName, `${book}_parts.json`));
+  const full = path.join(root, folderName, `${book}_parts.json`);       // a local build; the published form is two files
+  const index = fs.existsSync(full) ? load(full)
+    : joinIndex(load(path.join(root, folderName, `${book}.json`)), load(path.join(root, folderName, `${book}_units.json`)));
   checkIndex(index, book, edition, unitIds);
   const name = manifest.languages[iso].editions[edition].books[book];
   const folder = path.join(root, iso[0], iso, edition);

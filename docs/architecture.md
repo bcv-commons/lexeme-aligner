@@ -236,20 +236,32 @@ version and index folder per edition); `publish_safe.py` rewrites both at every 
 files `<index folder>/verses/<verse map>/<BOOK>.json` (the edition's own verse label of every index line, one file per book and map).
 
 Per-language switches of the builder live in `config/language_switches.json` (`lexeme_aligner.language_switches`): each is off for
-every language the file does not list, and each entry names the measurement it rests on. Now: `grammar_words` (English: a linked
+every language the file does not list, and each entry names the measurement it rests on. A switch holds for EVERY edition and
+source route of its language (owner 2026-12-11): the entry's `measured_on` names the editions it was measured on, and every other
+edition's manifest entry says "CARRIED: measured on ..., not on this edition". A rule that removes links removes them everywhere and
+writes each removed link to the meta channel `removed` (items `srcOrd:target:<rule>`, with `:c` where the rule is carried; rules:
+`vad` = verb_article_drop, `kind` = kind_mismatch). A rule's condition is carried whole: where an edition cannot evaluate it, the
+rule does only what is safe there. Now: `grammar_words` (English: a linked
 verb also takes the grammar words just before it), `verb_article_drop` (English: a Hebrew finite verb's link to an article is
 removed), `shared_target_low` (English, Spanish, Arabic New Testament: a small word's link to a word a content word also links
 is marked in the meta channel `low`) and `reattach` (`lexeme_aligner.small_word_reattach`; English: a small word moves to the
 neighbouring source word its source grammar names; four rules, each adopted on research's adoption bar, `small_word_reattach_v1`, and a fifth, `of-genitive-np` (Greek "of" from a content word or article, never a preposition), `near_miss_eng_v1`, 2026-12-11; Spanish: the two possessive rules, `reattach_spa_v1`) and `verb_complex` (`lexeme_aligner.verb_complex`, table
-`config/language-switches/verb_complex.<iso>.json`, one POOLED list per language since 2026-12-11; measured on HINIRV and ben_irv (config `editions`), applied as CARRIED in the language's other editions (config `mark_editions`, every changed entry item listed in the meta channel `vcx`): a finite verb linked to one word takes the auxiliaries right after it,
+`config/language-switches/verb_complex.<iso>.json`, one POOLED list per language since 2026-12-11; measured on HINIRV and ben_irv (config `measured_on`), applied as CARRIED in every other edition of the language (every changed entry item listed in the meta channel `vcx`): a finite verb linked to one word takes the auxiliaries right after it,
 at most three, from a list learned from the language's editions' own links; adopted on research's adoption bar, `verb_complex_v1` and `verb_complex_pooled_v1`; not Assamese).
 `trust_score` (`lexeme_aligner.trust_score`, model `config/language-switches/trust.eng.json`) is a step on a built edition, like
 `kind_mismatch`: it writes the meta channel `trust` (per linked target word, the tenth of a logistic trust score; fitted on eng_BSB
-against Clear, `trust_score_eng_v1`; carried untested to the other English editions). A rebuild drops the channel: run the step again. An edition built with one carries the rule's name in its manifest entry.
-`kind_mismatch` (`lexeme_aligner.kind_mismatch`; Swahili and Ganda, the Hebrew-sourced New Testament editions) is a step on a built
-edition, because it reads the `runs` channel of the three-run merge: a link between words of different kinds (Hebrew finite verb and
-target noun or uncut word; Hebrew noun and target finite verb) is removed when fewer than three runs made it and listed in the meta
-channel `kind` when all three did. It is per language, never per family: the removal did not hold in Ndebele.
+against Clear, `trust_score_eng_v1`; carried untested to the other English editions). An edition built with one carries the rule's name in its manifest entry.
+`kind_mismatch` (`lexeme_aligner.kind_mismatch`; Swahili and Ganda, every edition with a labelled cut, on both source routes;
+measured on the Hebrew-sourced New Testament editions) is a step on a built edition, because it reads the `runs` channel of the
+three-run merge: a link between words of different kinds (source finite verb and target noun or uncut word; source noun and target
+finite verb) is removed when fewer than three runs made it (and kept in `removed`) and listed in the meta channel `kind` when all
+three did. An edition built with ONE run cannot tell "fewer than three runs": there every mismatch is a mark and nothing is removed.
+Source kinds: the Hebrew-sourced NT's words table; `config/language-switches/hbo_kinds.tsv.gz` for the Hebrew Bible; the parts
+spine's ending codes for the Greek NT. It is per language, never per family: the removal did not hold in Ndebele.
+The steps on a built edition are run by `lexeme_aligner.language_steps` (kind_mismatch, then trust_score): `part_alignments` calls it
+at the end of a one-run build; `align-text --runs N` sets `ALIGNER_AFTER_BUILD=0` for its runs and runs it once after the run
+agreement, before compact is folded again. A script that merges runs itself must do the same. A step leaves an edition that already
+carries its manifest key.
 
 ## 11. Where things are in the code
 

@@ -37,6 +37,7 @@ from pathlib import Path
 
 FORMAT = "part-alignments/0.1"
 CHANNELS = ("method", "conf", "contested", "bonus", "rule", "rend", "pairs", "lexn", "dom", "parts", "fn")   # compact_align.SIDECAR_CHANNELS + pairs, lexn, dom, fn
+REMOVED_CHANNEL = "removed"                      # links a per-language rule removed (owner 2026-12-11: removed everywhere, kept here)
 SPARSE_IF_USED = ("parts", "fn")                 # written only when a book uses them
 NONE = "_"
 
@@ -162,9 +163,9 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
     grammar_words = bool(lsw.setting("grammar_words", iso)) and not llm_cell        # per-language switches (config/language_switches.json)
     article_drop = bool(lsw.setting("verb_article_drop", iso)) and not llm_cell
     reattach = (lsw.setting("reattach", iso) or None) if not llm_cell else None          # small_word_reattach: rule names
-    vc_cfg = lsw._config().get("verb_complex", {}).get(iso, {}) if lsw.setting("verb_complex", iso) and not llm_cell else {}
-    vc_mark = edition in vc_cfg.get("mark_editions", ())    # verb_complex in the language's other editions: applied, and the changed
-    verb_complex = edition in vc_cfg.get("editions", ()) or vc_mark   # links are marked (meta channel vcx) as carried, not measured there
+    verb_complex = bool(lsw.setting("verb_complex", iso)) and not llm_cell   # every edition of the language (owner 2026-12-11); where the
+    vc_mark = verb_complex and edition not in lsw.measured_on("verb_complex", iso)   # rule was not measured, the changed links are marked
+    drop_carried = edition not in lsw.measured_on("verb_article_drop", iso)          # (meta channel vcx) as carried
     words = {} if (repeat_repair.enabled() or grammar_words or article_drop or reattach or verb_complex) and not llm_cell else None   # a layer made by a model or by people is left as it is
     by_ref, side = build_compact(tag, usj_dir, heb, out_dir, books, methods, contest, cross_edition_iso=iso, all_units=True,
                                  raw_tokens=words)
@@ -216,10 +217,13 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
                 if array[n] and words.get(r):
                     through_parts = {int(z.partition(":")[0]) for z in side["parts"].get(r, "").split()}
                     array[n], _ = repeat_repair.repair_entry(array[n], index[r]["tokens"], words[r], skip=through_parts)
+        removed = [""] * len(refs)                       # links a rule removed: "srcOrd:target:<rule>[:c]" (c = carried, not measured here)
         if articles and book not in _NT:                 # verb_article_drop: a Hebrew finite verb's one-word link to an article-like word
             for n, r in enumerate(refs):
                 drop = lsw.drop_srcords(array[n], index[r]["tokens"], words.get(r) or [], articles)
                 if drop:
+                    removed[n] = " ".join(z + ":vad" + (":c" if drop_carried else "") for z in array[n].split()
+                                          if int(z.partition(":")[0]) in drop)
                     vals = {c: side[c].get(r, "") for c in side}
                     array[n], vals = lsw.remove_links(array[n], vals, drop)
                     for c, v in vals.items():
@@ -273,6 +277,8 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
                 meta[shared_target.CHANNEL] = low
         if any(vcx_marks):
             meta[vcx.MARK_CHANNEL] = vcx_marks
+        if any(removed):
+            meta[REMOVED_CHANNEL] = removed
         if any(any(v) for v in meta.values()):
             (edir / f"{book}_{digest}.meta.json").write_text(json.dumps(meta, ensure_ascii=False) + "\n", encoding="utf-8")
         written[book] = name
@@ -461,19 +467,21 @@ def main(argv=None) -> int:
         nts = spine_nt_source(SPINE_DB)
         from lexeme_aligner import repeat_repair, shared_target, language_switches as lsw
         on = lambda name: bool(lsw.setting(name, a.publish_iso)) and not a.llm_cell
+        carried = lambda name: lsw.carried_note(name, a.publish_iso, edition)
         entry = {"tag": a.iso, "methods": methods, "books": files, "source": sources.get(a.iso, {}),   # the text's licence pointer
                  **({"repeat_repair": repeat_repair.RULE} if repeat_repair.enabled() else {}),
                  **({"shared_target_low": shared_target.RULE + ("" if lsw.setting("shared_target_low", a.publish_iso) != "nt" else "; New Testament only")}
                     if any(shared_target.enabled(a.publish_iso, b) for b in files) and not a.llm_cell else {}),
-                 **({"grammar_words": lsw.GRAMMAR_WORDS_RULE} if on("grammar_words") else {}),
-                 **({"verb_article_drop": lsw.ARTICLE_RULE} if on("verb_article_drop") else {}),
+                 **({"grammar_words": lsw.GRAMMAR_WORDS_RULE + carried("grammar_words")} if on("grammar_words") else {}),
+                 **({"verb_article_drop": lsw.ARTICLE_RULE + "; each removed link is kept in the meta channel `removed`"
+                     + carried("verb_article_drop")} if on("verb_article_drop") else {}),
                  **({"reattach": __import__("lexeme_aligner.small_word_reattach", fromlist=["RULE"]).RULE.format(
-                     rules=", ".join(lsw.setting("reattach", a.publish_iso)))} if on("reattach") else {}),
+                     rules=", ".join(lsw.setting("reattach", a.publish_iso))) + carried("reattach")} if on("reattach") else {}),
                  **({"verb_complex": __import__("lexeme_aligner.verb_complex", fromlist=["RULE"]).RULE} if on("verb_complex")
-                    and edition in lsw._config()["verb_complex"][a.publish_iso].get("editions", ()) else {}),
+                    and edition in lsw.measured_on("verb_complex", a.publish_iso) else {}),
                  **({"verb_complex": __import__("lexeme_aligner.verb_complex", fromlist=["CARRIED_RULE"]).CARRIED_RULE.format(
-                     measured=", ".join(lsw._config()["verb_complex"][a.publish_iso].get("editions", ())))} if on("verb_complex")
-                    and edition in lsw._config()["verb_complex"][a.publish_iso].get("mark_editions", ()) else {}),
+                     measured=", ".join(lsw.measured_on("verb_complex", a.publish_iso)))} if on("verb_complex")
+                    and edition not in lsw.measured_on("verb_complex", a.publish_iso) else {}),
                  **({"parts": pin} if pin and used else {}), **({"nt_source": nts} if nts else {}),
                  **verse_numbering(a.iso, a.usj_dir, a.dest, SPINE_DB)}
         if a.not_in_statistics_pool:
@@ -481,6 +489,11 @@ def main(argv=None) -> int:
         if a.entry_extra:                                 # align-text --split: the split's pin (not in config/target_parts.json)
             entry.update(json.loads(a.entry_extra.read_text(encoding="utf-8")))
         update_manifest(a.dest, a.publish_iso, edition, entry, SPINE_DB)
+        from lexeme_aligner import language_steps                 # the language's steps on a built edition (kind marks, trust channel)
+        if language_steps.at_build():                             # off (ALIGNER_AFTER_BUILD=0) inside a several-run build: align-text
+            done = language_steps.after_build(a.dest, a.publish_iso, edition, a.usj_dir, SPINE_DB)   # runs them after the runs merge
+            if done:
+                print(f"[part_alignments] {edition}: language steps {json.dumps(done)}", file=sys.stderr)
     print(json.dumps({"edition": edition, "books": len(files)}))
     return 0
 

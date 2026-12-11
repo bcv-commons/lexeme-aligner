@@ -36,9 +36,9 @@ def test_config_names_the_editions_its_list_was_learned_from():
     import json
     from lexeme_aligner import language_switches as lsw
     cfg = json.loads(lsw.CONFIG.read_text(encoding="utf-8"))["verb_complex"]
-    assert cfg["hin"]["editions"] == ["HINIRV"] and cfg["ben"]["editions"] == ["ben_irv"]
+    assert cfg["hin"]["measured_on"] == ["HINIRV"] and cfg["ben"]["measured_on"] == ["ben_irv"]
     for iso, e in cfg.items():
-        assert e["editions"] and vcx.table(e["table"])
+        assert e["measured_on"] and vcx.table(e["table"])
 
 
 def test_mark_lists_the_items_the_rule_changes_and_still_stand():
@@ -50,7 +50,9 @@ def test_mark_lists_the_items_the_rule_changes_and_still_stand():
 def test_config_pooled_lists_and_carried_editions():
     from lexeme_aligner import language_switches as lsw
     c = lsw._config()["verb_complex"]
-    assert c["hin"]["editions"] == ["HINIRV"] and set(c["hin"]["mark_editions"]) == {"HINWTC", "hin_HNDSKV", "hin_cvb"}
-    assert c["ben"]["editions"] == ["ben_irv"] and set(c["ben"]["mark_editions"]) == {"BENWTC", "ben_ocv"}
+    # owner 2026-12-11: the rule holds for EVERY edition of the language; `measured_on` says where it was measured, the rest is carried
+    assert lsw.measured_on("verb_complex", "hin") == ["HINIRV"] and lsw.measured_on("verb_complex", "ben") == ["ben_irv"]
+    assert "editions" not in c["hin"] and "mark_editions" not in c["hin"]
+    assert lsw.carried_note("verb_complex", "hin", "HINIRV") == "" and "CARRIED: measured on HINIRV" in lsw.carried_note("verb_complex", "hin", "hin_cvb")
     for iso in ("hin", "ben"):
         assert "POOLED" in __import__("json").loads((vcx.REPO / c[iso]["table"]).read_text(encoding="utf-8"))["_doc"]

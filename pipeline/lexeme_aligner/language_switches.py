@@ -51,6 +51,19 @@ def setting(name: str, iso: str):
     return v or None
 
 
+def measured_on(name: str, iso: str) -> list[str]:
+    """The editions the switch was measured on for `iso` (config `measured_on`; a trust model's `fitted_on`)."""
+    e = _config().get(name, {}).get(iso, {})
+    return list(e.get("measured_on") or ([e["fitted_on"]] if e.get("fitted_on") else []))
+
+
+def carried_note(name: str, iso: str, edition: str) -> str:
+    """"" for an edition the switch was measured on, else the note its manifest entry carries (owner 2026-12-11: a repair adopted
+    for a language runs in every edition and source route of it, marked as carried where it was not measured)."""
+    m = measured_on(name, iso)
+    return "" if edition in m or not m else f"; CARRIED: measured on {', '.join(m)}, not on this edition"
+
+
 # ---- positions ------------------------------------------------------------------------------------------------------------------
 def positions(tp: str) -> list[int]:
     out = []

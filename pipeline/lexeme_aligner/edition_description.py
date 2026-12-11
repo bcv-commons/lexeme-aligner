@@ -8,6 +8,7 @@ Hebrew New Testament of Salkinson-Ginsburg (bcv-commons/hebrew-nt-source, heb_sc
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from functools import lru_cache
 from pathlib import Path
@@ -42,8 +43,14 @@ def language_name(iso: str, title: dict | None = None) -> str:
     return (title or {}).get("languageEnglishName") or _languages().get(iso) or iso
 
 
+CARRIED_RULES = {"verb_complex": "the helper-verb rule", "grammar_words": "grammar words joined to their verb",
+                 "reattach": "small words moved to the word they belong to", "verb_article_drop": "verb-to-article links removed",
+                 "kind_mismatch": "the word-kind check", "trust_score": "the trust score"}
+
+
 def describe(iso: str, edition: str, entry: dict, measured_on: dict | None = None) -> str:
-    """One edition's description. `measured_on`: {edition: the editions a carried rule was measured on} (from config)."""
+    """One edition's description. A rule of the language that was not measured on this edition is named as carried, from the entry's
+    own rule notes (`measured_on` is no longer read)."""
     src = entry.get("source")
     if isinstance(src, str):                              # a layer made by a model (Jev), never by people
         return (f"{language_name(iso)}: {edition}, an alignment layer made by a language model, not by people; read it as a "
@@ -83,17 +90,20 @@ def describe(iso: str, edition: str, entry: dict, measured_on: dict | None = Non
     else:
         unit = "by whole words"
     out = f"{language_name(iso, title)}: {name}{', ' + prov if prov else ''}. {scope[0].upper() + scope[1:]}, {link}, {unit}."
-    if "CARRIED" in str(entry.get("verb_complex", "")):
-        on = ", ".join((measured_on or {}).get(edition, ())) or "another edition of the language"
-        out += f" Its helper-verb rule is carried: measured on {on}, not on this edition."
+    carried = {}                                          # {measured on: [rule names]}: the language's rules not measured on this edition
+    for key, name in CARRIED_RULES.items():
+        m = re.search(r"CARRIED: measured on ([^;]+?), not on this edition|carried from ([^:;]+):", str(entry.get(key, "")))
+        if m:
+            carried.setdefault((m.group(1) or m.group(2)).strip(), []).append(name)
+    for on, names in carried.items():
+        out += (f" Its helper-verb rule is carried: measured on {on}, not on this edition." if names == ["the helper-verb rule"] else
+                f" Carried rules (measured on {on}, not on this edition): {', '.join(names)}.")
     return out
 
 
 def add_descriptions(manifest: dict) -> int:
     """Set `description` on every edition entry of a part-alignments manifest (in place). Returns how many entries changed."""
-    from lexeme_aligner import language_switches as lsw
-    vc = lsw._config().get("verb_complex", {})
-    measured = {ed: v.get("editions", []) for v in vc.values() for ed in v.get("mark_editions", ())}
+    measured = None
     n = 0
     for iso, lang in manifest.get("languages", {}).items():
         for ed, e in lang.get("editions", {}).items():

@@ -666,6 +666,8 @@ def main(argv: list[str] | None = None) -> int:
             renv.update(ALIGNER_SPINE_DB=str(args.source_parts), ALIGNER_WORD_SPINE_DB=str(word_spine))
         if vers.get("forced"):
             renv["ALIGNER_VERSIFICATION"] = vers["forced"]
+        if len(run_dirs) > 1:                        # the language's steps on a built edition (language_steps) read the `runs` channel:
+            renv["ALIGNER_AFTER_BUILD"] = "0"        # not inside a run; once, after the agreement is counted (below)
         runs_plan.append((rd, renv, rsteps))
     steps = runs_plan[0][2]
 
@@ -717,6 +719,8 @@ def main(argv: list[str] | None = None) -> int:
         # compact's `runs` is the fold of part-alignments' too (compact = fold(part-alignments), every channel)
         ok = run("agreement", ["lexeme_aligner.run_agreement", "--main", str(out / PART_ALIGNMENTS),
                                "--runs", *[str(rd / PART_ALIGNMENTS) for rd, _e, _s in runs_plan[1:]]])[0] == 0
+        ok = ok and run("language-steps", ["lexeme_aligner.language_steps", "--root", str(out / PART_ALIGNMENTS), "--iso", args.iso,
+                                           "--usj-dir", str(usj)], {k: v for k, v in runs_plan[0][1].items() if k != "ALIGNER_AFTER_BUILD"})[0] == 0
         name, cmd, *more = next(st for st in steps if st[0] == "compact")
         ok = ok and run("compact-refold", cmd, dict(runs_plan[0][1], **(more[0] if more else {})))[0] == 0
     elif ok and len(runs_plan) > 1:

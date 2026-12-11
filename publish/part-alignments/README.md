@@ -210,12 +210,17 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   to label n, so a reader keys the links by the edition's verses without applying the map. One file per book and verse map, shared by
   every edition with that map (name it from `_editions.json`); rewritten at every publish.
 - **Per-language rules** (2026-12-09): an edition's manifest entry names the rules its build used, each switched on only for languages
-  where it was measured to help: `grammar_words` (a linked verb also takes the grammar words just before it, e.g. "he will"),
+  where it was measured to help. From an edition's next build (2026-12-11) a language's rule is used in EVERY edition of that
+  language, whichever source text it was aligned against; where the rule was not measured on that edition, its manifest entry says
+  "CARRIED: measured on <edition>, not on this edition". A rule that removes links writes each removed link to the meta channel
+  `removed` (written like `parts`; items `srcOrd:target:<rule>`, the entry item as it stood, with `:c` at the end where the rule is
+  carried; rules `vad` = verb_article_drop, `kind` = kind_mismatch), so nothing is lost and a reader can put the links back. The rules: `grammar_words` (a linked verb also takes the grammar words just before it, e.g. "he will"),
   `verb_article_drop` (a Hebrew finite verb's link to an article is removed), `shared_target_low` (the meta channel `low`, written like
   `parts`, lists a small word's links to a target word that a content word of the verse also links: less sure, never removed),
-  `kind_mismatch` (Hebrew-sourced Swahili and Ganda New Testaments: where a Hebrew finite verb is linked to a word the cut reads as a
-  noun or leaves uncut, or a Hebrew noun to a finite verb, the link is removed when fewer than three of the three runs made it; when
-  all three made it, the meta channel `kind` lists the entry's source order: less sure, kept), `reattach` (English: a small word moves
+  `kind_mismatch` (Swahili and Ganda editions aligned by word parts; measured on the Hebrew-sourced New Testaments: where a source
+  finite verb is linked to a word the cut reads as a noun or leaves uncut, or a source noun to a finite verb, the link is removed when
+  fewer than three of the three runs made it; when all three made it, the meta channel `kind` lists the entry's source order: less
+  sure, kept. An edition built with one run cannot tell the two apart: there every such link is listed in `kind` and none is removed), `reattach` (English: a small word moves
   to the neighbouring source word the source grammar names: "of" after a Hebrew noun in the construct state to the next word, "the" to
   such a noun, a possessive to a Hebrew word with a pronoun suffix or from a Greek article to the genitive pronoun after it, and, from an edition's next build, "of" from a Greek content word or article to the genitive word after it (never from a preposition such as "out of"); no linked
   word is added or removed; a word moved to a unit that had no link gets a new entry that takes the method and confidence of the entry

@@ -12,8 +12,11 @@ def test_hebrew_sourced_nt_by_stems():
 def test_whole_words_and_layer_and_carried():
     assert "by whole words" in D.describe("xyz", "a", {"books": {"GEN": "x"}, "source": {}})
     assert "language model" in D.describe("heb", "heb_scg+llm", {"source": "llm"})
-    d = D.describe("ben", "b2", {"books": {"GEN": "x"}, "source": {}, "verb_complex": "...; CARRIED: ..."}, {"b2": ["b1"]})
+    d = D.describe("ben", "b2", {"books": {"GEN": "x"}, "source": {}, "verb_complex": "rule; CARRIED: measured on b1, not on this edition; the meta channel `vcx` lists ..."})
     assert "carried: measured on b1" in d
+    d = D.describe("eng", "e2", {"books": {"GEN": "x"}, "source": {}, "reattach": "r; CARRIED: measured on eng_BSB, not on this edition",
+                                 "trust_score": "t; carried from eng_BSB: UNTESTED on this edition"})
+    assert "Carried rules (measured on eng_BSB, not on this edition): small words moved to the word they belong to, the trust score." in d
 
 
 def test_editions_file_carries_description():

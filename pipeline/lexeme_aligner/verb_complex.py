@@ -9,7 +9,7 @@ The auxiliary list was learned once per language from the edition's own publishe
 pipeline/work/rule-pool/verb-complex/develop.py (d662373c46ef). Measured: verb_complex_v1, research's verdict 2026-12-10: adoptable for Hindi
 (F1 +.0033 / +.0034 on two builds) and Bengali (+.0075 / +.0077), not for Assamese; pipeline/work/rule-pool/verb-complex/PLAN.md and
 counted/. Owner's yes 2026-12-10 for hin and ben. Since 2026-12-11 the list is the language's POOLED list (verb_complex_pooled_v1), and the
-language's OTHER editions (config `mark_editions`) get the rule too, and every entry item it changes there is listed in the meta channel
+language's OTHER editions (every edition not in config `measured_on`) get the rule too, and every entry item it changes there is listed in the meta channel
 `vcx` as carried (measured on the edition named in `editions`, not on this one; owner 2026-12-11)."""
 from __future__ import annotations
 

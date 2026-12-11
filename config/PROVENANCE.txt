@@ -852,3 +852,10 @@ bcv-query's concept labels on the Salkinson-Ginsburg NT (labels.parquet, 60,878 
   snapshot pipeline/work/hebrew-nt-source/heb_scg-v04-concepts/): model output (Claude Opus 5.5, Jev), concepts of hebrew-word-concepts-model v0.6,
   labelled from the Hebrew alone; not published. Read through $ALIGNER_PAIR_CONCEPTS (compact_align.py) to count `pairs` / `lexn` / `dom` of
   swh-hm_ulb and lug-hm_bib per concept; no label is in a published file.
+
+config/language-switches/hbo_kinds.tsv.gz  (2026-12-11)
+  what:    Hebrew Bible part key -> n (noun) | f (finite verb: qatal, wayyiqtol, yiqtol, weqatal, jussive, cohortative); 146,281 + 52,171 rows
+  from:    MACULA Hebrew word class and verb form per part (CC BY 4.0), via geza part-context 0.4
+           (datasets/macula/data/clause-flat-2026-12-09b/part-context-6/parts.parquet, sha256 590fb4aadff2..., side tanakh)
+  sha256:  d4df10d2807f...
+  used by: lexeme_aligner.kind_mismatch (source kinds on the Hebrew Bible route), as hbo_finite_verbs.txt.gz is by language_switches

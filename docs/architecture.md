@@ -240,7 +240,9 @@ every language the file does not list, and each entry names the measurement it r
 verb also takes the grammar words just before it), `verb_article_drop` (English: a Hebrew finite verb's link to an article is
 removed), `shared_target_low` (English, Spanish, Arabic New Testament: a small word's link to a word a content word also links
 is marked in the meta channel `low`) and `reattach` (`lexeme_aligner.small_word_reattach`; English: a small word moves to the
-neighbouring source word its source grammar names; four rules, each adopted on research's adoption bar, `small_word_reattach_v1`; Spanish: the two possessive rules, `reattach_spa_v1`).
+neighbouring source word its source grammar names; four rules, each adopted on research's adoption bar, `small_word_reattach_v1`; Spanish: the two possessive rules, `reattach_spa_v1`) and `verb_complex` (`lexeme_aligner.verb_complex`, table
+`config/language-switches/verb_complex.<iso>.json`; Hindi and Bengali: a finite verb linked to one word takes the auxiliaries right after it,
+at most three, from a list learned once from the edition's own links; adopted on research's adoption bar, `verb_complex_v1`; not Assamese).
 `trust_score` (`lexeme_aligner.trust_score`, model `config/language-switches/trust.eng.json`) is a step on a built edition, like
 `kind_mismatch`: it writes the meta channel `trust` (per linked target word, the tenth of a logistic trust score; fitted on eng_BSB
 against Clear, `trust_score_eng_v1`; carried untested to the other English editions). A rebuild drops the channel: run the step again. An edition built with one carries the rule's name in its manifest entry.

@@ -1,0 +1,32 @@
+from lexeme_aligner import verb_complex as vcx
+
+FIN = frozenset({"010010010011"})
+AUX = frozenset({"aux1", "aux2"})
+TOK = [["010010010011", "1254", 1, 0], ["010010010021", "0430", 1, 1]]   # a finite verb (unit 0) and a noun (unit 1)
+
+
+def test_verb_takes_following_auxiliaries_and_others_lose_them():
+    # words: noun verb aux1 aux2 other; verb linked to word 1, noun to words 0 and 3
+    new, k = vcx.widen("0:1 1:0,3", TOK, ["n", "v", "aux1", "aux2", "x"], FIN, AUX)
+    assert new == "0:1-3 1:0" and k == 2
+
+
+def test_tail_stops_at_first_word_not_in_list_and_at_three():
+    new, _ = vcx.widen("0:0", TOK, ["v", "aux1", "x", "aux2"], FIN, AUX)
+    assert new == "0:0-1"
+    new, _ = vcx.widen("0:0", TOK, ["v", "aux1", "aux2", "aux1", "aux2"], FIN, AUX)
+    assert new == "0:0-3"
+
+
+def test_verb_linked_to_two_words_or_not_finite_is_left():
+    assert vcx.widen("0:0-1", TOK, ["v", "w", "aux1"], FIN, AUX) == ("0:0-1", 0)
+    assert vcx.widen("1:0", TOK, ["n", "aux1"], FIN, AUX) == ("1:0", 0)
+
+
+def test_item_left_empty_is_removed():
+    new, _ = vcx.widen("0:0 1:1", TOK, ["v", "aux1"], FIN, AUX)
+    assert new == "0:0-1"
+
+
+def test_unknown_item_leaves_verse():
+    assert vcx.widen("0:0 1:_", TOK, ["v", "aux1"], FIN, AUX) == ("0:0 1:_", 0)

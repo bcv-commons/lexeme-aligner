@@ -162,7 +162,8 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
     grammar_words = bool(lsw.setting("grammar_words", iso)) and not llm_cell        # per-language switches (config/language_switches.json)
     article_drop = bool(lsw.setting("verb_article_drop", iso)) and not llm_cell
     reattach = (lsw.setting("reattach", iso) or None) if not llm_cell else None          # small_word_reattach: rule names
-    words = {} if (repeat_repair.enabled() or grammar_words or article_drop or reattach) and not llm_cell else None   # a layer made by a model or by people is left as it is
+    verb_complex = bool(lsw.setting("verb_complex", iso)) and not llm_cell              # verb_complex: auxiliaries join the verb
+    words = {} if (repeat_repair.enabled() or grammar_words or article_drop or reattach or verb_complex) and not llm_cell else None   # a layer made by a model or by people is left as it is
     by_ref, side = build_compact(tag, usj_dir, heb, out_dir, books, methods, contest, cross_edition_iso=iso, all_units=True,
                                  raw_tokens=words)
     from lexeme_aligner import takedown
@@ -190,6 +191,9 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
     if reattach:
         from lexeme_aligner import small_word_reattach as swr
         swr_tab = swr.table(lsw._config()["reattach"][iso]["table"]); swr_parts = swr.word_parts(spine_db, books)
+    if verb_complex:
+        from lexeme_aligner import verb_complex as vcx
+        vc_aux = vcx.table(lsw._config()["verb_complex"][iso]["table"]); vc_fin = vcx.finite_keys(spine_db)
     switch_counts = collections.Counter()
     for book in books:
         usj_path = usj_dir / f"{_BOOK_FILE_NUM[book]}-{book}.json"
@@ -232,6 +236,15 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
                     for c, v in vals.items():
                         side[c][r] = v
                     array[n] = new; switch_counts["reattach"] += len(moves)
+        if verb_complex:                                 # verb_complex: a finite verb's auxiliaries after it join its link
+            from lexeme_aligner.small_word_reattach import realign
+            for n, r in enumerate(refs):
+                new, k = vcx.widen(array[n], index[r]["tokens"], [w.lower() for w in words.get(r) or []], vc_fin, vc_aux)
+                if new != array[n]:
+                    vals = realign(array[n], new, {}, {c: side[c].get(r, "") for c in side})
+                    for c, v in vals.items():
+                        side[c][r] = v
+                    array[n] = new; switch_counts["verb_complex"] += k
         if not any(array):
             continue
         book_fp, chapter_fps = tf.usj_fingerprints(usj_path)
@@ -447,6 +460,7 @@ def main(argv=None) -> int:
                  **({"verb_article_drop": lsw.ARTICLE_RULE} if on("verb_article_drop") else {}),
                  **({"reattach": __import__("lexeme_aligner.small_word_reattach", fromlist=["RULE"]).RULE.format(
                      rules=", ".join(lsw.setting("reattach", a.publish_iso)))} if on("reattach") else {}),
+                 **({"verb_complex": __import__("lexeme_aligner.verb_complex", fromlist=["RULE"]).RULE} if on("verb_complex") else {}),
                  **({"parts": pin} if pin and used else {}), **({"nt_source": nts} if nts else {}),
                  **verse_numbering(a.iso, a.usj_dir, a.dest, SPINE_DB)}
         if a.not_in_statistics_pool:

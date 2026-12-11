@@ -7,14 +7,35 @@ code that makes them. Everything is published as open data on Hugging Face under
 *anaf* (עָנָף) is Hebrew for "branch". Until December 2026 this repository was called `lexeme-aligner`; old links
 redirect. The Python package (`lexeme_aligner`), the command (`lexeme-aligner`) and the dataset names have not changed.
 
+## What we aim for
+
+**Reliable word links for every language, each marked with how sure it is.** The case we build for is a language with a New
+Testament and no alignment made by people. Languages that have one (English, Spanish, Arabic, Hindi, Bengali, Swahili, Ganda and
+others) are where an idea is measured first; the gain that counts is what then reaches the other languages.
+
+- **Structure and links in a loop.** What a language does (how its words divide into parts, which small words go with a verb,
+  which word kinds belong together) is learned from the links, and then corrects and extends the links. Every rule is planned
+  with its bar before it is counted, counted once, and judged by a project other than the one that built it.
+- **A rule adopted for a language is used for every text of that language**, on every source it was aligned against (Greek,
+  Hebrew, any later source). Where it was not measured, each change it makes is marked as carried. A rule that removes links keeps
+  every removed link in a side channel, so nothing is lost without a trace. A rule is not carried to another language without a
+  measurement there.
+- **Confidence on every link, not pass or fail.** Every measured signal (how many runs agree, how many methods agree, a word-kind
+  mismatch, a trust score) is published beside the link, so a user can choose how strict to be.
+- **The language analysis is moving to its own project**, [lashon](https://github.com/bcv-commons/lashon): one versioned
+  description ("kit") per language, open also to texts other than the Bible. anaf keeps the alignments and applies the kits.
+  The source side (Hebrew and Greek analysis) is [geza](https://github.com/bcv-commons/geza).
+
 ## Use the data
 
 You need no installation and no clone: the datasets are plain files.
 
 ### Which words render this verse: `part-alignments`
 
-For every edition (2,375 texts in 1,808 languages), verse by verse: each **part** of each Greek or Hebrew word (stem,
-ending, prefix) linked to the words of the translation.
+For every edition (2,386 texts in 1,808 languages), verse by verse: each **part** of each Greek or Hebrew word (stem,
+ending, prefix) linked to the words of the translation. Every edition's entry carries a plain-language `description` of what it
+is: which text, which books, linked to which source, by whole words or by word parts. For Swahili, Ganda, Ndebele and Zinza the
+New Testament is also linked to a Hebrew translation of it (Salkinson-Ginsburg), part to part.
 [**bcv-commons/part-alignments**](https://huggingface.co/datasets/bcv-commons/part-alignments), CC BY 4.0.
 
 Part of one verse, as the dataset's own reader prints it:
@@ -30,7 +51,9 @@ $ python read_verse.py . fra fra_lsg "MRK 1:1" "Commencement de l’Évangile de
 
 The dataset ships `read_verse.py`, a fold library that gives the same links by whole words (`fold.py`,
 `fold.mjs`) and the tokenizer the word positions refer to. The format, the verse-numbering rule and the trust signals are
-in its card: [publish/part-alignments/README.md](publish/part-alignments/README.md). The translation texts are not in the
+in its card: [publish/part-alignments/README.md](publish/part-alignments/README.md). The trust signals sit in `-meta` beside
+the links: `conf` and `method` (how the link was found), `runs` (how many of three runs made it), and per language `kind`, `vcx`,
+`low`, `trust` and `removed`; the card says what each means and in which languages it is used. The translation texts are not in the
 dataset: each edition's manifest entry points to its source and licence.
 
 ### How a language renders a word: `lexeme-alignments`
@@ -50,7 +73,7 @@ Schema, the Strong's number bridge and worked examples: [publish/lexeme-alignmen
 ### All datasets
 
 Each has a card in `publish/<name>/README.md` (the same text as on Hugging Face) and a `manifest.json` that lists what
-is in it. The manifests are the current record; counts here are of 2026-12-08.
+is in it. The manifests are the current record; counts here are of 2026-12-11.
 
 | Dataset | What it holds | Licence |
 |---|---|---|

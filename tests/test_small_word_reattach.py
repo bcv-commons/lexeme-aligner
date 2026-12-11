@@ -50,3 +50,30 @@ def test_spanish_setting_and_table():
     measured = swr.REPO / "pipeline/work/reattach-other/reattach.spa.json"
     if measured.exists():
         assert tab["possessive"] == set(json.loads(measured.read_text(encoding="utf-8"))["possessive"])
+
+
+def _son_of_god(giver):
+    # "son of God": word 1 (`giver`) holds "son of"; word 2 = genitive noun God, linked after "of"
+    units = [["4000100100111", "stem", "n", 0], ["4000100100211", "stem", "g", 1]]
+    tokens = [["40001001001", "5207", 1, 0], ["40001001002", "2316", 1, 1]]
+    F = {"40001001001": [giver], "40001001002": [_f("grc:2316", case="genitive")]}
+    return units, tokens, F
+
+
+def test_of_genitive_np_moves_from_a_content_word():
+    units, tokens, F = _son_of_god(_f("grc:5207", case="nominative"))
+    new, moves, _ = swr.reattach("0:0-1 1:2", units, tokens, ["son", "of", "god"], F, TAB, rules=("of-genitive-np",))
+    assert new == "0:0 1:1-2" and [m[0] for m in moves] == ["of-genitive-np"]
+
+
+def test_of_genitive_np_never_moves_from_a_preposition():
+    # "out of": a preposition (no content part, not an article) holds "of": of-genitive would move it, of-genitive-np does not
+    units, tokens, F = _son_of_god(_f("grc:1537", cont=False, kind="stem"))
+    assert swr.reattach("0:0-1 1:2", units, tokens, ["out", "of", "god"], F, TAB, rules=("of-genitive-np",))[1] == []
+    assert [m[0] for m in swr.reattach("0:0-1 1:2", units, tokens, ["out", "of", "god"], F, TAB, rules=("of-genitive",))[1]] == ["of-genitive"]
+
+
+def test_english_setting_has_of_genitive_np_not_of_genitive():
+    from lexeme_aligner import language_switches as lsw
+    v = lsw._config()["reattach"]["eng"]["value"]
+    assert "of-genitive-np" in v and "of-genitive" not in v and "to-article" not in v

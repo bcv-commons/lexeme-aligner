@@ -130,8 +130,10 @@ Most editions link their New Testament to the Greek text. An edition whose id ca
 (`swh-hm_ulb`; `m` = by word parts) links it to a Hebrew New Testament instead: Salkinson-Ginsburg (`heb_scg`), as analysed in
 [`bcv-commons/hebrew-nt-source`](https://huggingface.co/datasets/bcv-commons/hebrew-nt-source) (CC BY 4.0). The same translation can
 have both: `swh_ulb` (Greek) and `swh-hm_ulb` (Hebrew) are two editions of one text. Editions so far: `swh-hm_ulb`
-(Swahili), `lug-hm_bib` (Ganda), `zin-hm_wbt` (Zinza). The Swahili and Ganda ones link the stems of divided words only (their `parts`
-pin has `link` = `stems`), as their Greek-sourced editions do.
+(Swahili), `lug-hm_bib` (Ganda), `zin-hm_wbt` (Zinza), `nde-hm_bib` (North Ndebele, 2026-12-11). The Swahili, Ganda and Ndebele ones
+link the stems of divided words only (their `parts` pin has `link` = `stems`), as their Greek-sourced editions do. `nde-hm_bib` stands
+beside `nde_bib`, which links the whole Bible by whole words: its cut is the Ndebele cut learned on the New Testament, with words that
+cut leaves whole re-read by the edition's own parts (measured on a fresh two-way reference sample before it was adopted).
 
 Since 2026-12-07 `_index-heb_scg` follows hebrew-nt-source **v0.6** (before: v0.4), and all three editions are aligned on it anew. Against v0.4,
 29 words are cut differently, so **some unit ids now name another part**: carry ids over with that release's `heb_scg/id_map_v0.4.tsv` (an id
@@ -198,7 +200,10 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   source's, the file's map is empty), the
   `tokenizer_version` and `index` (the parts index folder the edition is keyed to: `_index`, or e.g. `_index-heb_scg` for a New
   Testament aligned to the Hebrew New Testament), so a reader need not load the whole `manifest.json`. Written from the manifest at
-  every publish of the language.
+  every publish of the language. Since 2026-12-11 also `description`: one plain-language sentence per edition (language, translation
+  title where the catalogue gives one, where the text came from, which books, what it is linked to, by whole words or by word parts,
+  and any rule carried from another edition), the same text as the manifest entry's `description`. Read it to tell editions of one
+  language apart; the other fields stay the ones to read by program.
 - **Links in the edition's own verse numbering** (2026-12-09): `<index folder>/verses/<verse map without .json>/<BOOK>.json` is a list
   with one label per line of that book's parts index, in the same order: the verse as THIS edition numbers it (`"31:55"` where the
   source has GEN 32:1; `"3:title"` for a Psalm superscription the edition leaves unnumbered). Line n of an edition's book file belongs
@@ -212,9 +217,9 @@ bcv_tokenize.py / tokenize.js             the tokenizer every target position re
   noun or leaves uncut, or a Hebrew noun to a finite verb, the link is removed when fewer than three of the three runs made it; when
   all three made it, the meta channel `kind` lists the entry's source order: less sure, kept), `reattach` (English: a small word moves
   to the neighbouring source word the source grammar names: "of" after a Hebrew noun in the construct state to the next word, "the" to
-  such a noun, a possessive to a Hebrew word with a pronoun suffix or from a Greek article to the genitive pronoun after it; no linked
+  such a noun, a possessive to a Hebrew word with a pronoun suffix or from a Greek article to the genitive pronoun after it, and, from an edition's next build, "of" from a Greek content word or article to the genitive word after it (never from a preposition such as "out of"); no linked
   word is added or removed; a word moved to a unit that had no link gets a new entry that takes the method and confidence of the entry
-  it came from and 0 in `rend`, `pairs`, `lexn`; Spanish, from an edition's next build: the two possessive moves only), `verb_complex` (Hindi HINIRV, Bengali ben_irv only, the editions its word lists were learned from; from an edition's next build: a source finite verb linked to one word also takes the auxiliary words right after it, at most three, from a list learned once from the edition's own links; those words leave any other source word's link in the verse; an item left without a word is removed with its meta values), `trust_score` (English: the meta channel `trust` gives every linked target word a
+  it came from and 0 in `rend`, `pairs`, `lexn`; Spanish, from an edition's next build: the two possessive moves only), `verb_complex` (Hindi and Bengali, from an edition's next build: a source finite verb linked to one word also takes the auxiliary words right after it, at most three, from one list per language learned from its editions' own links; those words leave any other source word's link in the verse; an item left without a word is removed with its meta values. Measured on HINIRV and ben_irv; in the other Hindi and Bengali editions it is CARRIED, not measured there: their manifest entry says so, and the meta channel `vcx` lists, like `kind`, the source order of every entry item the rule changed), `trust_score` (English: the meta channel `trust` gives every linked target word a
   digit 0-9, the tenth of a trust score; per entry item, in entry order and separated by spaces, one digit per target position of the
   item, lowest position first; "" where the verse was not scored. The score weighs signals the edition already carries (method, conf,
   pairs, dom, how many words the source word has, whether another source word holds the word, source word kind x small word, the word's

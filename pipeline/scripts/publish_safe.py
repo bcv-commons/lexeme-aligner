@@ -285,6 +285,11 @@ STAMPS_NAME = "published.json"
 
 
 def entry_sha(entry: dict) -> str:
+    """sha256 of a manifest entry (sorted keys); part-alignments' edition `description` is left out: it is made at every publish
+    (lexeme_aligner.edition_description), never stored in the local manifest"""
+    if isinstance(entry, dict) and isinstance(entry.get("editions"), dict):
+        entry = {**entry, "editions": {ed: ({k: v for k, v in e.items() if k != "description"} if isinstance(e, dict) else e)
+                                       for ed, e in entry["editions"].items()}}
     return hashlib.sha256(json.dumps(entry, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
@@ -648,10 +653,11 @@ EDITIONS_NAME = "_editions.json"
 
 
 def editions_file(entry: dict) -> dict:
-    """{edition: {verse_map, tokenizer_version, index}} of one part-alignments language entry: what a client needs to read an edition
+    """{edition: {verse_map, tokenizer_version, index, description}} of one part-alignments language entry: what a client needs to read an edition
     without the whole manifest (bibel.wiki 2026-12-09). index = the folder of the edition's parts index (`_index` unless the entry names
     another, e.g. `_index-heb_scg`); verse_map None when the edition has none."""
-    return {ed: {"verse_map": v.get("verse_map"), "tokenizer_version": v.get("tokenizer_version"), "index": v.get("index", "_index")}
+    return {ed: {"verse_map": v.get("verse_map"), "tokenizer_version": v.get("tokenizer_version"), "index": v.get("index", "_index"),
+                 **({"description": v["description"]} if v.get("description") else {})}
             for ed, v in sorted(entry.get("editions", {}).items())}
 
 
@@ -747,7 +753,9 @@ def publish_dataset(name: str, isos: list[str], push: bool, chunk: int, scratch:
         print(f"[publish_safe] {name}: NOT published {lid} — {w} ({FA_PUBLISH.name})", file=sys.stderr)
     held = set(why)
     isos = [i for i in isos if i in local.get("languages", {})]
-    if kind == "parts":
+    if kind == "parts":                                        # a plain-language description per edition (owner 2026-12-11)
+        from lexeme_aligner.edition_description import add_descriptions
+        print(f"[publish_safe] {name}: {add_descriptions(local)} edition description(s) set", file=sys.stderr)
         print(f"[publish_safe] {name}: {write_editions_files(local_root, local, isos)} {EDITIONS_NAME} file(s) written", file=sys.stderr)
         print(f"[publish_safe] {name}: {write_verse_labels(local_root, local, isos)} verse-label file(s) written", file=sys.stderr)
         print(f"[publish_safe] {name}: {write_index_files(local_root, local, isos)} index file(s) written", file=sys.stderr)
@@ -938,6 +946,36 @@ def seed_stamps(names: list[str]) -> int:
     return 0
 
 
+def push_descriptions(push: bool, chunk: int) -> int:
+    """--descriptions-only: HF's own part-alignments manifest + `description` per edition, and <i>/<iso>/_editions.json for every language
+    from it. Every edition entry must stay equal to HF's but for `description` (checked); a fresh staging folder each time."""
+    import copy, time
+    from lexeme_aligner.edition_description import add_descriptions
+    from lexeme_aligner.hf_bulk_publish import publish_chunked
+    repo = DATASETS["part-alignments"][0]
+    hf = hf_manifest(repo, REPO / "pipeline/work/publish-scratch/descriptions")
+    new = copy.deepcopy(hf); n = add_descriptions(new)
+    for iso, lang in hf["languages"].items():                   # nothing but the description may differ
+        for ed, e in lang["editions"].items():
+            assert {k: v for k, v in new["languages"][iso]["editions"][ed].items() if k != "description"} == \
+                   {k: v for k, v in e.items() if k != "description"}, (iso, ed)
+        assert set(new["languages"][iso]) == set(lang), iso
+    stage = STAGING / f"part-alignments-descriptions-{time.strftime('%Y%m%d-%H%M%S')}"
+    stage.mkdir(parents=True, exist_ok=False)
+    (stage / "manifest.json").write_text(json.dumps(new, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    files = ["manifest.json"]
+    for iso, e in sorted(new["languages"].items()):
+        d = stage / iso[0] / iso; d.mkdir(parents=True, exist_ok=True)
+        (d / EDITIONS_NAME).write_text(json.dumps(editions_file(e), indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+        files.append(f"{iso[0]}/{iso}/{EDITIONS_NAME}")
+    print(f"[publish_safe] descriptions: {n} edition description(s) set on HF's manifest; {len(files)} file(s) staged in {stage}",
+          file=sys.stderr)
+    publish_chunked(stage, repo, files, create=False, dry_run=not push, chunk_size=chunk, label="part-alignments descriptions",
+                    detect_deletions=False)
+    print(f"[publish_safe] descriptions: {'PUSHED' if push else 'dry run only — nothing pushed (add --push)'}", file=sys.stderr)
+    return 0
+
+
 def main() -> int:
     from lexeme_aligner.hf_bulk_publish import install_timeout
     install_timeout()                       # every HF call of this run (manifest download, preflight, verify), not only the commits
@@ -967,7 +1005,13 @@ def main() -> int:
     ap.add_argument("--seed-stamps", action="store_true",
                     help="no publishing: read each --datasets repo's manifest on HF and stamp (published.json, `seeded`) the languages "
                          "whose local entry equals it; for datasets pushed before the stamps existed")
+    ap.add_argument("--descriptions-only", action="store_true",
+                    help="part-alignments only: take the manifest ON HUGGING FACE, set every edition's plain-language `description` "
+                         "(lexeme_aligner.edition_description) and upload that manifest and every language's _editions.json made from it; "
+                         "no other file, no entry changed otherwise (owner 2026-12-11). Dry run unless --push")
     args = ap.parse_args()
+    if args.descriptions_only:
+        return push_descriptions(args.push, args.chunk_size)
     if args.drift:
         return print_drift()
     if args.seed_stamps:

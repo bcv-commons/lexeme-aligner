@@ -162,8 +162,9 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
     grammar_words = bool(lsw.setting("grammar_words", iso)) and not llm_cell        # per-language switches (config/language_switches.json)
     article_drop = bool(lsw.setting("verb_article_drop", iso)) and not llm_cell
     reattach = (lsw.setting("reattach", iso) or None) if not llm_cell else None          # small_word_reattach: rule names
-    verb_complex = (bool(lsw.setting("verb_complex", iso)) and not llm_cell                 # verb_complex: auxiliaries join the verb,
-                    and edition in lsw._config()["verb_complex"][iso].get("editions", ()))  # only in the editions its list was learned from
+    vc_cfg = lsw._config().get("verb_complex", {}).get(iso, {}) if lsw.setting("verb_complex", iso) and not llm_cell else {}
+    vc_mark = edition in vc_cfg.get("mark_editions", ())    # verb_complex in the language's other editions: applied, and the changed
+    verb_complex = edition in vc_cfg.get("editions", ()) or vc_mark   # links are marked (meta channel vcx) as carried, not measured there
     words = {} if (repeat_repair.enabled() or grammar_words or article_drop or reattach or verb_complex) and not llm_cell else None   # a layer made by a model or by people is left as it is
     by_ref, side = build_compact(tag, usj_dir, heb, out_dir, books, methods, contest, cross_edition_iso=iso, all_units=True,
                                  raw_tokens=words)
@@ -237,15 +238,20 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
                     for c, v in vals.items():
                         side[c][r] = v
                     array[n] = new; switch_counts["reattach"] += len(moves)
+        vcx_marks = [""] * len(refs) if vc_mark else []
         if verb_complex:                                 # verb_complex: a finite verb's auxiliaries after it join its link
             from lexeme_aligner.small_word_reattach import realign
             for n, r in enumerate(refs):
-                new, k = vcx.widen(array[n], index[r]["tokens"], [w.lower() for w in words.get(r) or []], vc_fin, vc_aux)
+                w = [w.lower() for w in words.get(r) or []]
+                if vc_mark:                              # the language's other editions: the items the rule changes, marked as carried
+                    vcx_marks[n] = vcx.mark_entry(array[n], index[r]["tokens"], w, vc_fin, vc_aux)
+                new, k = vcx.widen(array[n], index[r]["tokens"], w, vc_fin, vc_aux)
                 if new != array[n]:
                     vals = realign(array[n], new, {}, {c: side[c].get(r, "") for c in side})
                     for c, v in vals.items():
                         side[c][r] = v
                     array[n] = new; switch_counts["verb_complex"] += k
+            switch_counts["verb_complex_carried_items"] += sum(len(m.split()) for m in vcx_marks)
         if not any(array):
             continue
         book_fp, chapter_fps = tf.usj_fingerprints(usj_path)
@@ -265,6 +271,8 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
             low = [shared_target.low_entry(array[n], index[r]["tokens"], side["parts"].get(r, "")) for n, r in enumerate(refs)]
             if any(low):
                 meta[shared_target.CHANNEL] = low
+        if any(vcx_marks):
+            meta[vcx.MARK_CHANNEL] = vcx_marks
         if any(any(v) for v in meta.values()):
             (edir / f"{book}_{digest}.meta.json").write_text(json.dumps(meta, ensure_ascii=False) + "\n", encoding="utf-8")
         written[book] = name
@@ -463,6 +471,9 @@ def main(argv=None) -> int:
                      rules=", ".join(lsw.setting("reattach", a.publish_iso)))} if on("reattach") else {}),
                  **({"verb_complex": __import__("lexeme_aligner.verb_complex", fromlist=["RULE"]).RULE} if on("verb_complex")
                     and edition in lsw._config()["verb_complex"][a.publish_iso].get("editions", ()) else {}),
+                 **({"verb_complex": __import__("lexeme_aligner.verb_complex", fromlist=["CARRIED_RULE"]).CARRIED_RULE.format(
+                     measured=", ".join(lsw._config()["verb_complex"][a.publish_iso].get("editions", ())))} if on("verb_complex")
+                    and edition in lsw._config()["verb_complex"][a.publish_iso].get("mark_editions", ()) else {}),
                  **({"parts": pin} if pin and used else {}), **({"nt_source": nts} if nts else {}),
                  **verse_numbering(a.iso, a.usj_dir, a.dest, SPINE_DB)}
         if a.not_in_statistics_pool:

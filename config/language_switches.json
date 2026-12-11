@@ -49,10 +49,11 @@
     "of-construct",
     "the-construct",
     "possessive-suffix",
-    "possessive-pronoun"
+    "possessive-pronoun",
+    "of-genitive-np"
    ],
    "table": "config/language-switches/reattach.eng.json",
-   "source": "research's verdict: small_word_reattach_v1 (adoption bar held for these four: F1 +.0097/+.0096, +.0023/+.0022, +.0003/+.0004, +.0044/+.0030 in two runs; of-genitive missed A2, to-article missed A1; the four not measured as a set; pipeline/work/small-word-reattach/RESULT.md); owner 2026-12-09"
+   "source": "research's verdict: small_word_reattach_v1 (adoption bar held for these four: F1 +.0097/+.0096, +.0023/+.0022, +.0003/+.0004, +.0044/+.0030 in two runs; of-genitive missed A2, to-article missed A1; the four not measured as a set; pipeline/work/small-word-reattach/RESULT.md); owner 2026-12-09. of-genitive-np: research's verdict near_miss_eng_v1 (adoptable: F1 +.0044 / +.0030 on unread NT books, the two runs agree only narrowly; pipeline/work/near-miss/, counted.json b3b0eab21bb2); owner 2026-12-11 (relayed by research, confirmed in this session)"
   },
   "spa": {
    "value": [
@@ -75,18 +76,22 @@
   "hin": {
    "value": "arm M",
    "table": "config/language-switches/verb_complex.hin.json",
-   "source": "research's verdict: verb_complex_v1 (adoption bar held on two builds: F1 +.0033 / +.0034; precision and function-part F1 within the bar; Assamese missed A2; pipeline/work/rule-pool/verb-complex/PLAN.md, counted/); owner 2026-12-10",
+   "source": "research's verdict: verb_complex_v1 (adoption bar held on two builds: F1 +.0033 / +.0034; precision and function-part F1 within the bar; Assamese missed A2; pipeline/work/rule-pool/verb-complex/PLAN.md, counted/); owner 2026-12-10. LIST: the language's POOLED list since 2026-12-11 (verb_complex_pooled_v1 B1 + B2 held, research; pooled list -.0012 / -.0009 F1 against HINIRV's own list, inside B2; PLAN-pooled.md, counted/pooled.*); owner 2026-12-11 (relayed by research, confirmed in this session)",
    "editions": [
     "HINIRV"
-   ]
+   ],
+   "mark_editions": ["HINWTC", "hin_HNDSKV", "hin_cvb"],
+   "mark_source": "owner 2026-12-11 (directly, this session): the rule is APPLIED in the language's other editions too, and every entry item it changes there is listed in the meta channel vcx as carried (measured on HINIRV, not on that edition); research had advised a mark only"
   },
   "ben": {
    "value": "arm M",
    "table": "config/language-switches/verb_complex.ben.json",
-   "source": "research's verdict: verb_complex_v1 (adoption bar held on two builds: F1 +.0075 / +.0077; precision and function-part F1 within the bar; Assamese missed A2; pipeline/work/rule-pool/verb-complex/PLAN.md, counted/); owner 2026-12-10",
+   "source": "research's verdict: verb_complex_v1 (adoption bar held on two builds: F1 +.0075 / +.0077; precision and function-part F1 within the bar; Assamese missed A2; pipeline/work/rule-pool/verb-complex/PLAN.md, counted/); owner 2026-12-10. LIST: the language's POOLED list since 2026-12-11 (verb_complex_pooled_v1 B1 + B2 held, research; pooled list equal to or better than ben_irv's own; PLAN-pooled.md, counted/pooled.*); owner 2026-12-11 (relayed by research, confirmed in this session)",
    "editions": [
     "ben_irv"
-   ]
+   ],
+   "mark_editions": ["BENWTC", "ben_ocv"],
+   "mark_source": "owner 2026-12-11 (directly, this session): the rule is APPLIED in the language's other editions too, and every entry item it changes there is listed in the meta channel vcx as carried (measured on ben_irv, not on that edition); research had advised a mark only"
   }
  }
 }

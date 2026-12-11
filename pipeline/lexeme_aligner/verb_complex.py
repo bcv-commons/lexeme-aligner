@@ -8,7 +8,9 @@ Greek from the parts spine's verb ending codes with mood indicative / subjunctiv
 The auxiliary list was learned once per language from the edition's own published links (no reference) by the registered rule r2 of
 pipeline/work/rule-pool/verb-complex/develop.py (d662373c46ef). Measured: verb_complex_v1, research's verdict 2026-12-10: adoptable for Hindi
 (F1 +.0033 / +.0034 on two builds) and Bengali (+.0075 / +.0077), not for Assamese; pipeline/work/rule-pool/verb-complex/PLAN.md and
-counted/. Owner's yes 2026-12-10 for hin and ben."""
+counted/. Owner's yes 2026-12-10 for hin and ben. Since 2026-12-11 the list is the language's POOLED list (verb_complex_pooled_v1), and the
+language's OTHER editions (config `mark_editions`) get the rule too, and every entry item it changes there is listed in the meta channel
+`vcx` as carried (measured on the edition named in `editions`, not on this one; owner 2026-12-11)."""
 from __future__ import annotations
 
 import json
@@ -17,6 +19,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 RULE = "verb-complex/1 (a finite verb linked to one word takes the auxiliary words right after it, at most 3, from the language's list)"
+MARK_CHANNEL = "vcx"
+CARRIED_RULE = (RULE + "; CARRIED: measured on {measured}, not on this edition; the meta channel `vcx` lists the source order of each "
+                "entry item the rule changed")
 MAX_TAIL = 3
 
 
@@ -71,3 +76,15 @@ def widen(entry: str, tokens: list, words: list[str], fin: frozenset, aux: froze
     if g == got:
         return entry, 0
     return " ".join(f"{o}:{_fmt(ps)}" for o, ps in sorted(g.items()) if ps), added
+
+
+def mark_entry(entry: str, tokens: list, words: list[str], fin: frozenset, aux: frozenset) -> str:
+    """The `vcx` string of one verse: the source orders, in order, of the entry items whose target positions widen() changes (a verb that
+    gains auxiliaries, an item that loses one but keeps a word; an item removed for want of a word is not in the entry, so not listed); "" if none. Computed on the entry BEFORE widen()."""
+    new, _ = widen(entry, tokens, words, fin, aux)
+    if new == entry:
+        return ""
+    from lexeme_aligner.small_word_reattach import _positions
+    pos = lambda e: {int(o): set(_positions(tp)) for o, _, tp in (z.partition(":") for z in e.split())}
+    a, b = pos(entry), pos(new)
+    return " ".join(str(o) for o in sorted(b) if a.get(o, set()) != b[o])        # items still in the entry after the rule

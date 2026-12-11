@@ -79521,6 +79521,82 @@
     },
     "nde": {
       "editions": {
+        "nde-hm_bib": {
+          "books": {
+            "1CO": "1CO_9e09ab9d.json",
+            "1JN": "1JN_d7180e86.json",
+            "1PE": "1PE_54718358.json",
+            "1TH": "1TH_c26b7879.json",
+            "1TI": "1TI_c6c08aee.json",
+            "2CO": "2CO_36c9c2d7.json",
+            "2JN": "2JN_17d2a13a.json",
+            "2PE": "2PE_082a2e06.json",
+            "2TH": "2TH_6fb5e317.json",
+            "2TI": "2TI_182865f2.json",
+            "3JN": "3JN_714d2e02.json",
+            "ACT": "ACT_94a7071b.json",
+            "COL": "COL_95fcef0a.json",
+            "EPH": "EPH_5c97c15e.json",
+            "GAL": "GAL_121e82f4.json",
+            "HEB": "HEB_34d995dd.json",
+            "JAS": "JAS_1feff5de.json",
+            "JHN": "JHN_9b2042a2.json",
+            "JUD": "JUD_ba688872.json",
+            "LUK": "LUK_5e04dc60.json",
+            "MAT": "MAT_0989d2e1.json",
+            "MRK": "MRK_8d1a8569.json",
+            "PHM": "PHM_c41e7953.json",
+            "PHP": "PHP_53a88592.json",
+            "REV": "REV_7d9c420f.json",
+            "ROM": "ROM_208f82cc.json",
+            "TIT": "TIT_bf400e77.json"
+          },
+          "index": "_index-heb_scg",
+          "methods": [
+            "spanext",
+            "eflomal",
+            "gloss",
+            "gapfill",
+            "fnrule"
+          ],
+          "nt_source": {
+            "dataset": "bcv-commons/hebrew-nt-source",
+            "edition": "heb_scg",
+            "licence": "CC BY 4.0",
+            "new_lexemes": "33a41b5bfcf24c28b55274119297f0e6327f3ab51ed22318bb71001b1c8952e4",
+            "part_ids": "Salkinson's mended table; 29 words cut anew against v0.1-v0.4 (heb_scg/id_map_v0.4.tsv)",
+            "parts": "027aa08a1be5acc0f5f4fd0ccd2aec9da099b87d01bdc3061852b166a5d517a0",
+            "revision": "58c4a5a8c107b78d28a6f5dbaa76c25b7be42c61",
+            "tag": "v0.6",
+            "units": "tokens = level-1 parts, units = level-2 pieces",
+            "verse_keys": "greek",
+            "verse_map": "deca10b5d55f92976a0fef802b5bf322067072ca6a4c6e0f2a7a1e2e6a1c8093",
+            "words": "7ed003d334c60d7f522e27ea40b749356bff3e4caf17531cad199700591453ed"
+          },
+          "parts": {
+            "format": "bcv-split",
+            "link": "stems",
+            "numbering": "part = list index in the cut of the written token (split_export)",
+            "segmenter": "lexeme_aligner.family_split (bantu): the Ndebele cut learned on the NT (specified cut v0.5, nde_bib@1b8159446bab, make-tanakh-research's cut specification), then words it leaves whole re-read by the edition's own parts (whole_reread W1 30c22075a38f; gate nde_whole_reread_gate_v2, ruled adoptable by make-tanakh-research 2026-12-11)",
+            "sha256": "3824ceb7cb60ecb4da689f2b5f4baa24edee149051c4fb1beb1439ace4ba0054",
+            "split_sha256": "5c9a57767863cf5075cc3439db2ba9ccbae27730d8833b9c5af7f5ca07c7275c"
+          },
+          "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
+          "runs": 3,
+          "source": {
+            "edition": "nde_bib",
+            "license_url": "https://ebible.org/Scriptures/details.php?id=nde",
+            "provider": "bible.helloao.org"
+          },
+          "tag": "nde_bib",
+          "tokenizer_version": 3,
+          "unit_ids": "scg:",
+          "verse_map": "_versification_eng+REV12-17esv+heb_scg.json",
+          "versification": "eng",
+          "versification_nt": [
+            "REV12-17esv"
+          ]
+        },
         "nde_bib": {
           "books": {
             "1CH": "1CH_c3bec66b.json",

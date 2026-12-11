@@ -8,10 +8,12 @@ positions are visited left to right and each move is seen by the next.
  possessive-suffix  (Hebrew) a possessive: A has no content part; B = the linked source word whose target words start right after it, with a pronoun suffix.
  possessive-pronoun (Greek)  a possessive: A is an article; B = the first genitive personal pronoun among the next three source words (linked or not).
  of-genitive        (Greek)  "of": A has no genitive part; B = the first source word with a genitive part among the next two, linked, all of it after the word.
+ of-genitive-np     (Greek)  as of-genitive, but only when A is a content word or an article (never a preposition such as "out of").
  to-article         (Greek)  "to": A is an article; B = the linked source word with a content part whose target words start right after it.
 The word goes to B's linked content carrier (else B's first linked unit; for an unlinked B, B's carrying unit as a new entry item). An item left
 without a target word is removed. Measured: small_word_reattach_v1 (research's verdict 2026-12-09: the first four rules adoptable for English;
-of-genitive and to-article not); pipeline/work/small-word-reattach/RESULT.md."""
+of-genitive and to-article not); pipeline/work/small-word-reattach/RESULT.md. of-genitive-np: near_miss_eng_v1 (research's verdict 2026-12-11:
+adoptable for English, F1 +.0044 / +.0030 on unread NT books; pipeline/work/near-miss/)."""
 from __future__ import annotations
 
 import collections
@@ -21,7 +23,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 RULE = "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: {rules})"
-RULES = ("of-construct", "the-construct", "possessive-suffix", "possessive-pronoun", "of-genitive", "to-article")
+RULES = ("of-construct", "the-construct", "possessive-suffix", "possessive-pronoun", "of-genitive", "to-article", "of-genitive-np")
 ART = {"hbo:1886a", "grc:3588"}
 PRON = {"grc:846", "grc:1473", "grc:4771", "grc:2249", "grc:5210", "grc:1438", "grc:4572", "grc:1683"}
 DENSE = ("method", "conf", "runs")
@@ -103,6 +105,10 @@ def reattach(entry: str, units: list, tokens: list, words: list[str], F: dict, t
             g = [w for w in nxt[:2] if has(w, case="genitive")]
             if not has(a, case="genitive") and g and O.get(g[0]) and min(O[g[0]]) > p:
                 rule, b = "of-genitive", g[0]
+        elif word in tab.get("of", ()) and s == "grc" and "of-genitive-np" in rules:
+            g = [w for w in nxt[:2] if has(w, case="genitive")]
+            if not has(a, case="genitive") and (content(a) or article(a)) and g and O.get(g[0]) and min(O[g[0]]) > p:
+                rule, b = "of-genitive-np", g[0]
         elif word in tab.get("the", ()) and s == "hbo" and "the-construct" in rules:
             c = starts_after(p, a)
             if c and noun(c[0], state="construct") and not article(c[0]):

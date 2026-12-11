@@ -39,3 +39,18 @@ def test_config_names_the_editions_its_list_was_learned_from():
     assert cfg["hin"]["editions"] == ["HINIRV"] and cfg["ben"]["editions"] == ["ben_irv"]
     for iso, e in cfg.items():
         assert e["editions"] and vcx.table(e["table"])
+
+
+def test_mark_lists_the_items_the_rule_changes_and_still_stand():
+    # verb linked to word 1, noun to words 0 and 3; the rule gives aux1 aux2 (2, 3) to the verb: both items change
+    assert vcx.mark_entry("0:1 1:0,3", TOK, ["n", "v", "aux1", "aux2", "x"], FIN, AUX) == "0 1"
+    assert vcx.mark_entry("0:1 1:0", TOK, ["n", "v", "x"], FIN, AUX) == ""
+
+
+def test_config_pooled_lists_and_carried_editions():
+    from lexeme_aligner import language_switches as lsw
+    c = lsw._config()["verb_complex"]
+    assert c["hin"]["editions"] == ["HINIRV"] and set(c["hin"]["mark_editions"]) == {"HINWTC", "hin_HNDSKV", "hin_cvb"}
+    assert c["ben"]["editions"] == ["ben_irv"] and set(c["ben"]["mark_editions"]) == {"BENWTC", "ben_ocv"}
+    for iso in ("hin", "ben"):
+        assert "POOLED" in __import__("json").loads((vcx.REPO / c[iso]["table"]).read_text(encoding="utf-8"))["_doc"]

@@ -30,3 +30,12 @@ def test_item_left_empty_is_removed():
 
 def test_unknown_item_leaves_verse():
     assert vcx.widen("0:0 1:_", TOK, ["v", "aux1"], FIN, AUX) == ("0:0 1:_", 0)
+
+
+def test_config_names_the_editions_its_list_was_learned_from():
+    import json
+    from lexeme_aligner import language_switches as lsw
+    cfg = json.loads(lsw.CONFIG.read_text(encoding="utf-8"))["verb_complex"]
+    assert cfg["hin"]["editions"] == ["HINIRV"] and cfg["ben"]["editions"] == ["ben_irv"]
+    for iso, e in cfg.items():
+        assert e["editions"] and vcx.table(e["table"])

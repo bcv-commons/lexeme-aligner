@@ -162,7 +162,8 @@ def write_edition(tag: str, iso: str, usj_dir: Path, out_dir: Path, dest: Path, 
     grammar_words = bool(lsw.setting("grammar_words", iso)) and not llm_cell        # per-language switches (config/language_switches.json)
     article_drop = bool(lsw.setting("verb_article_drop", iso)) and not llm_cell
     reattach = (lsw.setting("reattach", iso) or None) if not llm_cell else None          # small_word_reattach: rule names
-    verb_complex = bool(lsw.setting("verb_complex", iso)) and not llm_cell              # verb_complex: auxiliaries join the verb
+    verb_complex = (bool(lsw.setting("verb_complex", iso)) and not llm_cell                 # verb_complex: auxiliaries join the verb,
+                    and edition in lsw._config()["verb_complex"][iso].get("editions", ()))  # only in the editions its list was learned from
     words = {} if (repeat_repair.enabled() or grammar_words or article_drop or reattach or verb_complex) and not llm_cell else None   # a layer made by a model or by people is left as it is
     by_ref, side = build_compact(tag, usj_dir, heb, out_dir, books, methods, contest, cross_edition_iso=iso, all_units=True,
                                  raw_tokens=words)
@@ -460,7 +461,8 @@ def main(argv=None) -> int:
                  **({"verb_article_drop": lsw.ARTICLE_RULE} if on("verb_article_drop") else {}),
                  **({"reattach": __import__("lexeme_aligner.small_word_reattach", fromlist=["RULE"]).RULE.format(
                      rules=", ".join(lsw.setting("reattach", a.publish_iso)))} if on("reattach") else {}),
-                 **({"verb_complex": __import__("lexeme_aligner.verb_complex", fromlist=["RULE"]).RULE} if on("verb_complex") else {}),
+                 **({"verb_complex": __import__("lexeme_aligner.verb_complex", fromlist=["RULE"]).RULE} if on("verb_complex")
+                    and edition in lsw._config()["verb_complex"][a.publish_iso].get("editions", ()) else {}),
                  **({"parts": pin} if pin and used else {}), **({"nt_source": nts} if nts else {}),
                  **verse_numbering(a.iso, a.usj_dir, a.dest, SPINE_DB)}
         if a.not_in_statistics_pool:

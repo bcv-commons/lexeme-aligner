@@ -125,8 +125,9 @@ output is in the part-alignments format. Guide: [docs/align-your-own-text.md](do
 For work on the aligner itself, or to rebuild a language as we do:
 
 ```bash
+git clone https://github.com/bcv-commons/lashon.git      # language analysis + the base layer anaf imports
 git clone https://github.com/bcv-commons/anaf.git && cd anaf
-python3 -m venv .venv && .venv/bin/pip install -e '.[ingest,publish]'
+python3 -m venv .venv && .venv/bin/pip install -e ../lashon && .venv/bin/pip install -e '.[ingest,publish]'
 .venv/bin/lexeme-aligner run fra          # one language: fetch its editions, align, write local files
 .venv/bin/lexeme-aligner publish --iso fra    # a dry run; nothing is pushed without --push
 ```

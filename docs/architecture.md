@@ -211,7 +211,7 @@ Secrets go in `.env` (never committed): `BIBLE_API_KEY` for Digital Bible Platfo
 |---|---|
 | use the data | nothing |
 | align one text | Python 3.10 or newer, a C compiler, `pip install -e '.[publish]'`, then `fetch-inputs`, which downloads and checks everything else |
-| run the chain for a language | `pip install -e '.[ingest,publish]'`; the word spine and the parts spine in `pipeline/`; the prior pack in `pipeline/vendor/prior-pack/` |
+| run the chain for a language | lashon beside anaf (`pip install -e ../lashon`), `pip install -e '.[ingest,publish]'`; the word spine and the parts spine in `pipeline/`; the prior pack in `pipeline/vendor/prior-pack/` |
 | ... with Digital Bible Platform texts | `BIBLE_API_KEY` |
 | ... with Proskomma texts | Node, `npm install` in `pipeline/pkf2usfm` |
 | the same result as ours | the grammar facts in `config/gram_struct/`; `pipeline/ubs-senses.db` for step 8 |
@@ -265,17 +265,27 @@ carries its manifest key.
 
 ## 11. Where things are in the code
 
-`pipeline/lexeme_aligner/`:
+Since 2026-12-11 the base layer and the language analysis live in [lashon](https://github.com/bcv-commons/lashon) (Apache-2.0),
+installed beside anaf (`pip install -e ../lashon`). Their old names still work: `lexeme_aligner.usj_source`,
+`lexeme_aligner.family_split`, `python -m lexeme_aligner.kind_mismatch` and the rest ARE the lashon modules
+(`lexeme_aligner/_moved.py`; same module objects). In lashon: `base/` (`refs`, `usj_source`, `versification`, `hebrew_source`,
+`corpus` = book lists and `build_corpus`, `text_fingerprint`, `span_roles`, `manifest_io`, `normalize`), `cuts/` (`family_split/`,
+`split_gen`, `split_vote`, `split_export`, `split_format`), `lists/` (`target_stopwords`, `target_morph`, `kin_prior`, `dilution`),
+`profile/` (`typology`, `uriel_plus`, `grambank_fetch`), `repairs/` (`language_switches`, `verb_complex`,
+`small_word_reattach`, `kind_mismatch`, `shared_target`, `trust_score`, `language_steps`).
+
+`pipeline/lexeme_aligner/` (anaf's own, and the moved names marked *lashon*):
 
 | Area | Modules |
 |---|---|
 | front door | `cli.py`, `full_chain.py`, `onboard.py` (steps 1-3), `batch.py`, `onboard_catalog.py` |
-| texts | `cdn_source`, `helloao_source`, `dbt_source`, `openbible_source`, `catalog_source`, `usj_source`, `text_input`, `versification` |
-| source | `hebrew_source` (reads a spine), `source_parts` (builds the parts spine), `hebrew_nt_source` |
+| texts | `cdn_source`, `helloao_source`, `dbt_source`, `openbible_source`, `catalog_source`, `text_input`; *lashon*: `usj_source`, `versification` |
+| source | `source_parts` (builds the parts spine), `hebrew_nt_source`; *lashon*: `hebrew_source` (reads a spine) |
 | alignment steps | `run_pilot`, `eflomal_align`, `gloss_align`, `span_extension`, `gapfill`, `residual_align`, `function_rule`, `nt_bridge`, `pool_priors` |
-| target parts | `target_parts`, `split_format`, `split_detect`, `split_gen`, `target_split_check`, `family_split/` |
+| target parts | `target_parts`, `split_detect`, `target_split_check`; *lashon*: `split_format`, `split_gen`, `family_split/` |
 | outputs | `part_alignments`, `pa_fold` (published as `fold.py`), `parts_fold`, `export_lex`, `export_mwe`, `senses_attested`, `compact_align` (frozen format), `fullalign_build` |
-| grammar | `gram_struct`, `derive_typology`, `article_bound`, `constituent_order`, `typology`, `grambank_fetch` |
+| grammar | `gram_struct`, `derive_typology`, `article_bound`, `constituent_order`; *lashon*: `typology`, `grambank_fetch` |
+| per-language rules | `repeat_repair`; *lashon*: `language_switches`, `verb_complex`, `small_word_reattach`, `kind_mismatch`, `trust_score`, `language_steps` |
 | one text | `align_text`, `fetch_inputs`, `write_guard` |
 | scoring | `eval/` |
 

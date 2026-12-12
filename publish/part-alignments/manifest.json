@@ -9887,6 +9887,7 @@
           },
           "tag": "benwtc",
           "tokenizer_version": 3,
+          "verb_complex": "verb-complex/1 (a finite verb linked to one word takes the auxiliary words right after it, at most 3, from the language's list); CARRIED: measured on ben_irv, not on this edition; the meta channel `vcx` lists the source order of each entry item the rule changed",
           "verse_map": "_versification_eng+2CO13-13.json",
           "versification": "eng",
           "versification_nt": [
@@ -10064,6 +10065,7 @@
           },
           "tag": "ben_ocv",
           "tokenizer_version": 3,
+          "verb_complex": "verb-complex/1 (a finite verb linked to one word takes the auxiliary words right after it, at most 3, from the language's list); CARRIED: measured on ben_irv, not on this edition; the meta channel `vcx` lists the source order of each entry item the rule changed",
           "verse_map": "_versification_eng+REV12-17.json",
           "versification": "eng",
           "versification_nt": [
@@ -31218,14 +31220,14 @@
             "ZEC": "ZEC_62aad178.json",
             "ZEP": "ZEP_2df48371.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -31236,7 +31238,7 @@
           "tag": "engevd",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng.json",
           "versification": "eng",
           "versification_nt": []
@@ -31310,14 +31312,14 @@
             "ZEC": "ZEC_7ac11fba.json",
             "ZEP": "ZEP_c600e91d.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -31328,7 +31330,7 @@
           "tag": "engnas",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+REV12-17.json",
           "versification": "eng",
           "versification_nt": [
@@ -31404,14 +31406,14 @@
             "ZEC": "ZEC_6c840036.json",
             "ZEP": "ZEP_a12edda2.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -31422,7 +31424,7 @@
           "tag": "engnlh",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng.json",
           "versification": "eng",
           "versification_nt": []
@@ -31457,14 +31459,14 @@
             "ROM": "ROM_96151c3d.json",
             "TIT": "TIT_a4e6e5d9.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -31475,7 +31477,7 @@
           "tag": "engnlv",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+3JN1-14+REV12-17.json",
           "versification": "eng",
           "versification_nt": [
@@ -31552,14 +31554,14 @@
             "ZEC": "ZEC_cb909e36.json",
             "ZEP": "ZEP_4341197e.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -31570,7 +31572,7 @@
           "tag": "engweb",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+3JN1-14+REV12-17+ROM16-24.json",
           "versification": "eng",
           "versification_nt": [
@@ -31648,14 +31650,14 @@
             "ZEC": "ZEC_d8bfaf10.json",
             "ZEP": "ZEP_1704cc14.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -31666,7 +31668,7 @@
           "tag": "engwmv",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+3JN1-14.json",
           "versification": "eng",
           "versification_nt": [
@@ -31749,7 +31751,7 @@
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np)",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -31760,7 +31762,7 @@
           "tag": "bsb",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1)",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`",
           "verse_map": "_versification_eng+3JN1-14+REV12-17esv.json",
           "versification": "eng",
           "versification_nt": [
@@ -31837,14 +31839,14 @@
             "ZEC": "ZEC_dc531ab3.json",
             "ZEP": "ZEP_ded3ce1b.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -31855,7 +31857,7 @@
           "tag": "en1esv",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+REV12-17esv.json",
           "versification": "eng",
           "versification_nt": [
@@ -31892,14 +31894,14 @@
             "ROM": "ROM_11c615c5.json",
             "TIT": "TIT_e243c1dc.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -31910,7 +31912,7 @@
           "tag": "ght",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+2CO13-13+3JN1-14.json",
           "versification": "eng",
           "versification_nt": [
@@ -31987,14 +31989,14 @@
             "ZEC": "ZEC_fd69c599.json",
             "ZEP": "ZEP_97067060.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -32005,7 +32007,7 @@
           "tag": "eng_asv",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+3JN1-14+REV12-17.json",
           "versification": "eng",
           "versification_nt": [
@@ -32082,14 +32084,14 @@
             "ZEC": "ZEC_92fe63eb.json",
             "ZEP": "ZEP_0c9896b3.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -32100,7 +32102,7 @@
           "tag": "eng_bbe",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+3JN1-14+REV12-17.json",
           "versification": "eng",
           "versification_nt": [
@@ -32177,14 +32179,14 @@
             "ZEC": "ZEC_9a7b28c5.json",
             "ZEP": "ZEP_ff87d81a.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -32195,7 +32197,7 @@
           "tag": "eng_cpb",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+3JN1-14+REV12-17.json",
           "versification": "eng",
           "versification_nt": [
@@ -32272,14 +32274,14 @@
             "ZEC": "ZEC_3fb1eda3.json",
             "ZEP": "ZEP_ea0328d2.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -32290,7 +32292,7 @@
           "tag": "eng_dby",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+3JN1-14+REV12-17.json",
           "versification": "eng",
           "versification_nt": [
@@ -32367,14 +32369,14 @@
             "ZEC": "ZEC_50e37dd8.json",
             "ZEP": "ZEP_71e484f8.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -32385,7 +32387,7 @@
           "tag": "eng_dra",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_vul+2CO13-13+3JN1-14+ACT14-27+ACT19-40+ACT7-59+JHN6-72+MAT17-26+MRK4-40+MRK8-39.json",
           "versification": "vul",
           "versification_nt": [
@@ -32430,14 +32432,14 @@
             "ROM": "ROM_c1fe8752.json",
             "TIT": "TIT_c2096f64.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -32448,7 +32450,7 @@
           "tag": "eng_f35",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+3JN1-14+REV12-17+ROM16-24.json",
           "versification": "eng",
           "versification_nt": [
@@ -32526,14 +32528,14 @@
             "ZEC": "ZEC_bded4064.json",
             "ZEP": "ZEP_b82376f8.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -32544,7 +32546,7 @@
           "tag": "eng_fbv",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng.json",
           "versification": "eng",
           "versification_nt": []
@@ -32618,14 +32620,14 @@
             "ZEC": "ZEC_d48029a9.json",
             "ZEP": "ZEP_0c8316ee.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -32636,7 +32638,7 @@
           "tag": "eng_gnv",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+HOS-heb+JOB-lsg+2CO13-13+3JN1-14.json",
           "versification": "eng",
           "versification_nt": [
@@ -32690,14 +32692,14 @@
             "ZEC": "ZEC_c829279f.json",
             "ZEP": "ZEP_9983acd9.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -32708,7 +32710,7 @@
           "tag": "eng_jps",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng.json",
           "versification": "eng",
           "versification_nt": []
@@ -32755,14 +32757,14 @@
             "ZEC": "ZEC_6403cf9d.json",
             "ZEP": "ZEP_88417ec1.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -32773,7 +32775,7 @@
           "tag": "eng_lee",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng.json",
           "versification": "eng",
           "versification_nt": []
@@ -32847,14 +32849,14 @@
             "ZEC": "ZEC_08157404.json",
             "ZEP": "ZEP_e74f1cc5.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -32865,7 +32867,7 @@
           "tag": "eng_net",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+3JN1-14+REV12-17esv.json",
           "versification": "eng",
           "versification_nt": [
@@ -32942,14 +32944,14 @@
             "ZEC": "ZEC_b0b649a2.json",
             "ZEP": "ZEP_2fc2335c.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -32960,7 +32962,7 @@
           "tag": "eng_ojb",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_org.json",
           "versification": "org",
           "versification_nt": []
@@ -33034,14 +33036,14 @@
             "ZEC": "ZEC_b9798ca6.json",
             "ZEP": "ZEP_03aa1075.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -33052,7 +33054,7 @@
           "tag": "eng_rv5",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+3JN1-14+REV12-17.json",
           "versification": "eng",
           "versification_nt": [
@@ -33129,14 +33131,14 @@
             "ZEC": "ZEC_330596bf.json",
             "ZEP": "ZEP_bc49384a.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -33147,7 +33149,7 @@
           "tag": "eng_t4t",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng.json",
           "versification": "eng",
           "versification_nt": []
@@ -33221,14 +33223,14 @@
             "ZEC": "ZEC_cb6fbb25.json",
             "ZEP": "ZEP_66eb3784.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -33239,7 +33241,7 @@
           "tag": "eng_ulb",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng.json",
           "versification": "eng",
           "versification_nt": []
@@ -33313,14 +33315,14 @@
             "ZEC": "ZEC_0c8ae845.json",
             "ZEP": "ZEP_600b8d1c.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -33331,7 +33333,7 @@
           "tag": "eng_wyc2017",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+3JN1-14.json",
           "versification": "eng",
           "versification_nt": [
@@ -33407,14 +33409,14 @@
             "ZEC": "ZEC_1000a001.json",
             "ZEP": "ZEP_06834a73.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -33425,7 +33427,7 @@
           "tag": "eng_ylt",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng+3JN1-14+REV12-17.json",
           "versification": "eng",
           "versification_nt": [
@@ -33437,14 +33439,14 @@
           "books": {
             "JON": "JON_a4042182.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -33455,7 +33457,7 @@
           "tag": "enge2t",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng.json",
           "versification": "eng",
           "versification_nt": []
@@ -33507,14 +33509,14 @@
             "ZEC": "ZEC_48192baf.json",
             "ZEP": "ZEP_2944dba7.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -33525,7 +33527,7 @@
           "tag": "engoebcw",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng.json",
           "versification": "eng",
           "versification_nt": []
@@ -33577,14 +33579,14 @@
             "ZEC": "ZEC_79b398a3.json",
             "ZEP": "ZEP_2944dba7.json"
           },
-          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names)",
+          "grammar_words": "grammar-words/1 (a linked verb takes the grammar words just before it that the language's table names); CARRIED: measured on eng_BSB, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: of-construct, the-construct, possessive-suffix, possessive-pronoun, of-genitive-np); CARRIED: measured on eng_BSB, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -33595,7 +33597,7 @@
           "tag": "engoebus",
           "tokenizer_version": 3,
           "trust_score": "trust-score/1 (per linked target word: tenth of a logistic score over method, conf, pairs, dom, ntw, shared, widened, source kind x small word, position; trust_score_eng_v1); carried from eng_BSB: UNTESTED on this edition",
-          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed)",
+          "verb_article_drop": "verb-article-drop/1 (a Hebrew finite verb's one-word link to an article-like word is removed); each removed link is kept in the meta channel `removed`; CARRIED: measured on eng_BSB, not on this edition",
           "verse_map": "_versification_eng.json",
           "versification": "eng",
           "versification_nt": []
@@ -44073,6 +44075,7 @@
           },
           "tag": "hinwtc",
           "tokenizer_version": 3,
+          "verb_complex": "verb-complex/1 (a finite verb linked to one word takes the auxiliary words right after it, at most 3, from the language's list); CARRIED: measured on HINIRV, not on this edition; the meta channel `vcx` lists the source order of each entry item the rule changed",
           "verse_map": "_versification_eng+2CO13-13.json",
           "versification": "eng",
           "versification_nt": [
@@ -44123,6 +44126,7 @@
           },
           "tag": "hndskv",
           "tokenizer_version": 3,
+          "verb_complex": "verb-complex/1 (a finite verb linked to one word takes the auxiliary words right after it, at most 3, from the language's list); CARRIED: measured on HINIRV, not on this edition; the meta channel `vcx` lists the source order of each entry item the rule changed",
           "verse_map": "_versification_eng+3JN1-14+REV12-17esv.json",
           "versification": "eng",
           "versification_nt": [
@@ -44213,6 +44217,7 @@
           },
           "tag": "hin_cvb",
           "tokenizer_version": 3,
+          "verb_complex": "verb-complex/1 (a finite verb linked to one word takes the auxiliary words right after it, at most 3, from the language's list); CARRIED: measured on HINIRV, not on this edition; the meta channel `vcx` lists the source order of each entry item the rule changed",
           "verse_map": "_versification_eng+REV12-17.json",
           "versification": "eng",
           "versification_nt": [
@@ -65566,7 +65571,7 @@
             "TIT": "TIT_960c8294.json"
           },
           "index": "_index-heb_scg",
-          "kind_mismatch": "kind-mismatch/1 (a Hebrew finite verb linked to a target noun or uncut word, or a Hebrew noun linked to a target finite verb: removed when fewer than three runs made the link, else listed in the meta channel `kind`)",
+          "kind_mismatch": "kind-mismatch/1 (a source finite verb linked to a target noun or uncut word, or a source noun linked to a target finite verb: removed when fewer than three runs made the link and kept in the meta channel `removed`, else listed in the meta channel `kind`)",
           "methods": [
             "spanext",
             "eflomal",
@@ -65695,6 +65700,7 @@
             "ZEC": "ZEC_f184b685.json",
             "ZEP": "ZEP_a51bf2cb.json"
           },
+          "kind_mismatch": "kind-mismatch/1 (a source finite verb linked to a target noun or uncut word, or a source noun linked to a target finite verb: removed when fewer than three runs made the link and kept in the meta channel `removed`, else listed in the meta channel `kind`); mark only (this edition has one run; the rule removes only once it is built in three runs); CARRIED: measured on lug-hm_bib, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
@@ -65797,6 +65803,7 @@
             "ZEC": "ZEC_f184b685.json",
             "ZEP": "ZEP_a51bf2cb.json"
           },
+          "kind_mismatch": "kind-mismatch/1 (a source finite verb linked to a target noun or uncut word, or a source noun linked to a target finite verb: removed when fewer than three runs made the link and kept in the meta channel `removed`, else listed in the meta channel `kind`); mark only (this edition has one run; the rule removes only once it is built in three runs); CARRIED: measured on lug-hm_bib, not on this edition",
           "low_trust": "meta channel `low`",
           "methods": [
             "spanext",
@@ -103900,7 +103907,7 @@
             "gapfill",
             "fnrule"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun); CARRIED: measured on spa_r09, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -103992,7 +103999,7 @@
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun); CARRIED: measured on spa_r09, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -104081,7 +104088,7 @@
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun); CARRIED: measured on spa_r09, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -104170,7 +104177,7 @@
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun); CARRIED: measured on spa_r09, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -104262,7 +104269,7 @@
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun); CARRIED: measured on spa_r09, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -104354,7 +104361,7 @@
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun); CARRIED: measured on spa_r09, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -104445,7 +104452,7 @@
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun); CARRIED: measured on spa_r09, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -104628,7 +104635,7 @@
             "gloss",
             "gapfill"
           ],
-          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun)",
+          "reattach": "small-word-reattach/1 (a small word moves to the neighbouring source word its grammar names: possessive-suffix, possessive-pronoun); CARRIED: measured on spa_r09, not on this edition",
           "repeat_repair": "repeat-repair/1 (twins in order onto free occurrences; joined token + nearest free occurrence within 3 words)",
           "shared_target_low": "shared-target-low/1 (a function unit's link to a target word or part a content unit of the verse also links)",
           "source": {
@@ -107364,7 +107371,7 @@
             "TIT": "TIT_be4956e2.json"
           },
           "index": "_index-heb_scg",
-          "kind_mismatch": "kind-mismatch/1 (a Hebrew finite verb linked to a target noun or uncut word, or a Hebrew noun linked to a target finite verb: removed when fewer than three runs made the link, else listed in the meta channel `kind`)",
+          "kind_mismatch": "kind-mismatch/1 (a source finite verb linked to a target noun or uncut word, or a source noun linked to a target finite verb: removed when fewer than three runs made the link and kept in the meta channel `removed`, else listed in the meta channel `kind`)",
           "methods": [
             "spanext",
             "eflomal",
@@ -107719,6 +107726,7 @@
             "ZEC": "ZEC_703d14bd.json",
             "ZEP": "ZEP_c872d58a.json"
           },
+          "kind_mismatch": "kind-mismatch/1 (a source finite verb linked to a target noun or uncut word, or a source noun linked to a target finite verb: removed when fewer than three runs made the link and kept in the meta channel `removed`, else listed in the meta channel `kind`); mark only (this edition has one run; the rule removes only once it is built in three runs); CARRIED: measured on swh-hm_ulb, not on this edition",
           "methods": [
             "spanext",
             "eflomal",
@@ -107821,6 +107829,7 @@
             "ZEC": "ZEC_703d14bd.json",
             "ZEP": "ZEP_c872d58a.json"
           },
+          "kind_mismatch": "kind-mismatch/1 (a source finite verb linked to a target noun or uncut word, or a source noun linked to a target finite verb: removed when fewer than three runs made the link and kept in the meta channel `removed`, else listed in the meta channel `kind`); mark only (this edition has one run; the rule removes only once it is built in three runs); CARRIED: measured on swh-hm_ulb, not on this edition",
           "low_trust": "meta channel `low`",
           "methods": [
             "spanext",

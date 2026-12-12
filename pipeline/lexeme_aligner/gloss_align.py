@@ -22,16 +22,8 @@ _IND_PREFIXES = ("meng", "meny", "mem", "men", "me", "di", "ber", "ter", "per", 
                  "se", "ke")
 
 
-class Normalizer:
-    """Default: lowercase only. Subclass per language."""
-    def forms(self, token: str) -> list[str]:
-        return [token.lower()]
-
-    def stem(self, token: str) -> str:
-        """Single canonical stem (the most-reduced form) — for eflomal's stemmed input. Default = the
-        lowercased token (no-op); LearnedNormalizer returns the affix-stripped stem so inflected variants
-        collapse to one type."""
-        return self.forms(token)[-1]
+# The base class moved to lashon.base.normalize (2026-12-11); the same class object is used here.
+from lashon.base.normalize import Normalizer  # noqa: E402
 
 
 class IndonesianNormalizer(Normalizer):

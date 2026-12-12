@@ -61,7 +61,9 @@ def template_info(family: str) -> dict:
     from lexeme_aligner import split_gen as SG
     f = SG.FAMILIES / f"{family}.json"
     return {"family": family, "template": str(f.relative_to(REPO)), "template_sha256": _sha(f), "split_gen": SG.VERSION,
-            "split_detect": VERSION}
+            # research's condition (source_classes_v1 step D, 2026-12-12): within version 0.1 the output can differ since split_gen's
+            # Greek word lists became identifiers, so every generated cut names the generator file's sum as well
+            "split_gen_sum": SG.code_sum(), "split_detect": VERSION}
 
 
 def sample_books(usj: Path, books: str | None) -> list[str]:

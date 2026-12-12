@@ -82,3 +82,12 @@ def test_check_runs_use_an_iso_prefixed_id_when_the_edition_lacks_it():
     from lexeme_aligner.target_split_check import run_id
     assert run_id("swh_ulb", "swh") == "swh_ulb" and run_id("SWHulb", "swh") == "SWHulb"
     assert run_id("matumbi", "mgw") == "mgw_matumbi"
+
+
+def test_generator_record_names_split_gen_file_sum():
+    """research's condition (2026-12-12): a generated cut names split_gen's file sum beside its version."""
+    import hashlib
+    from lexeme_aligner import split_detect, split_gen
+    info = split_detect.template_info("bantu")
+    assert info["split_gen"] == split_gen.VERSION
+    assert info["split_gen_sum"] == hashlib.sha256(open(split_gen.__file__, "rb").read()).hexdigest()[:12]

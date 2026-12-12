@@ -265,7 +265,7 @@ carries its manifest key.
 
 ## 11. Where things are in the code
 
-Since 2026-12-11 the base layer and the language analysis live in [lashon](https://github.com/bcv-commons/lashon) (Apache-2.0),
+Since 2026-12-11 the base layer and the language analysis live in [lashon](https://github.com/bcv-commons/lashon) (MIT),
 installed beside anaf (`pip install -e ../lashon`). Their old names still work: `lexeme_aligner.usj_source`,
 `lexeme_aligner.family_split`, `python -m lexeme_aligner.kind_mismatch` and the rest ARE the lashon modules
 (`lexeme_aligner/_moved.py`; same module objects). In lashon: `base/` (`refs`, `usj_source`, `versification`, `hebrew_source`,
